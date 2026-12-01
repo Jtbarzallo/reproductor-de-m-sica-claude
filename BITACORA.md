@@ -313,3 +313,6 @@ Antes de cada cambio se revisa esta bitácora y la lista [MEJORAS.md](MEJORAS.md
 - Estéreo rehecho con medidor izquierda/derecha y prueba de parlantes.
 - Audio 8D.
 - Letras: búsqueda mejorada y verificación por título/artista/duración.
+
+## 30 nov 2026
+- Firma JanOceans · JAT – Jorge Andrés Toledo · Cuenca, Ecuador · Nov 2026 al final de la página.
