@@ -1,0 +1,355 @@
+/* Acordes JAT — detecta los acordes de una canción escuchando el audio y dibuja cómo tocarlos en guitarra.
+   Se usa en el Reproductor JAT (pantalla "Acordes") y en el ícono "Acordes JAT".
+   JanOceans · JAT – Jorge Andrés Toledo · Cuenca, Ecuador · Dic 2026 */
+(function(raiz){
+'use strict';
+
+const NOM = ['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
+const TIPOS = [
+  {suf: '',  int: [0, 4, 7],     w: [1, 0.85, 0.9]},
+  {suf: 'm', int: [0, 3, 7],     w: [1, 0.85, 0.9]},
+  {suf: '7', int: [0, 4, 7, 10], w: [1, 0.8, 0.8, 0.65]}
+];
+
+// ---------- FFT ----------
+function fft(re, im){
+  const n = re.length;
+  for(let i = 1, j = 0; i < n; i++){
+    let b = n >> 1; for(; j & b; b >>= 1) j ^= b; j ^= b;
+    if(i < j){ let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; }
+  }
+  for(let len = 2; len <= n; len <<= 1){
+    const a = -2 * Math.PI / len, wr = Math.cos(a), wi = Math.sin(a), h = len >> 1;
+    for(let i = 0; i < n; i += len){
+      let cr = 1, ci = 0;
+      for(let k = 0; k < h; k++){
+        const p = i + k, q = p + h;
+        const tr = re[q] * cr - im[q] * ci, ti = re[q] * ci + im[q] * cr;
+        re[q] = re[p] - tr; im[q] = im[p] - ti; re[p] += tr; im[p] += ti;
+        const t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t;
+      }
+    }
+  }
+}
+
+const M_MIN = 28, M_MAX = 96, NM = M_MAX - M_MIN;   // de Mi1 (41 Hz) a Do7
+
+// ---------- Análisis ----------
+// d: Float32Array mono, sr: muestras por segundo (mejor 11025). progreso(0..1) opcional.
+async function analizar(d, sr, progreso, P){
+  P = Object.assign({cambio: 3, siete: 0.08, bajo: 0.3, bajo35: 0.2, diat: 0.05, agudo: 0.3, suav: 4, lam: 10, desfase: 0.1}, P || {});
+  const N = 8192, HOP = Math.round(sr * 0.1);          // un cuadro cada 0,1 s
+  const nF = Math.max(0, Math.floor((d.length - N) / HOP) + 1);
+  const win = new Float64Array(N); for(let i = 0; i < N; i++) win[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (N - 1));
+  const re = new Float64Array(N), im = new Float64Array(N);
+  const kMin = Math.max(1, Math.floor(midiHz(M_MIN - 0.5) * N / sr)), kMax = Math.min(N / 2 - 1, Math.ceil(midiHz(M_MAX + 0.5) * N / sr));
+  const espec = new Array(nF), energia = new Float64Array(nF);
+  // 1) espectro y afinación (las grabaciones no siempre están en La 440 exacto)
+  let afS = 0, afC = 0;
+  const kMidi = new Float64Array(kMax + 1);
+  for(let k = kMin; k <= kMax; k++) kMidi[k] = 69 + 12 * Math.log2(k * sr / N / 440);
+  for(let f = 0; f < nF; f++){
+    const o = f * HOP; let e = 0;
+    for(let i = 0; i < N; i++){ const v = d[o + i]; re[i] = v * win[i]; im[i] = 0; }
+    for(let i = 0; i < N; i += 4){ const v = d[o + i]; e += v * v; }
+    energia[f] = Math.sqrt(e / (N / 4));
+    fft(re, im);
+    const mag = new Float32Array(kMax + 1);
+    for(let k = kMin; k <= kMax; k++) mag[k] = Math.sqrt(re[k] * re[k] + im[k] * im[k]);
+    espec[f] = mag;
+    if(f % 3 === 0){
+      for(let k = kMin + 1; k < kMax; k++){
+        const m = mag[k];
+        if(m > mag[k - 1] && m >= mag[k + 1] && kMidi[k] > 45){
+          const a = mag[k - 1], c = mag[k + 1], den = a - 2 * m + c;
+          const p = den ? 0.5 * (a - c) / den : 0;
+          const midi = 69 + 12 * Math.log2((k + p) * sr / N / 440);
+          const ang = 2 * Math.PI * (midi - Math.round(midi));
+          afS += m * Math.sin(ang); afC += m * Math.cos(ang);
+        }
+      }
+    }
+    if(progreso && f % 150 === 0){ progreso(0.6 * f / nF); await new Promise(r => setTimeout(r, 0)); }
+  }
+  const afinacion = Math.atan2(afS, afC) / (2 * Math.PI);   // en semitonos (-0,5..0,5)
+  // 2) cada cuadro → fuerza de cada nota (semitono), quitando armónicos
+  const pesoK = [];   // para cada k: [nota, peso] repartido en dos semitonos vecinos
+  for(let k = kMin; k <= kMax; k++){
+    pesoK[k] = Math.round(kMidi[k] - afinacion - M_MIN);
+  }
+  const tre = new Array(nF), baj = new Array(nF);
+  const S = new Float64Array(NM + 1);
+  const ARM = [[12, 0.5], [19, 0.35], [24, 0.25], [28, 0.2]];
+  for(let f = 0; f < nF; f++){
+    S.fill(0);
+    const mag = espec[f];
+    for(let k = kMin; k <= kMax; k++){        // cada semitono toma su pico más fuerte (una nota es un pico, el ruido se reparte)
+      const a = pesoK[k], v = mag[k];
+      if(a >= 0 && a <= NM && v > S[a]) S[a] = v;
+    }
+    // blanqueo: se resta el promedio de alrededor (quita el "colchón" de ruido y bombo)
+    const W = new Float64Array(NM + 1);
+    for(let m = 0; m <= NM; m++){
+      let s = 0, c = 0; for(let j = m - 6; j <= m + 6; j++) if(j >= 0 && j <= NM){ s += S[j]; c++; }
+      W[m] = Math.max(0, S[m] - s / c);
+    }
+    // quitar armónicos: lo que suena en una nota grave también "suena" en su octava, quinta…
+    for(let m = 0; m <= NM; m++){
+      const v = W[m]; if(v <= 0) continue;
+      for(const [h, w] of ARM){ const j = m + h; if(j <= NM) W[j] = Math.max(0, W[j] - v * w); }
+    }
+    const t = new Float64Array(12), b = new Float64Array(12);
+    for(let m = 0; m <= NM; m++){
+      const midi = m + M_MIN, pc = midi % 12, v = W[m];
+      if(midi >= 52 && midi <= 84) t[pc] += midi < 72 ? v : v * P.agudo;                              // acompañamiento (Mi3..Do6)
+      if(midi >= 36 && midi < 55) b[pc] += v * (midi < 48 ? 1 : 0.5);      // bajo (Do2..Fa#3)
+    }
+    tre[f] = t; baj[f] = b;
+    espec[f] = null;
+    if(progreso && f % 300 === 0){ progreso(0.6 + 0.25 * f / nF); await new Promise(r => setTimeout(r, 0)); }
+  }
+  // suavizado (los acordes duran: se promedia ±0,3 s)
+  const suave = (arr, r) => arr.map((_, f) => {
+    const s = new Float64Array(12); let c = 0;
+    for(let j = f - r; j <= f + r; j++) if(j >= 0 && j < nF){ for(let p = 0; p < 12; p++) s[p] += arr[j][p]; c++; }
+    for(let p = 0; p < 12; p++) s[p] /= c || 1;
+    return s;
+  });
+  const T = suave(tre, P.suav), B = suave(baj, P.suav);
+  // 4) cada cuadro contra cada acorde
+  const ACS = [];
+  for(let r = 0; r < 12; r++) for(let ti = 0; ti < TIPOS.length; ti++) ACS.push({r, ti});
+  const plant = ACS.map(({r, ti}) => {
+    const v = new Float64Array(12), tp = TIPOS[ti];
+    tp.int.forEach((x, i) => v[(r + x) % 12] = tp.w[i]);
+    let n = 0; for(const x of v) n += x * x; n = Math.sqrt(n);
+    return v.map(x => x / n);
+  });
+  const nA = ACS.length, NADA = nA;   // último estado = sin acorde
+  const umbralE = percentil(Array.from(energia), 0.5) * 0.08;
+  const resolver = diat => {
+  const punt = new Array(nF);
+  for(let f = 0; f < nF; f++){
+    const c = T[f], b = B[f];
+    let n = 0; const cl = new Float64Array(12);
+    for(let p = 0; p < 12; p++){ cl[p] = Math.log(1 + 20 * c[p]); }
+    let mx = 0; for(let p = 0; p < 12; p++) mx = Math.max(mx, cl[p]);
+    for(let p = 0; p < 12; p++){ cl[p] /= mx || 1; n += cl[p] * cl[p]; } n = Math.sqrt(n) || 1;
+    let bs = 0; for(let p = 0; p < 12; p++) bs += b[p];
+    const sc = new Float64Array(nA + 1);
+    for(let a = 0; a < nA; a++){
+      let s = 0; const pl = plant[a]; for(let p = 0; p < 12; p++) s += pl[p] * cl[p];
+      s /= n;
+      const {r, ti} = ACS[a];
+      if(bs > 0){
+        const br = b[r] / bs, b3 = b[(r + TIPOS[ti].int[1]) % 12] / bs, b5 = b[(r + 7) % 12] / bs;
+        s += P.bajo * br + P.bajo35 * Math.max(b3, b5);
+      }
+      if(diat.has(nombreAc(r, ti))) s += P.diat;
+      if(ti === 2) s -= P.siete;            // el 7 solo si se oye claro
+      sc[a] = s;
+    }
+    sc[NADA] = energia[f] < umbralE || mx < 0.05 ? 2 : 0.35;
+    punt[f] = sc;
+  }
+  // 5) camino más probable (Viterbi): cambiar de acorde cuesta, así no "parpadea"
+  const LAM = P.lam, CAMBIO = P.cambio;
+  let prev = new Float64Array(nA + 1), cur = new Float64Array(nA + 1);
+  const atras = new Array(nF);
+  for(let a = 0; a <= nA; a++) prev[a] = LAM * (punt[0] ? punt[0][a] : 0);
+  for(let f = 1; f < nF; f++){
+    let mejor = -Infinity, mA = 0;
+    for(let a = 0; a <= nA; a++) if(prev[a] > mejor){ mejor = prev[a]; mA = a; }
+    const bk = new Uint8Array(nA + 1);
+    for(let a = 0; a <= nA; a++){
+      const quedarse = prev[a], saltar = mejor - CAMBIO;
+      if(quedarse >= saltar){ cur[a] = quedarse; bk[a] = a; } else { cur[a] = saltar; bk[a] = mA; }
+      cur[a] += LAM * punt[f][a];
+    }
+    atras[f] = bk; [prev, cur] = [cur, prev];
+  }
+  const camino = new Int16Array(nF);
+  if(nF){
+    let a = 0, mx = -Infinity; for(let x = 0; x <= nA; x++) if(prev[x] > mx){ mx = prev[x]; a = x; }
+    for(let f = nF - 1; f >= 0; f--){ camino[f] = a; if(f) a = atras[f][a]; }
+  }
+  return camino;
+  };
+  // 3) primero sin saber el tono; con esos acordes se calcula el tono y se repite prefiriendo sus acordes
+  let camino = resolver(new Set());
+  const dur = {};
+  for(let f = 0; f < nF; f++) if(camino[f] !== NADA){ const {r, ti} = ACS[camino[f]]; const k = NOM[r] + (ti === 1 ? 'm' : ''); dur[k] = (dur[k] || 0) + 1; }
+  const nomF = f => { const {r, ti} = ACS[camino[f]]; return NOM[r] + (ti === 1 ? 'm' : ''); };
+  let primero = null, ultimo = null;
+  for(let f = 0; f < nF; f++) if(camino[f] !== NADA){ primero = nomF(f); break; }
+  for(let f = nF - 1; f >= 0; f--) if(camino[f] !== NADA){ ultimo = nomF(f); break; }
+  let tono = {r: 0, m: false, v: -1};
+  for(let r = 0; r < 12; r++) for(const m of [false, true]){
+    const t = {r, m}, set = new Set(diatonicos(t).map(x => x.replace('7', '')));
+    let v = 0; for(const k in dur) if(set.has(k)) v += dur[k];
+    const tonica = NOM[r] + (m ? 'm' : '');
+    v += 0.6 * (dur[tonica] || 0);
+    if(primero === tonica) v += 0.1 * nF;          // las canciones suelen empezar y terminar en su tono
+    if(ultimo === tonica) v += 0.1 * nF;
+    if(v > tono.v) tono = {r, m, v};
+  }
+  camino = resolver(new Set(diatonicos(tono)));
+  // 6) tramos, con el bajo (D/F#, G/B…) cuando se oye claro
+  const off = (N / 2) / sr;   // el cuadro mira hacia adelante: su centro está N/2 después
+  const seg = [];
+  for(let f = 0; f < nF;){
+    let g = f; while(g < nF && camino[g] === camino[f]) g++;
+    const a = camino[f];
+    let nombre = 'N';
+    if(a !== NADA){
+      const {r, ti} = ACS[a];
+      nombre = nombreAc(r, ti);
+      const bb = new Float64Array(12); for(let j = f; j < g; j++) for(let p = 0; p < 12; p++) bb[p] += baj[j][p];
+      let top = 0; for(let p = 1; p < 12; p++) if(bb[p] > bb[top]) top = p;
+      let sb = 0; for(let p = 0; p < 12; p++) sb += bb[p];
+      const tonos = TIPOS[ti].int.map(x => (r + x) % 12);
+      if(top !== r && tonos.includes(top) && sb > 0 && bb[top] / sb > 0.35 && bb[top] > 1.8 * bb[r]) nombre += '/' + NOM[top];
+    }
+    const t0 = Math.max(0, f === 0 ? 0 : f * HOP / sr + off + P.desfase);
+    seg.push([Math.round(t0 * 100) / 100, nombre]);
+    f = g;
+  }
+  // tramos muy cortos (< 0,6 s) se juntan con el anterior
+  const limpio = [];
+  for(let i = 0; i < seg.length; i++){
+    const fin = i + 1 < seg.length ? seg[i + 1][0] : d.length / sr;
+    if(limpio.length && fin - seg[i][0] < 0.6){ continue; }
+    if(limpio.length && limpio[limpio.length - 1][1] === seg[i][1]) continue;
+    limpio.push(seg[i]);
+  }
+  if(progreso) progreso(1);
+  return {v: 1, dur: Math.round(d.length / sr * 100) / 100, tono: NOM[tono.r] + (tono.m ? 'm' : ''), seg: limpio};
+}
+
+function midiHz(m){ return 440 * Math.pow(2, (m - 69) / 12); }
+function percentil(a, q){ if(!a.length) return 0; const s = a.slice().sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(q * s.length))]; }
+function nombreAc(r, ti){ return NOM[r] + TIPOS[ti].suf; }
+function estimarTono(c){
+  const MAY = [6.35,2.23,3.48,2.33,4.38,4.09,2.52,5.19,2.39,3.66,2.29,2.88], MEN = [6.33,2.68,3.52,5.38,2.60,3.53,2.54,4.75,3.98,2.69,3.34,3.17];
+  const corr = (pf, t) => {
+    let ma = 0, mb = 0; for(let i = 0; i < 12; i++){ ma += c[(i + t) % 12]; mb += pf[i]; } ma /= 12; mb /= 12;
+    let nu = 0, da = 0, db = 0;
+    for(let i = 0; i < 12; i++){ const x = c[(i + t) % 12] - ma, y = pf[i] - mb; nu += x * y; da += x * x; db += y * y; }
+    return nu / Math.sqrt(da * db || 1);
+  };
+  let m = {v: -2, r: 0, m: false};
+  for(let t = 0; t < 12; t++){ const a = corr(MAY, t), b = corr(MEN, t); if(a > m.v) m = {v: a, r: t, m: false}; if(b > m.v) m = {v: b, r: t, m: true}; }
+  return m;
+}
+function diatonicos(t){
+  const r = t.m ? (t.r + 3) % 12 : t.r;   // se usa la mayor relativa
+  const ac = [[0,''],[2,'m'],[4,'m'],[5,''],[7,''],[9,'m'],[7,'7'],[4,''],[2,'']];
+  return ac.map(([x, s]) => NOM[(r + x) % 12] + s);
+}
+
+// ---------- Nombres, transportar y cejilla ----------
+const ALIAS = {'Db':'C#','D#':'Eb','Gb':'F#','G#':'Ab','A#':'Bb','Cb':'B','Fb':'E','E#':'F','B#':'C'};
+function partes(n){
+  const m = /^([A-G][#b]?)(m|7|m7|maj7)?(?:\/([A-G][#b]?))?$/.exec(n || '');
+  if(!m) return null;
+  const raizN = ALIAS[m[1]] || m[1], bajo = m[3] ? (ALIAS[m[3]] || m[3]) : null;
+  return {r: NOM.indexOf(raizN), suf: m[2] || '', b: bajo ? NOM.indexOf(bajo) : -1};
+}
+function armar(p){ return NOM[p.r] + p.suf + (p.b >= 0 ? '/' + NOM[p.b] : ''); }
+function transportar(n, s){
+  const p = partes(n); if(!p) return n;
+  p.r = ((p.r + s) % 12 + 12) % 12; if(p.b >= 0) p.b = ((p.b + s) % 12 + 12) % 12;
+  return armar(p);
+}
+function simplificar(n){
+  const p = partes(n); if(!p) return n;
+  p.suf = p.suf === 'm7' ? 'm' : (p.suf === '7' || p.suf === 'maj7') ? '' : p.suf; p.b = -1;
+  return armar(p);
+}
+// Cejilla que deja más acordes "abiertos" (fáciles, sin barra)
+function mejorCejilla(nombres){
+  const usados = [...new Set(nombres.filter(n => n && n !== 'N'))];
+  if(!usados.length) return 0;
+  let mejor = {c: 0, p: Infinity};
+  for(let c = 0; c <= 7; c++){
+    let p = c * 0.6;
+    for(const n of usados){ const f = forma(transportar(n, -c)); p += !f ? 3 : f.barra ? 1.5 : 0; }
+    if(p < mejor.p) mejor = {c, p};
+  }
+  return mejor.c;
+}
+
+// ---------- Formas de guitarra (cuerdas 6→1, -1 = no se toca) ----------
+// [trastes, dedos, barra?]
+const F = (t, dd, ba) => ({t: t.split(',').map(x => x === 'x' ? -1 : +x), d: dd ? dd.split(',').map(Number) : null, barra: ba || 0});
+const FORMAS = {
+  'C': F('x,3,2,0,1,0','0,3,2,0,1,0'),       'C#': F('x,4,6,6,6,4','0,1,2,3,4,1',4), 'D': F('x,x,0,2,3,2','0,0,0,1,3,2'),
+  'Eb': F('x,6,8,8,8,6','0,1,2,3,4,1',6),     'E': F('0,2,2,1,0,0','0,2,3,1,0,0'),    'F': F('1,3,3,2,1,1','1,3,4,2,1,1',1),
+  'F#': F('2,4,4,3,2,2','1,3,4,2,1,1',2),     'G': F('3,2,0,0,0,3','2,1,0,0,0,3'),    'Ab': F('4,6,6,5,4,4','1,3,4,2,1,1',4),
+  'A': F('x,0,2,2,2,0','0,0,1,2,3,0'),        'Bb': F('x,1,3,3,3,1','0,1,2,3,4,1',1), 'B': F('x,2,4,4,4,2','0,1,2,3,4,1',2),
+  'Cm': F('x,3,5,5,4,3','0,1,3,4,2,1',3),     'C#m': F('x,4,6,6,5,4','0,1,3,4,2,1',4),'Dm': F('x,x,0,2,3,1','0,0,0,2,3,1'),
+  'Ebm': F('x,6,8,8,7,6','0,1,3,4,2,1',6),    'Em': F('0,2,2,0,0,0','0,2,3,0,0,0'),   'Fm': F('1,3,3,1,1,1','1,3,4,1,1,1',1),
+  'F#m': F('2,4,4,2,2,2','1,3,4,1,1,1',2),    'Gm': F('3,5,5,3,3,3','1,3,4,1,1,1',3), 'Abm': F('4,6,6,4,4,4','1,3,4,1,1,1',4),
+  'Am': F('x,0,2,2,1,0','0,0,2,3,1,0'),       'Bbm': F('x,1,3,3,2,1','0,1,3,4,2,1',1),'Bm': F('x,2,4,4,3,2','0,1,3,4,2,1',2),
+  'C7': F('x,3,2,3,1,0','0,3,2,4,1,0'),       'C#7': F('x,4,6,4,6,4','0,1,3,1,4,1',4),'D7': F('x,x,0,2,1,2','0,0,0,2,1,3'),
+  'Eb7': F('x,6,8,6,8,6','0,1,3,1,4,1',6),    'E7': F('0,2,0,1,0,0','0,2,0,1,0,0'),   'F7': F('1,3,1,2,1,1','1,3,1,2,1,1',1),
+  'F#7': F('2,4,2,3,2,2','1,3,1,2,1,1',2),    'G7': F('3,2,0,0,0,1','3,2,0,0,0,1'),   'Ab7': F('4,6,4,5,4,4','1,3,1,2,1,1',4),
+  'A7': F('x,0,2,0,2,0','0,0,2,0,3,0'),       'Bb7': F('x,1,3,1,3,1','0,1,3,1,4,1',1),'B7': F('x,2,1,2,0,2','0,2,1,3,0,4'),
+  // con otro bajo
+  'C/E': F('0,3,2,0,1,0','0,3,2,0,1,0'),      'C/G': F('3,3,2,0,1,0','3,4,2,0,1,0'),  'D/F#': F('2,x,0,2,3,2','1,0,0,2,4,3'),
+  'D/A': F('x,0,0,2,3,2','0,0,0,1,3,2'),      'E/G#': F('4,x,2,1,0,0','4,0,2,1,0,0'), 'F/A': F('x,0,3,2,1,1','0,0,3,2,1,1'),
+  'F/C': F('x,3,3,2,1,1','0,3,4,2,1,1'),      'G/B': F('x,2,0,0,0,3','0,1,0,0,0,3'),  'G/D': F('x,x,0,0,0,3','0,0,0,0,0,3'),
+  'A/C#': F('x,4,2,2,2,0','0,4,1,2,3,0'),     'A/E': F('0,0,2,2,2,0','0,0,1,2,3,0'),  'Am/C': F('x,3,2,2,1,0','0,4,2,3,1,0'),
+  'Am/E': F('0,0,2,2,1,0','0,0,2,3,1,0'),     'Em/G': F('3,x,2,0,0,0','3,0,2,0,0,0'), 'Em/B': F('x,2,2,0,0,0','0,2,3,0,0,0'),
+  'Dm/F': F('1,x,0,2,3,1','1,0,0,2,3,1'),     'Dm/A': F('x,0,0,2,3,1','0,0,0,2,3,1'), 'B7/D#': F('x,6,4,4,4,5','0,4,1,1,1,2')
+};
+function forma(n){
+  if(FORMAS[n]) return FORMAS[n];
+  const p = partes(n); if(!p) return null;
+  const sin = NOM[p.r] + p.suf;
+  return FORMAS[sin] || FORMAS[NOM[p.r] + (p.suf.startsWith('m') ? 'm' : p.suf === '7' ? '7' : '')] || null;
+}
+
+// Dibujo grande del acorde (SVG). tam = ancho en px.
+function diagrama(n, tam, oscuro){
+  tam = tam || 160;
+  const f = forma(n), tinta = oscuro ? '#fff' : '#111', suave = oscuro ? '#aab' : '#888';
+  const W = 200, H = 250;
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="${tam}" height="${Math.round(tam * H / W)}" xmlns="http://www.w3.org/2000/svg" font-family="Arial,Helvetica,sans-serif">`;
+  s += `<text x="${W / 2}" y="30" text-anchor="middle" font-size="32" font-weight="700" fill="${tinta}">${esc(n)}</text>`;
+  if(!f){ s += `<text x="${W/2}" y="140" text-anchor="middle" font-size="18" fill="${suave}">sin dibujo</text></svg>`; return s; }
+  const usados = f.t.filter(x => x > 0), mn = usados.length ? Math.min(...usados) : 1, mx = usados.length ? Math.max(...usados) : 1;
+  const base = mx <= 4 ? 1 : mn;                  // primer traste que se dibuja
+  const x0 = 35, x1 = 165, y0 = 70, dy = 34, nT = 5, dx = (x1 - x0) / 5;
+  if(base === 1) s += `<rect x="${x0 - 1}" y="${y0 - 6}" width="${x1 - x0 + 2}" height="7" fill="${tinta}"/>`;
+  else s += `<text x="${x0 - 10}" y="${y0 + dy * 0.68}" text-anchor="end" font-size="22" font-weight="700" fill="${tinta}">${base}</text>`;
+  for(let i = 0; i <= nT; i++) s += `<line x1="${x0}" y1="${y0 + i * dy}" x2="${x1}" y2="${y0 + i * dy}" stroke="${tinta}" stroke-width="2"/>`;
+  for(let c = 0; c < 6; c++) s += `<line x1="${x0 + c * dx}" y1="${y0}" x2="${x0 + c * dx}" y2="${y0 + nT * dy}" stroke="${tinta}" stroke-width="2"/>`;
+  for(let c = 0; c < 6; c++){
+    const x = x0 + c * dx, t = f.t[c];
+    if(t < 0) s += `<text x="${x}" y="${y0 - 14}" text-anchor="middle" font-size="20" fill="${tinta}">×</text>`;
+    else if(t === 0) s += `<circle cx="${x}" cy="${y0 - 21}" r="7" fill="none" stroke="${tinta}" stroke-width="2"/>`;
+  }
+  if(f.barra){
+    const cs = f.t.map((t, i) => t === f.barra ? i : -1).filter(i => i >= 0);
+    const a = Math.min(...cs), b = Math.max(...cs), y = y0 + (f.barra - base + 0.5) * dy;
+    s += `<rect x="${x0 + a * dx - 11}" y="${y - 11}" width="${(b - a) * dx + 22}" height="22" rx="11" fill="${tinta}"/>`;
+    s += `<text x="${x0 + (a + b) / 2 * dx}" y="${y + 6}" text-anchor="middle" font-size="17" font-weight="700" fill="${oscuro ? '#111' : '#fff'}">1</text>`;
+  }
+  for(let c = 0; c < 6; c++){
+    const t = f.t[c]; if(t <= 0) continue;
+    if(f.barra && t === f.barra && (!f.d || f.d[c] === 1)) continue;
+    const x = x0 + c * dx, y = y0 + (t - base + 0.5) * dy;
+    s += `<circle cx="${x}" cy="${y}" r="13" fill="${tinta}"/>`;
+    if(f.d && f.d[c]) s += `<text x="${x}" y="${y + 6}" text-anchor="middle" font-size="17" font-weight="700" fill="${oscuro ? '#111' : '#fff'}">${f.d[c]}</text>`;
+  }
+  return s + '</svg>';
+}
+function esc(t){ return String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+const LISTA = [];   // todos los acordes que se pueden elegir al corregir
+for(const t of ['', 'm', '7']) for(const r of NOM) LISTA.push(r + t);
+
+raiz.AcordesJAT = {analizar, diagrama, forma, transportar, simplificar, mejorCejilla, partes, NOM, LISTA, FORMAS};
+if(typeof module !== 'undefined') module.exports = raiz.AcordesJAT;
+})(typeof window !== 'undefined' ? window : globalThis);

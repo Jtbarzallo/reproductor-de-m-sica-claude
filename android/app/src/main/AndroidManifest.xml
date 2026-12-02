@@ -46,6 +46,19 @@
             </intent-filter>
         </activity>
 
+        <!-- Segundo ícono en el celular: "Acordes JAT" abre directo la pantalla de acordes -->
+        <activity-alias
+            android:name=".AcordesJAT"
+            android:targetActivity=".MainActivity"
+            android:label="Acordes JAT"
+            android:icon="@mipmap/ic_acordes"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
         <activity
             android:name=".AjustesActivity"
             android:exported="false"

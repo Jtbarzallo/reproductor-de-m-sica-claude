@@ -1,0 +1,12 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- uñeta (pick) verde con un diagrama de acorde -->
+    <path android:fillColor="#22C55E"
+        android:pathData="M54,28C71,28 81,35 81,46C81,60 66,75 54,82C42,75 27,60 27,46C27,35 37,28 54,28z"/>
+    <path android:fillColor="#14182C" android:pathData="M42,39h24v3.4h-24z"/>
+    <path android:fillColor="#14182C" android:pathData="M42,49h24v1.6h-24zM42,57h24v1.6h-24z"/>
+    <path android:fillColor="#14182C" android:pathData="M42,39h1.6v26h-1.6zM49.5,39h1.6v26h-1.6zM56.9,39h1.6v26h-1.6zM64.4,39h1.6v24h-1.6z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M50.3,45.7m-3.6,0a3.6,3.6 0,1 1,7.2 0a3.6,3.6 0,1 1,-7.2 0"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M57.7,53.7m-3.6,0a3.6,3.6 0,1 1,7.2 0a3.6,3.6 0,1 1,-7.2 0"/>
+</vector>

@@ -208,6 +208,59 @@
   #mixer #mxMezclar{background:var(--acc);color:#fff}
   #mxResumen{width:calc(100% - 28px);height:46px;margin:6px 14px;display:block;cursor:pointer;border-radius:6px;background:#15171d}
   .mxNota{font-size:12px;color:#8b909c;padding:2px 16px;line-height:1.4}
+
+  /* ---- 🎸 Acordes (pantalla oscura, letra grande) ---- */
+  #acordesP{position:fixed;inset:0;z-index:52;background:#0d0f14;color:#fff;display:none;flex-direction:column;overflow-y:auto;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+  #acordesP.ver{display:flex}
+  #acordesP .top{background:#0d0f14;border-bottom:1px solid #23262f}
+  #acordesP .ib{color:#fff}
+  #acordesP button{background:#232631;color:#fff}
+  #acordesP .on{background:#22c55e!important;color:#05210f!important}
+  .acWrap{max-width:620px;width:100%;margin:0 auto;padding:10px 14px}
+  #acCancion{font-size:22px;font-weight:800;line-height:1.2}
+  #acArt{font-size:17px;color:#aab0bd;margin-top:2px}
+  #acInfo{font-size:19px;margin-top:8px;line-height:1.45}
+  #acInfo b{color:#4ade80}
+  #acEstado{font-size:18px;color:#ffd166;margin:10px 0;line-height:1.4;display:none}
+  #acEstado .bar{height:10px;background:#232631;border-radius:6px;margin-top:8px;overflow:hidden}
+  #acEstado .bar i{display:block;height:100%;width:0;background:#22c55e;transition:width .3s}
+  #acGrande{display:flex;gap:10px;align-items:flex-start;margin-top:10px}
+  #acAhora{flex:1.6;background:#fff;color:#111;border-radius:20px;padding:8px 4px 2px;text-align:center;min-height:120px}
+  #acAhora svg{width:100%;height:auto;display:block}
+  #acDesp{flex:1;text-align:center}
+  #acDesp .et{font-size:16px;color:#aab0bd;font-weight:700}
+  #acSig{background:#1a1d26;border-radius:16px;padding:6px 2px 0;margin-top:4px}
+  #acSig svg{width:100%;height:auto;display:block}
+  #acFalta{font-size:26px;font-weight:800;color:#ffd166;margin-top:6px}
+  #acCuenta{height:12px;background:#232631;border-radius:7px;overflow:hidden;margin-top:6px}
+  #acCuenta i{display:block;height:100%;background:#ffd166;width:0}
+  #acBarra{margin-top:12px;accent-color:#22c55e}
+  #acTiempos{display:flex;justify-content:space-between;color:#aab0bd;font-size:16px}
+  .acCtrl{display:flex;justify-content:center;gap:16px;align-items:center;margin:6px 0 4px}
+  .acCtrl button{font-size:18px;padding:12px 16px;border-radius:16px}
+  .acCtrl .big{width:68px;height:68px;border-radius:50%;background:#22c55e!important;color:#05210f!important;display:flex;align-items:center;justify-content:center;padding:0}
+  .acCtrl .big svg.i{width:36px;height:36px}
+  .acAjus{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .acCaja{background:#171a22;border-radius:16px;padding:10px;text-align:center}
+  .acCaja .et{font-size:15px;color:#aab0bd;font-weight:700}
+  .acCaja .val{font-size:22px;font-weight:800;margin:4px 0}
+  .acCaja .bb{display:flex;gap:8px;justify-content:center}
+  .acCaja .bb button{flex:1;font-size:22px;padding:8px 0;font-weight:800}
+  .acCaja .bb button.peq{font-size:15px}
+  #acAcordes{display:flex;gap:8px;overflow-x:auto;padding:6px 0 4px}
+  #acAcordes div{flex:0 0 auto;width:calc(108px * var(--acZ,1));background:#fff;border-radius:14px;padding:2px 0}
+  #acAcordes svg{width:100%;height:auto;display:block}
+  .acTit{font-size:18px;font-weight:800;margin:18px 0 6px}
+  #acHoja{display:flex;flex-wrap:wrap;gap:8px}
+  #acHoja button{min-width:74px;padding:10px 10px 6px;border-radius:14px;font-size:calc(22px * var(--acZ,1));font-weight:800;line-height:1.1;text-align:center}
+  #acHoja button small{display:block;font-size:13px;font-weight:400;color:#aab0bd;margin-top:2px}
+  #acHoja button.ya{opacity:.55}
+  #acHoja button.act{background:#22c55e!important;color:#05210f!important;opacity:1}
+  #acHoja button.act small{color:#05210f}
+  #acHoja.corrigiendo button{outline:2px dashed #ffd166}
+  .acNota{font-size:15px;color:#aab0bd;line-height:1.45;margin-top:12px}
+  .acElegir{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:6px 18px 12px}
+  .acElegir button{font-size:20px;font-weight:800;padding:12px 0}
   #velo{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:60;display:none}
   #velo.ver{display:block}
   #hoja{position:fixed;left:0;right:0;bottom:0;z-index:61;background:var(--bg);border-radius:22px 22px 0 0;max-height:82vh;overflow-y:auto;
@@ -476,6 +529,7 @@
     </div>
     <div class="fila" style="margin-top:10px">
       <button id="bLetra">🎤 Letra</button>
+      <button id="bAcordes">🎸 Acordes</button>
       <button id="bRec">🔍 Reconocer sin etiqueta</button>
     </div>
     <div id="estadoRec"></div>
@@ -594,6 +648,51 @@
 </div>
 
 <div id="velo"></div>
+<!-- ===== 🎸 Acordes: se detectan escuchando la canción ===== -->
+<div id="acordesP">
+  <header class="top">
+    <button class="ib" id="acCerrar" title="Cerrar"><svg class="i"><use href="#i-down"/></svg></button>
+    <h1>🎸 Acordes</h1>
+    <button class="ib" id="acCambiar" title="Elegir otra canción"><svg class="i"><use href="#i-search"/></svg></button>
+    <button class="ib" id="acMenu" title="Más opciones"><svg class="i"><use href="#i-more"/></svg></button>
+  </header>
+  <div class="acWrap">
+    <div id="acCancion">Elige una canción</div>
+    <div id="acArt"></div>
+    <div id="acInfo"></div>
+    <div id="acEstado"><span id="acEstTx"></span><div class="bar"><i id="acEstBar"></i></div></div>
+    <div id="acGrande">
+      <div id="acAhora"></div>
+      <div id="acDesp"><div class="et">SIGUE</div><div id="acSig"></div><div id="acFalta"></div><div id="acCuenta"><i></i></div></div>
+    </div>
+    <input id="acBarra" type="range" min="0" max="0" step="0.1" value="0">
+    <div id="acTiempos"><span id="acTA">0:00</span><span id="acTT">0:00</span></div>
+    <div class="acCtrl">
+      <button id="acAtr" title="Atrás 5 segundos">⏪ 5 s</button>
+      <button id="acPlay" class="big" title="Reproducir"><svg class="i"><use href="#i-play"/></svg></button>
+      <button id="acAde" title="Adelante 5 segundos">5 s ⏩</button>
+    </div>
+    <div class="acAjus">
+      <div class="acCaja"><div class="et">Transportar</div><div class="val" id="acTrV">0</div>
+        <div class="bb"><button id="acTrM">−</button><button id="acTrP">+</button></div></div>
+      <div class="acCaja"><div class="et">Cejilla (capo)</div><div class="val" id="acCeV">—</div>
+        <div class="bb"><button id="acCeM">−</button><button id="acCeA" class="peq">Auto</button><button id="acCeP">+</button></div></div>
+      <div class="acCaja"><div class="et">Simplificar</div><div class="val" id="acSiV">No</div>
+        <div class="bb"><button id="acSi" class="peq">Sin 7 ni bajo</button></div></div>
+      <div class="acCaja"><div class="et">Tamaño</div><div class="val" id="acTaV">100 %</div>
+        <div class="bb"><button id="acTaM">A−</button><button id="acTaP">A+</button></div></div>
+    </div>
+    <div class="acTit">Acordes de la canción</div>
+    <div id="acAcordes"></div>
+    <div class="acTit">Toda la canción <span style="font-weight:400;font-size:15px;color:#aab0bd">(toca uno para ir a esa parte)</span></div>
+    <div id="acHoja"></div>
+    <div class="fila" style="margin-top:12px">
+      <button id="acCorregir">✏️ Corregir un acorde</button>
+      <button id="acRedetectar">🔄 Volver a detectar</button>
+    </div>
+    <div class="acNota">Los acordes salen <b>escuchando la canción</b> (sin internet), así que son aproximados: si uno no suena bien, tócalo con “✏️ Corregir” y elige el correcto. Las correcciones quedan guardadas y van en el respaldo 💾.</div>
+  </div>
+</div>
 <div id="hoja"><div class="asa"></div><div id="hojaTit"></div><div id="hojaOps"></div></div>
 <div id="toast"></div>
 
@@ -606,6 +705,7 @@
   <div id="flotPie">Letras: lrclib.net</div>
 </div>
 <script src="jsmediatags.min.js"></script>
+<script src="acordes.js"></script>
 <audio id="audio" preload="auto"></audio>
 <audio id="audio2" preload="auto"></audio>
 
@@ -671,7 +771,7 @@ function leerTodas(){
 function estado(){
   return { app:'Reproductor de Música JAT', version:1, fecha:new Date().toISOString(),
     orden: lista.map(c => c.nombre),
-    etiquetas: Object.fromEntries(lista.filter(c => c.titulo || c.artista || c.album || c.letra || c.genero || c.bpm || c.caratula || c.tagManual || c.tono || c.anioOrig).map(c => [c.nombre, {titulo:c.titulo||'', caratula:c.caratula||'', manual:c.tagManual?1:0, carM:c.carManual?1:0, tono:c.tono||'', tonoNom:c.tonoNom||'', artista:c.artista||'', album:c.album||'', anio:c.anio||'', anioOrig:c.anioOrig||'', genero:c.genero||'', bpm:c.bpm||0, pulso:c.pulso||0, letra:c.letra||'', letraSync:c.letraSync||''}])),
+    etiquetas: Object.fromEntries(lista.filter(c => c.titulo || c.artista || c.album || c.letra || c.genero || c.bpm || c.caratula || c.tagManual || c.tono || c.anioOrig || c.acordes).map(c => [c.nombre, {acordes:c.acordes||null, titulo:c.titulo||'', caratula:c.caratula||'', manual:c.tagManual?1:0, carM:c.carManual?1:0, tono:c.tono||'', tonoNom:c.tonoNom||'', artista:c.artista||'', album:c.album||'', anio:c.anio||'', anioOrig:c.anioOrig||'', genero:c.genero||'', bpm:c.bpm||0, pulso:c.pulso||0, letra:c.letra||'', letraSync:c.letraSync||''}])),
     vista, favoritas: lista.filter(c => c.fav).map(c => c.nombre),
     clave: claveGuardada(), actual: lista[actual]?.nombre || null,
     posicion: audio.currentTime || 0, volumen: audio.volume, aleatorio, repetir, estereo: modoEst, dj: djSeg, eq: eqVals, ocho: ochoSeg, letraModo, tema, mxAuto, fotosArtistas };
@@ -712,6 +812,7 @@ function aplicarEstado(e, conPos, soloLista = false){
     if(t.manual && !c.tagManual){ ['titulo','artista','album','anio','genero'].forEach(k => { c[k] = t[k] || ''; }); c.tagManual = true; cambio = true; }
     if(t.anioOrig && !c.anioOrig){ c.anioOrig = t.anioOrig; c.anioV = 1; cambio = true; }
     if(t.tono && !c.tono){ c.tono = t.tono; c.tonoNom = t.tonoNom || ''; cambio = true; }
+    if(t.acordes && t.acordes.seg && (!c.acordes || (t.acordes.man && !c.acordes.man))){ c.acordes = t.acordes; cambio = true; }
     if(t.carM && !c.carManual && t.caratula){ c.caratula = t.caratula; delete c.portada; c.carManual = true; c.carV = 2; cambio = true; }
     for(const k of ['titulo','artista','album','anio','genero','bpm','pulso','letra','letraSync','caratula']) if(t[k] && !c[k] && !(k === 'caratula' && c.carV >= 2) && !c.tagManual){ c[k] = t[k]; cambio = true; if(k === 'caratula'){ c.carV = 2; c.carManual = true; } }
     if(cambio) guardarCancion(c);
@@ -2924,6 +3025,7 @@ async function ponerColorFondo(c, img){
 // En la app: la barra de arriba del celular toma el mismo color mientras el reproductor está abierto
 function barraApp(){
   if(!APP) return;
+  if($('acordesP').classList.contains('ver')){ try{ AndroidJAT.colorBarra('#0D0F14', true); }catch(e){} return; }
   const abierto = $('pantalla').classList.contains('ver');
   const letra = flot.classList.contains('ver') && letraModo.completa;
   let col = '#FBFBFC', osc = false;
@@ -3669,6 +3771,7 @@ document.querySelectorAll('#mosaico button').forEach(b => b.onclick = () => {
 // Botón "atrás" (flecha de arriba, botón del celular en la app y del navegador)
 function atras(){
   if($('hoja').classList.contains('ver')){ cerrarHoja(); return true; }
+  if($('acordesP').classList.contains('ver')){ cerrarAcordes(); return true; }
   if(flotAbierto() && letraModo.completa){ cerrarLetra(); return true; }
   if(mixerAbierto){ cerrarMixer(); return true; }
   if($('pantalla').classList.contains('ver')){ cerrarPantalla(); return true; }
@@ -3747,6 +3850,7 @@ function menuCancion(i){
       if(!flotAbierto()) $('bLetra').click();
     }},
   ];
+  ops.push({t: i === actual ? '🎸  Ver acordes (para tocar guitarra)' : '🎸  Reproducir y ver acordes', f: () => acAbrirCon(i)});
   if(c.artista) ops.push({t: '👤  Ver artista: ' + c.artista, f: () => { cerrarPantalla(); abrirDetalle('artista', c.artista); }});
   if(c.album) ops.push({t: '💿  Ver álbum: ' + c.album, f: () => { cerrarPantalla(); abrirDetalle('album', c.album); }});
   ops.push({t: '🖼  Cambiar carátula', f: () => cambiarCaratula(i)});
@@ -3764,6 +3868,7 @@ $('bMenu').onclick = () => abrirHoja('Más opciones', '', [
   {t: '🖼  Buscar carátulas que faltan', f: () => buscarCaratulas(true)},
   {t: '📅  Buscar años (para las décadas)', f: () => buscarAnios(true)},
   {t: '🏷  Clasificar música (género y ritmo)', f: () => { irVista('explorar'); $('bClasificar').click(); }},
+  {t: '🎸  Acordes (para tocar guitarra)', f: () => abrirAcordes()},
   {t: '🎛  Mixer (ondas, BPM, tono, loop)', f: abrirMixer},
   {t: '📡  Transmitir a otro aparato (Bluetooth)', f: menuSalida},
   {t: '🎧  Sonido, ecualizador y modo DJ', f: () => { if(actual < 0) return toast('Primero elige una canción'); abrirPantalla(); }},
@@ -3860,6 +3965,236 @@ $('bMezclar').onclick = () => {
   irA(n); toast('🔀 Aleatorio');
 };
 
+/* ---------- 🎸 ACORDES: se sacan escuchando la canción (sin internet) y se muestran para tocar guitarra ---------- */
+const acEnCurso = new Map();
+let acCanc = null, acCorr = false, acTam = 100, acSimp = false, acRAF = 0, acIdx = -2, acPlayIco = null, acArrastra = false;
+try{ acTam = +localStorage.getItem('reproductorJAT_acTam') || 100; acSimp = localStorage.getItem('reproductorJAT_acSimp') === '1'; }catch(e){}
+function detectarAcordes(c, forzar){
+  if(c.acordes && c.acordes.seg && !forzar) return Promise.resolve(c.acordes);
+  if(acEnCurso.has(c.id)) return acEnCurso.get(c.id);
+  const pr = (async () => {
+    const b = await archivoDe(c);
+    const buf = await new OfflineAudioContext(1, 1, 11025).decodeAudioData(await b.arrayBuffer());
+    let d = buf.getChannelData(0);
+    if(buf.numberOfChannels > 1){                    // izquierda + derecha juntas
+      const r = buf.getChannelData(1), m = new Float32Array(d.length);
+      for(let i = 0; i < d.length; i++) m[i] = (d[i] + r[i]) * 0.5;
+      d = m;
+    }
+    const res = await AcordesJAT.analizar(d, buf.sampleRate, p => { if(acCanc === c) acPintarEstado('🎧 Escuchando la canción para sacar los acordes…', p); });
+    const prev = c.acordes || {};
+    res.tr = prev.tr || 0; res.cej = prev.cej != null ? prev.cej : null;
+    c.acordes = res;
+    guardarCancion(c); guardarEstado();
+    return res;
+  })();
+  acEnCurso.set(c.id, pr);
+  pr.then(() => acEnCurso.delete(c.id), () => acEnCurso.delete(c.id));
+  return pr;
+}
+function acPintarEstado(t, p){
+  const e = $('acEstado');
+  if(!t){ e.style.display = 'none'; return; }
+  e.style.display = 'block'; $('acEstTx').textContent = t + (p != null ? ' ' + Math.round(p * 100) + ' %' : '');
+  $('acEstBar').style.width = (p != null ? Math.round(p * 100) : 0) + '%';
+  $('acEstBar').parentNode.style.display = p != null ? '' : 'none';
+}
+// Cejilla elegida (o la automática: la que deja más acordes fáciles, sin barra)
+function acCej(a){
+  if(a.cej != null) return a.cej;
+  if(a._auto == null || a._autoTr !== a.tr) { a._auto = AcordesJAT.mejorCejilla(a.seg.map(s => AcordesJAT.transportar(s[1], a.tr || 0))); a._autoTr = a.tr; }
+  return a._auto;
+}
+// Nombre que se ve = forma que se toca (con transportar y cejilla)
+function acNom(a, n){
+  if(!n || n === 'N') return n;
+  let x = AcordesJAT.transportar(n, (a.tr || 0) - acCej(a));
+  return acSimp ? AcordesJAT.simplificar(x) : x;
+}
+function acIndice(a, t){
+  let lo = 0, hi = a.seg.length - 1, r = -1;
+  while(lo <= hi){ const m = (lo + hi) >> 1; if(a.seg[m][0] <= t){ r = m; lo = m + 1; } else hi = m - 1; }
+  return r;
+}
+function acPintarTodo(){
+  const c = acCanc;
+  $('acCancion').textContent = c ? titulo(c) : 'Elige una canción';
+  $('acArt').textContent = c ? (c.artista || c.album || '') : '';
+  document.documentElement.style.setProperty('--acZ', acTam / 100);
+  $('acTaV').textContent = acTam + ' %';
+  $('acSiV').textContent = acSimp ? 'Sí' : 'No'; $('acSi').classList.toggle('on', acSimp);
+  const a = c && c.acordes;
+  if(!a || !a.seg){ $('acInfo').innerHTML = ''; $('acAcordes').innerHTML = ''; $('acHoja').innerHTML = ''; $('acAhora').innerHTML = ''; $('acSig').innerHTML = ''; $('acFalta').textContent = ''; return; }
+  const cej = acCej(a), tr = a.tr || 0;
+  const suena = AcordesJAT.transportar(a.tono, tr), forma = AcordesJAT.transportar(a.tono, tr - cej);
+  $('acInfo').innerHTML = `Tono: <b>${esc(suena)}</b> · ` + (cej ? `Cejilla: <b>${cej}.º traste</b> (formas de ${esc(forma)})` : `<b>Sin cejilla</b>`);
+  $('acTrV').textContent = (tr > 0 ? '+' : '') + tr;
+  $('acCeV').textContent = (cej ? cej + '.º' : 'No') + (a.cej == null ? ' (auto)' : '');
+  $('acCeA').classList.toggle('on', a.cej == null);
+  // acordes distintos, en el orden en que aparecen
+  const vistos = [];
+  for(const s of a.seg){ const n = acNom(a, s[1]); if(n !== 'N' && !vistos.includes(n)) vistos.push(n); }
+  $('acAcordes').innerHTML = vistos.map(n => `<div>${AcordesJAT.diagrama(n, 108)}</div>`).join('');
+  // toda la canción
+  const h = $('acHoja'); h.innerHTML = '';
+  a.seg.forEach((s, i) => {
+    const b = document.createElement('button');
+    b.innerHTML = `${esc(s[1] === 'N' ? '—' : acNom(a, s[1]))}<small>${mmss(s[0])}</small>`;
+    b.onclick = () => { if(acCorr) return acCorregir(i); if(acCanc === lista[actual]){ audio.currentTime = s[0] + 0.05; if(audio.paused) play(); } };
+    h.append(b);
+  });
+  h.classList.toggle('corrigiendo', acCorr);
+  $('acCorregir').classList.toggle('on', acCorr);
+  $('acCorregir').textContent = acCorr ? '✔ Listo (dejar de corregir)' : '✏️ Corregir un acorde';
+  acIdx = -2; acTick(true);
+}
+function mmss(t){ t = Math.max(0, Math.floor(t)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); }
+function esc(t){ return String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function acTick(forzar){
+  if(!$('acordesP').classList.contains('ver')) return;
+  const c = lista[actual];
+  if(c && c !== acCanc) acPreparar(c);
+  const sonando = !audio.paused;
+  if(acPlayIco !== sonando){ acPlayIco = sonando; $('acPlay').innerHTML = ico(sonando ? 'pause' : 'play'); }
+  const t = audio.currentTime || 0, dur = audio.duration || (acCanc && acCanc.acordes ? acCanc.acordes.dur : 0) || 0;
+  if(!acArrastra){ $('acBarra').max = dur; $('acBarra').value = t; }
+  $('acTA').textContent = mmss(t); $('acTT').textContent = mmss(dur);
+  const a = acCanc && acCanc === c && acCanc.acordes;
+  if(a && a.seg){
+    const i = acIndice(a, t);
+    let j = i + 1; while(j < a.seg.length && a.seg[j][1] === 'N') j++;
+    if(i !== acIdx || forzar){
+      acIdx = i;
+      const ahora = i >= 0 ? a.seg[i][1] : 'N';
+      $('acAhora').innerHTML = ahora === 'N' ? '<div style="font-size:26px;font-weight:800;padding:60px 0;color:#666">— sin acorde —</div>' : AcordesJAT.diagrama(acNom(a, ahora), 400);
+      $('acSig').innerHTML = j < a.seg.length ? AcordesJAT.diagrama(acNom(a, a.seg[j][1]), 200, true) : '<div style="padding:30px 0;color:#aab0bd">Fin</div>';
+      const bs = $('acHoja').children;
+      for(let k = 0; k < bs.length; k++){ bs[k].classList.toggle('act', k === i); bs[k].classList.toggle('ya', k < i); }
+      if(bs[i] && !acCorr){
+        const r = bs[i].getBoundingClientRect();
+        if(r.top < 60 || r.bottom > innerHeight - 20) { const p = $('acordesP'); if(p.scrollTop > $('acHoja').offsetTop - innerHeight) bs[i].scrollIntoView({block: 'center', behavior: 'smooth'}); }
+      }
+    }
+    if(j < a.seg.length){
+      const ini = i >= 0 ? a.seg[i][0] : 0, fin = a.seg[j][0], falta = Math.max(0, fin - t);
+      $('acFalta').textContent = falta < 10 ? falta.toFixed(1) + ' s' : Math.round(falta) + ' s';
+      $('acCuenta').firstChild.style.width = Math.min(100, 100 * (t - ini) / Math.max(0.1, fin - ini)) + '%';
+    } else { $('acFalta').textContent = ''; $('acCuenta').firstChild.style.width = '0'; }
+  }
+}
+function acBucle(){ acTick(false); acRAF = requestAnimationFrame(acBucle); }
+async function acPreparar(c){
+  acCanc = c; acIdx = -2; acCorr = false;
+  acPintarTodo();
+  if(!c) return;
+  if(c.acordes && c.acordes.seg){ acPintarEstado(''); return; }
+  acPintarEstado('🎧 Escuchando la canción para sacar los acordes…', 0);
+  try{
+    await detectarAcordes(c);
+    if(acCanc !== c) return;
+    acPintarEstado(''); acPintarTodo();
+    toast('🎸 Acordes listos');
+  }catch(e){
+    if(acCanc === c) acPintarEstado('⚠ No se pudo escuchar esta canción para sacar los acordes. Prueba otra vez con 🔄.');
+  }
+}
+function abrirAcordes(){
+  $('acordesP').classList.add('ver'); marcarHist(); barraApp();
+  acPlayIco = null;
+  cancelAnimationFrame(acRAF); acRAF = requestAnimationFrame(acBucle);
+  if(actual < 0){ acCanc = null; acPintarTodo(); acElegirCancion(); return; }
+  if(lista[actual] !== acCanc) acPreparar(lista[actual]); else acPintarTodo();
+}
+function cerrarAcordes(){ $('acordesP').classList.remove('ver'); cancelAnimationFrame(acRAF); acCorr = false; barraApp(); }
+async function acAbrirCon(i){
+  if(i !== actual){ colaFav = false; await cargar(i); }
+  abrirAcordes();
+}
+// Ícono "Acordes JAT" del celular: abre esta pantalla y la lista para escoger canción
+function abrirAcordesApp(){ cerrarPantalla(); abrirAcordes(); acElegirCancion(); }
+window.abrirAcordesApp = abrirAcordesApp;
+function acElegirCancion(){
+  if(!lista.length) return toast('Primero agrega tu música en Inicio');
+  const caja = document.createElement('div'); caja.style.padding = '4px 22px 6px';
+  const q = document.createElement('input'); q.type = 'search'; q.placeholder = 'Buscar canción o artista'; caja.append(q);
+  const cont = document.createElement('div');
+  const pintar = () => {
+    cont.innerHTML = '';
+    const pal = normal(q.value).split(' ').filter(Boolean);
+    let n = 0;
+    const orden = lista.map((c, i) => i).sort((x, y) => (lista[y].acordes ? 1 : 0) - (lista[x].acordes ? 1 : 0));
+    for(const i of orden){
+      const c = lista[i], txt = normal([titulo(c), c.artista, c.album].join(' '));
+      if(pal.some(p => !txt.includes(p))) continue;
+      if(++n > 80) break;
+      const b = document.createElement('button'); b.className = 'op';
+      b.textContent = (c.acordes ? '🎸 ' : '🎵 ') + titulo(c) + (c.artista ? ' — ' + c.artista : '');
+      b.onclick = () => { cerrarHoja(); acAbrirCon(i); };
+      cont.append(b);
+    }
+    if(!n) cont.innerHTML = '<div class="vacio">No encontré esa canción</div>';
+  };
+  q.oninput = pintar; pintar();
+  const nota = document.createElement('div'); nota.className = 'nota'; nota.style.padding = '0 22px';
+  nota.textContent = '🎸 = acordes ya sacados (salen al instante). 🎵 = se sacan al abrirla (tarda unos segundos).';
+  abrirHoja('🎸 ¿Qué canción vas a tocar?', '', [caja, nota, cont]);
+}
+function acCorregir(i){
+  const a = acCanc && acCanc.acordes; if(!a) return;
+  const s = a.seg[i], cej = acCej(a), dsp = (a.tr || 0) - cej;
+  const grid = document.createElement('div'); grid.className = 'acElegir';
+  const poner = n => {
+    cerrarHoja();
+    s[1] = n === 'N' ? 'N' : AcordesJAT.transportar(n, -dsp);
+    // si queda igual al de al lado, se juntan
+    for(let k = a.seg.length - 1; k > 0; k--) if(a.seg[k][1] === a.seg[k - 1][1]) a.seg.splice(k, 1);
+    a.man = 1; guardarCancion(acCanc); guardarEstado(); acPintarTodo();
+    toast('✔ Acorde corregido');
+  };
+  const opciones = [...new Set([acNom(a, s[1]), ...AcordesJAT.LISTA.map(n => n)])].filter(n => n && n !== 'N');
+  opciones.forEach(n => { const b = document.createElement('button'); b.textContent = n; b.onclick = () => poner(n); grid.append(b); });
+  const ops = [grid, {t: '— Sin acorde (aquí no se toca)', f: () => poner('N')}];
+  if(i > 0) ops.push({t: '🔗 Juntar con el anterior (' + acNom(a, a.seg[i - 1][1]) + ')', f: () => { a.seg.splice(i, 1); a.man = 1; guardarCancion(acCanc); guardarEstado(); acPintarTodo(); }});
+  ops.push({t: '▶ Escuchar esta parte', f: () => { audio.currentTime = s[0]; if(audio.paused) play(); }});
+  abrirHoja('Corregir acorde en ' + mmss(s[0]), 'Ahora dice: ' + acNom(a, s[1]) + ' · elige el que suena', ops);
+}
+$('bAcordes').onclick = () => abrirAcordes();
+$('acCerrar').onclick = cerrarAcordes;
+$('acCambiar').onclick = acElegirCancion;
+$('acPlay').onclick = () => { if(acCanc && acCanc !== lista[actual]){ const i = lista.indexOf(acCanc); if(i >= 0) return cargar(i); } play(); };
+$('acAtr').onclick = () => { audio.currentTime = Math.max(0, audio.currentTime - 5); };
+$('acAde').onclick = () => { audio.currentTime = Math.min(audio.duration || 1e9, audio.currentTime + 5); };
+$('acBarra').oninput = () => { acArrastra = true; $('acTA').textContent = mmss(+$('acBarra').value); };
+$('acBarra').onchange = () => { audio.currentTime = +$('acBarra').value; acArrastra = false; };
+const acCambio = f => { const a = acCanc && acCanc.acordes; if(!a) return; f(a); guardarCancion(acCanc); guardarEstado(); acPintarTodo(); };
+$('acTrM').onclick = () => acCambio(a => { a.tr = Math.max(-11, (a.tr || 0) - 1); });
+$('acTrP').onclick = () => acCambio(a => { a.tr = Math.min(11, (a.tr || 0) + 1); });
+$('acCeM').onclick = () => acCambio(a => { a.cej = Math.max(0, acCej(a) - 1); });
+$('acCeP').onclick = () => acCambio(a => { a.cej = Math.min(9, acCej(a) + 1); });
+$('acCeA').onclick = () => acCambio(a => { a.cej = null; a._auto = null; });
+$('acSi').onclick = () => { acSimp = !acSimp; try{ localStorage.setItem('reproductorJAT_acSimp', acSimp ? '1' : '0'); }catch(e){} acPintarTodo(); };
+const acTamaño = d => { acTam = Math.max(70, Math.min(180, acTam + d)); try{ localStorage.setItem('reproductorJAT_acTam', acTam); }catch(e){} acPintarTodo(); };
+$('acTaM').onclick = () => acTamaño(-10);
+$('acTaP').onclick = () => acTamaño(10);
+$('acCorregir').onclick = () => { acCorr = !acCorr; acPintarTodo(); if(acCorr) toast('Toca el acorde que quieres cambiar'); };
+$('acRedetectar').onclick = () => {
+  const c = acCanc; if(!c) return;
+  const hacer = async () => {
+    acPintarEstado('🎧 Escuchando otra vez…', 0);
+    try{ await detectarAcordes(c, true); }catch(e){}
+    if(acCanc === c){ acPintarEstado(''); acPintarTodo(); }
+  };
+  if(c.acordes && c.acordes.man) abrirHoja('¿Volver a detectar?', 'Se pierden las correcciones que hiciste a mano', [{t: '🔄 Sí, volver a detectar', f: hacer}, {t: 'Cancelar', f: () => {}}]);
+  else hacer();
+};
+$('acMenu').onclick = () => abrirHoja('🎸 Acordes', acCanc ? titulo(acCanc) : '', [
+  {t: '🔍  Elegir otra canción', f: acElegirCancion},
+  {t: '🔄  Volver a detectar los acordes', f: () => $('acRedetectar').click()},
+  {t: '💾  Guardar respaldo (incluye los acordes)', f: () => $('bResp').click()},
+  {t: '❓  ¿Cómo se leen los dibujos?', f: () => abrirHoja('Cómo leer el dibujo', '', [Object.assign(document.createElement('div'), {className: 'nota', style: 'padding:0 22px 14px;font-size:17px;color:var(--txt)', innerHTML:
+    'Las rayas de arriba abajo son las <b>6 cuerdas</b> (la de la izquierda es la más gruesa, la 6.ª).<br>Las rayas de lado son los <b>trastes</b>; la raya gruesa de arriba es el inicio del mástil.<br>⚫ con número = dónde pones el dedo (1 índice, 2 medio, 3 anular, 4 meñique).<br>Barra negra larga = <b>cejilla</b> con el dedo 1 sobre varias cuerdas.<br>○ arriba = cuerda al aire (se toca sin apretar). × = esa cuerda no se toca.<br>Si dice <b>Cejilla 2.º traste</b>, pon el capo en el traste 2 y toca las formas que se ven.'})])}
+]);
+
 /* ---------- Inicio ---------- */
 (async () => {
   try{ await abrirDB(); lista = await leerTodas(); }catch(e){ lista = []; }
@@ -3871,6 +4206,7 @@ $('bMezclar').onclick = () => {
   pintarLista();
   if(APP) iniciarApp(); else await iniciarCarpeta();
   leerPendientes();
+  if(location.hash === '#acordes') setTimeout(abrirAcordesApp, 400);   // abierto con el ícono "Acordes JAT"
 })();
 </script>
 <!-- FIRMA-JANOCEANS-INICIO -->

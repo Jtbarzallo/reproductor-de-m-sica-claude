@@ -111,7 +111,7 @@ class MainActivity : Activity() {
         }
         web.addJavascriptInterface(Puente(), "AndroidJAT")
         setContentView(web)
-        web.loadUrl("https://appassets.androidplatform.net/assets/web/index.html")
+        web.loadUrl("https://appassets.androidplatform.net/assets/web/index.html" + if (esAcordes(intent)) "#acordes" else "")
         pedirPermisos()
         recibir(intent)
     }
@@ -122,8 +122,12 @@ class MainActivity : Activity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        if (esAcordes(intent)) web.evaluateJavascript("window.abrirAcordesApp && abrirAcordesApp()", null)
         recibir(intent)
     }
+
+    /** ¿Se abrió con el ícono "Acordes JAT"? */
+    private fun esAcordes(i: Intent?) = i?.component?.className?.endsWith("AcordesJAT") == true
 
     private fun recibir(i: Intent?) {
         if (i?.action != Intent.ACTION_VIEW) return

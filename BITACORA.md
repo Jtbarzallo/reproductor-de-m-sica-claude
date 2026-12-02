@@ -5,6 +5,26 @@ Antes de cada cambio se revisa esta bitácora y la lista [MEJORAS.md](MEJORAS.md
 
 ---
 
+
+## 1 dic 2026 — 🎸 Acordes para tocar guitarra (y app "Acordes JAT")
+**Pedido por Jorge:** una app de música que muestre los acordes como Ultimate Guitar, y lo mismo dentro del Reproductor JAT. Eligió que los acordes salgan **escuchando el audio** y que sirvan para **tocar guitarra**.
+
+**Novedades**
+- **Detecta los acordes de cualquier canción del celular escuchándola**, sin internet: mayores, menores, séptimas (7) y con otro bajo (D/F#, G/B…). También calcula el **tono** de la canción.
+- Pantalla **oscura con letra grande**: dibujo grande del acorde que suena ahora (dedos numerados, cejilla, cuerdas al aire ○ y que no se tocan ×) y, al lado, **el que sigue** con los segundos que faltan y una barrita amarilla.
+- Barra de tiempo, ⏪ 5 s, ▶/⏸, 5 s ⏩.
+- **Transportar** (−/+), **Cejilla (capo)** automática (la que deja más acordes fáciles, sin barra) o a mano, **Simplificar** (quita 7 y bajos) y **Tamaño** A−/A+.
+- **Acordes de la canción**: todos los dibujos en fila. **Toda la canción**: cada acorde con su minuto; tocar uno salta a esa parte; el que suena va en verde.
+- **✏️ Corregir un acorde**: como es por oído, puede fallar; se toca el acorde y se elige el correcto (o "sin acorde", o juntar con el anterior). **🔄 Volver a detectar** (avisa si hay correcciones a mano).
+- Dónde está: botón **🎸 Acordes** en el reproductor completo, **⋮ de cada canción → Ver acordes**, **⋮ de arriba → Acordes**.
+- **Ícono nuevo "Acordes JAT"** en el celular (uñeta verde): abre directo los acordes y pregunta qué canción vas a tocar (🎸 = ya sacados, salen al instante).
+
+**Respaldo (regla fija):** los acordes de cada canción, las correcciones a mano, el transporte y la cejilla se guardan en el archivo de respaldo (💾) y en la copia automática de Descargas/ReproductorJAT. Al cargar el respaldo vuelven sin volver a escuchar la canción.
+
+**Prueba:** con canciones de prueba de acordes conocidos (guitarra, bajo, batería y melodía, algunas desafinadas) acierta ~89 % del tiempo el acorde (sin contar 7 y bajo). Falta probar con canciones reales.
+
+---
+
 ## 22 nov 2026 — Décadas: 70s, 80s, 90s…
 **Pedido por Jorge:** carpetas que digan 70s, 80s, 90s y clasificar así la música.
 
