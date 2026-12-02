@@ -36,6 +36,7 @@
 - [x] Décadas 70s/80s/90s… (22 nov): año original buscado en internet (MusicBrainz/iTunes), en la app y en Android Auto; en el respaldo
 - [x] 🎸 Acordes (1 dic): detecta los acordes escuchando la canción (sin internet; mayores, menores, 7 y con bajo como D/F#), tono y cejilla automática; pantalla oscura con dibujo grande del acorde que suena, el que sigue con cuenta regresiva, todos los acordes, toda la canción (tocar para ir), transportar, cejilla, simplificar, tamaño y corregir a mano. En el ⋮ de cada canción, el reproductor completo y el ⋮ de arriba; van en el respaldo
 - [x] Ícono aparte "Acordes JAT" (1 dic): segundo ícono en el celular (misma app) que abre directo los acordes y la lista para escoger canción
+- [x] 🎸 Escuchar la guitarra (2 dic): tocar un dibujo lo rasguea; al corregir, cada acorde suena antes de ponerlo; rasgueo junto con la canción (Balada, Sencillo, Rock, Pop, Lento, Vals 3/4), volumen de guitarra y golpes por minuto (se miden solos); modo Practicar: solo guitarra, sin la canción, velocidad 40–100 %. Ajustes en el respaldo
 
 ## Pendientes / ideas
 - [ ] Deslizar hacia abajo para cerrar el reproductor completo
@@ -50,8 +51,9 @@
 - [ ] Ecualizador, estéreo y 8D también en Android Auto (en el carro hoy no pasan por el sonido de la página)
 - [ ] Acordes: probar con canciones reales y afinar la detección (Jorge avisa cuáles salen mal)
 - [ ] Acordes: más tipos (maj7, m7, sus2/sus4) y otra forma de tocar el mismo acorde
-- [ ] Acordes: ritmo de rasgueo y marcar los compases
-- [ ] Acordes: velocidad lenta para practicar (sin cambiar el tono) y repetir una parte
+- [ ] Acordes: marcar los compases y que el rasgueo arranque justo en el golpe de la canción
+- [ ] Acordes: repetir una parte para practicar; practicar con la canción lenta (sin cambiar el tono)
+- [ ] Acordes: crear tu propia forma de rasguear
 - [ ] Mesa DJ: escuchar el plato que no suena por los audífonos antes de mezclarlo (pre-escucha)
 - [x] 2026-11-30: pedido de Jorge: firma de autor **JanOceans** (olas verdes, "Jan" en verde) con "JAT – Jorge Andrés Toledo · Cuenca, Ecuador · mes y año de desarrollo" al pie de la pantalla. (Nov 2026).
 - [x] 2026-11-30: pedido de Jorge: la firma JanOceans va dentro de una tarjeta blanca (letra oscura, "Jan" en verde), también en las apps de fondo oscuro.

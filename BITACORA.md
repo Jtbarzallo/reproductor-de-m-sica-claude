@@ -6,6 +6,22 @@ Antes de cada cambio se revisa esta bitácora y la lista [MEJORAS.md](MEJORAS.md
 ---
 
 
+
+## 2 dic 2026 — 🎸 Escuchar cómo suena la guitarra
+**Pedido por Jorge:** poder escuchar el rasgueo de los acordes. Escuchó una muestra (Am → D/F# → G → C) y le pareció bien. Pidió las 4 opciones.
+
+**Novedades** (en la pantalla 🎸 Acordes, cuadro "🎸 Escuchar la guitarra")
+1. **Tocar un dibujo** (el grande, el que sigue o los de "Acordes de la canción") → suena ese acorde rasgueado.
+2. **Al corregir**: cada acorde que tocas suena; luego el botón verde **✔ Poner …** lo deja. También "🔊 Escuchar el que dice ahora".
+3. **🔈 Rasgueo con la canción**: mientras suena la canción, la guitarra rasguea los acordes a su ritmo. **Formas de rasguear**: Balada (↓ ↓↑ ↑↓↑), Sencillo (↓ ↓ ↓ ↓), Rock, Pop, Lento (un ↓ por compás) y Vals 3/4; al elegir una se escucha un compás de muestra. **Volumen guitarra** y **Golpes por minuto** (se miden solos de la canción; se pueden corregir con −/+).
+4. **🎯 Practicar**: pausa la canción y suena solo la guitarra con los acordes, a la **velocidad** elegida (40–100 %); el dibujo grande y la cuenta regresiva siguen la práctica. Al terminar, la canción sigue desde ahí.
+
+**Cómo suena:** no es grabación; la app arma cada cuerda según el dibujo del acorde (con la cejilla puesta, suena en el tono correcto).
+
+**Respaldo (regla fija):** forma de rasguear, volumen, velocidad, tamaño y simplificar van en el respaldo (💾) y en la copia automática; los golpes por minuto corregidos van con los acordes de cada canción.
+
+---
+
 ## 1 dic 2026 — 🎸 Acordes para tocar guitarra (y app "Acordes JAT")
 **Pedido por Jorge:** una app de música que muestre los acordes como Ultimate Guitar, y lo mismo dentro del Reproductor JAT. Eligió que los acordes salgan **escuchando el audio** y que sirvan para **tocar guitarra**.
 

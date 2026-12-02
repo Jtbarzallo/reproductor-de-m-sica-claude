@@ -347,9 +347,71 @@ function diagrama(n, tam, oscuro){
 }
 function esc(t){ return String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 
+
+// ---------- 🎸 Guitarra que suena (rasgueo) ----------
+// Cada cuerda se arma con el método Karplus-Strong (una cuerda que vibra y se apaga sola).
+const CUERDAS = [40, 45, 50, 55, 59, 64];   // Mi2 La2 Re3 Sol3 Si3 Mi4 al aire
+const PATRONES = {
+  balada:  {n: 'Balada (↓ ↓↑ ↑↓↑)', comp: 4, g: [[0,'D',1],[1,'D',.8],[1.5,'U',.6],[2.5,'U',.6],[3,'D',.8],[3.5,'U',.6]]},
+  sencillo:{n: 'Sencillo (↓ ↓ ↓ ↓)',  comp: 4, g: [[0,'D',1],[1,'D',.8],[2,'D',.9],[3,'D',.8]]},
+  rock:    {n: 'Rock (↓↑ ↓↑ ↓↑ ↓↑)',  comp: 4, g: [[0,'D',1],[.5,'U',.55],[1,'D',.8],[1.5,'U',.55],[2,'D',.9],[2.5,'U',.55],[3,'D',.8],[3.5,'U',.55]]},
+  pop:     {n: 'Pop (↓ ↓↑ ↓↑)',       comp: 4, g: [[0,'D',1],[1,'D',.8],[1.5,'U',.6],[2,'D',.9],[3,'D',.8],[3.5,'U',.6]]},
+  lento:   {n: 'Lento (un ↓ por compás)', comp: 4, g: [[0,'D',1]]},
+  vals:    {n: 'Vals 3/4 (↓ ↓↑ ↓↑)',   comp: 3, g: [[0,'D',1],[1,'D',.7],[1.5,'U',.55],[2,'D',.7],[2.5,'U',.55]]}
+};
+function Guitarra(ctx){
+  const sr = ctx.sampleRate, cache = new Map();
+  const salida = ctx.createGain(); salida.gain.value = 0.8;
+  const cuerpo = ctx.createBiquadFilter(); cuerpo.type = 'peaking'; cuerpo.frequency.value = 110; cuerpo.Q.value = 1; cuerpo.gain.value = 5;
+  const brillo = ctx.createBiquadFilter(); brillo.type = 'highshelf'; brillo.frequency.value = 3000; brillo.gain.value = -4;
+  const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4;
+  cuerpo.connect(brillo); brillo.connect(comp); comp.connect(salida); salida.connect(ctx.destination);
+  const sonando = new Array(6).fill(null);
+  let semilla = 7; const azar = () => (semilla = (semilla * 16807) % 2147483647) / 2147483647;
+  function nota(midi){
+    if(cache.has(midi)) return cache.get(midi);
+    const f = 440 * Math.pow(2, (midi - 69) / 12), dur = 3, L = Math.round(sr * dur);
+    const buf = ctx.createBuffer(1, L, sr), d = buf.getChannelData(0);
+    const per = sr / f, n = Math.max(2, Math.round(per)), cola = new Float32Array(n);
+    let lp = 0; for(let i = 0; i < n; i++){ const x = azar() * 2 - 1; lp = lp * 0.55 + x * 0.45; cola[i] = lp; }
+    const caida = Math.pow(0.5, 1 / (sr * (midi < 50 ? 1.6 : 1.1)));   // las graves duran más
+    let idx = 0;
+    for(let i = 0; i < L; i++){
+      const j = idx + 1 === n ? 0 : idx + 1, v = cola[idx];
+      d[i] = v; cola[idx] = (v + cola[j]) * 0.5 * caida * 1.0; idx = j;
+    }
+    for(let i = 0; i < 300; i++) d[L - 1 - i] *= i / 300;
+    cache.set(midi, buf); return buf;
+  }
+  function pulsar(cuerda, midi, t, fuerza){
+    const prev = sonando[cuerda];
+    if(prev){ try{ prev.g.gain.cancelScheduledValues(t); prev.g.gain.setTargetAtTime(0, t, 0.015); prev.s.stop(t + 0.1); }catch(e){} }
+    const s = ctx.createBufferSource(), g = ctx.createGain();
+    s.buffer = nota(midi); g.gain.value = fuerza;
+    s.connect(g); g.connect(cuerpo); s.start(t);
+    sonando[cuerda] = {s, g};
+  }
+  // nombre del acorde (forma que se toca), dirección 'D' abajo / 'U' arriba, cuándo, fuerza 0..1, cejilla
+  function rasguear(nombre, dir, t, fuerza, cej){
+    const fo = forma(nombre); if(!fo) return;
+    t = Math.max(t, ctx.currentTime); fuerza = (fuerza == null ? 1 : fuerza) * 0.22;
+    const orden = dir === 'U' ? [5, 4, 3, 2] : [0, 1, 2, 3, 4, 5];
+    let dt = 0;
+    for(const c of orden){
+      const tr = fo.t[c]; if(tr < 0) continue;
+      pulsar(c, CUERDAS[c] + tr + (cej || 0), t + dt, fuerza * (dir === 'U' ? 0.8 : 1) * (0.9 + azar() * 0.2));
+      dt += dir === 'U' ? 0.009 : 0.012;
+    }
+  }
+  function callar(t){ t = t || ctx.currentTime; for(let c = 0; c < 6; c++){ const p = sonando[c]; if(p){ try{ p.g.gain.cancelScheduledValues(t); p.g.gain.setTargetAtTime(0, t, 0.03); p.s.stop(t + 0.3); }catch(e){} sonando[c] = null; } } }
+  // precarga las notas de unos acordes (para que el primer rasgueo no se atrase)
+  function preparar(nombres, cej){ for(const n of nombres){ const fo = forma(n); if(fo) fo.t.forEach((tr, c) => { if(tr >= 0) nota(CUERDAS[c] + tr + (cej || 0)); }); } }
+  return {rasguear, callar, preparar, salida, ctx};
+}
+
 const LISTA = [];   // todos los acordes que se pueden elegir al corregir
 for(const t of ['', 'm', '7']) for(const r of NOM) LISTA.push(r + t);
 
-raiz.AcordesJAT = {analizar, diagrama, forma, transportar, simplificar, mejorCejilla, partes, NOM, LISTA, FORMAS};
+raiz.AcordesJAT = {Guitarra, PATRONES, analizar, diagrama, forma, transportar, simplificar, mejorCejilla, partes, NOM, LISTA, FORMAS};
 if(typeof module !== 'undefined') module.exports = raiz.AcordesJAT;
 })(typeof window !== 'undefined' ? window : globalThis);
