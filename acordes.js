@@ -222,8 +222,109 @@ async function analizar(d, sr, progreso, P){
     if(limpio.length && limpio[limpio.length - 1][1] === seg[i][1]) continue;
     limpio.push(seg[i]);
   }
+  const res = {v: 2, dur: Math.round(d.length / sr * 100) / 100, tono: NOM[tono.r] + (tono.m ? 'm' : ''), seg: limpio};
+  if(progreso) progreso(0.9);
+  await new Promise(r => setTimeout(r, 0));
+  const gol = await analizarGolpes(d, sr);
+  if(gol){
+    // los cambios de acorde se acercan al golpe más cercano (en la música cambian en el golpe)
+    const G = gol.golpes, per = 60 / gol.bpm;
+    for(const sg of res.seg){
+      if(sg[0] === 0) continue;
+      const j = cercano(G, sg[0]);
+      if(j >= 0 && Math.abs(G[j] - sg[0]) < 0.4 * per) sg[0] = G[j];
+    }
+    res.seg = res.seg.filter((sg, i, A) => i === 0 || sg[0] > A[i - 1][0] + 0.05);
+    Object.assign(res, gol, compas(gol, res.seg));
+  }
   if(progreso) progreso(1);
-  return {v: 1, dur: Math.round(d.length / sr * 100) / 100, tono: NOM[tono.r] + (tono.m ? 'm' : ''), seg: limpio};
+  return res;
+}
+
+
+// ---------- Golpes (beats) de la canción ----------
+function cercano(G, t){
+  let lo = 0, hi = G.length - 1; if(hi < 0) return -1;
+  while(hi - lo > 1){ const m = (lo + hi) >> 1; if(G[m] < t) lo = m; else hi = m; }
+  return Math.abs(G[lo] - t) <= Math.abs(G[hi] - t) ? lo : hi;
+}
+// Devuelve {bpm, golpes:[segundos...], _on: fuerza de cada momento (para sugerir el rasgueo)}
+async function analizarGolpes(d, sr){
+  const N = 512, H = 128, nF = Math.floor((d.length - N) / H);
+  if(nF < 200) return null;
+  const re = new Float64Array(N), im = new Float64Array(N), win = new Float64Array(N);
+  for(let i = 0; i < N; i++) win[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (N - 1));
+  const K = N / 2, prev = new Float64Array(K), on = new Float32Array(nF);
+  for(let f = 0; f < nF; f++){
+    const o = f * H;
+    for(let i = 0; i < N; i++){ re[i] = d[o + i] * win[i]; im[i] = 0; }
+    fft(re, im);
+    let s = 0;
+    for(let k = 1; k < K; k++){ const m = Math.log(1 + 100 * Math.sqrt(re[k] * re[k] + im[k] * im[k])); const df = m - prev[k]; if(df > 0) s += df; prev[k] = m; }
+    on[f] = s;
+    if(f % 4000 === 0) await new Promise(r => setTimeout(r, 0));
+  }
+  // quitar el promedio de alrededor (1 s) y normalizar
+  const fps = sr / H, W = Math.round(fps * 0.5), o = new Float32Array(nF);
+  let acc = 0; const pre = new Float64Array(nF + 1); for(let i = 0; i < nF; i++){ acc += on[i]; pre[i + 1] = acc; }
+  let sd = 0;
+  for(let i = 0; i < nF; i++){ const a = Math.max(0, i - W), b = Math.min(nF, i + W + 1); o[i] = Math.max(0, on[i] - (pre[b] - pre[a]) / (b - a)); sd += o[i] * o[i]; }
+  sd = Math.sqrt(sd / nF) || 1; for(let i = 0; i < nF; i++) o[i] /= sd;
+  // tempo: autocorrelación con preferencia por ~110 golpes por minuto
+  let best = 0, lagB = 0;
+  const lMin = Math.round(fps * 60 / 180), lMax = Math.round(fps * 60 / 60);
+  for(let lag = lMin; lag <= lMax; lag++){
+    let s = 0; for(let i = lag; i < nF; i++) s += o[i] * o[i - lag];
+    s /= (nF - lag);
+    const bpm = 60 * fps / lag; s *= Math.exp(-0.5 * Math.pow(Math.log2(bpm / 110) / 0.9, 2));
+    if(s > best){ best = s; lagB = lag; }
+  }
+  if(!lagB) return null;
+  // seguimiento de golpes (programación dinámica): golpes donde hay fuerza, separados más o menos un periodo
+  const P = lagB, score = new Float32Array(nF), atras = new Int32Array(nF).fill(-1), ALFA = 100;
+  for(let i = 0; i < nF; i++){
+    let m = 0, mj = -1;
+    for(let j = i - 2 * P; j <= i - Math.round(P / 2); j++){
+      if(j < 0) continue;
+      const v = score[j] - ALFA * Math.pow(Math.log((i - j) / P), 2);
+      if(mj < 0 || v > m){ m = v; mj = j; }
+    }
+    score[i] = o[i] + (mj >= 0 ? Math.max(0, m) : 0); atras[i] = mj >= 0 && m > 0 ? mj : -1;
+  }
+  let i = nF - 1, mx = -Infinity; for(let k = Math.max(0, nF - P); k < nF; k++) if(score[k] > mx){ mx = score[k]; i = k; }
+  const golpes = [];
+  while(i >= 0){ golpes.push(Math.round(((i * H + N / 2) / sr) * 1000) / 1000); i = atras[i]; }
+  golpes.reverse();
+  if(golpes.length < 8) return null;
+  // tempo real = mediana de las distancias
+  const dist = golpes.slice(1).map((g, k) => g - golpes[k]).sort((a, b) => a - b);
+  const bpm = Math.round(60 / dist[dist.length >> 1]);
+  return {bpm, golpes: golpes.map(g => Math.round(g * 100) / 100), _on: o, _fps: fps};
+}
+// Dónde empieza el compás (los acordes suelen cambiar en el golpe 1) y forma de rasguear sugerida
+function compas(gol, seg){
+  const G = gol.golpes, cnt = [0, 0, 0, 0];
+  for(const sg of seg){ const j = cercano(G, sg[0]); if(j >= 0 && Math.abs(G[j] - sg[0]) < 0.08) cnt[j % 4]++; }
+  let fase = 0; for(let k = 1; k < 4; k++) if(cnt[k] > cnt[fase]) fase = k;
+  let sug = 'balada';
+  if(gol._on){
+    const o = gol._on, fps = gol._fps, perfil = new Float64Array(8);
+    const val = t => { const i = Math.round(t * fps - 2); let m = 0; for(let k = i - 2; k <= i + 2; k++) if(k >= 0 && k < o.length) m = Math.max(m, o[k]); return m; };
+    for(let j = fase; j + 4 < G.length; j += 4) for(let b = 0; b < 4; b++){
+      perfil[b * 2] += val(G[j + b]); perfil[b * 2 + 1] += val((G[j + b] + G[j + b + 1]) / 2);
+    }
+    let mx = 0; for(const v of perfil) mx = Math.max(mx, v);
+    for(let k = 0; k < 8; k++) perfil[k] /= mx || 1;
+    let mejor = -2;
+    for(const [k, p] of Object.entries(PATRONES)){
+      if(p.comp !== 4 || k === 'punteo') continue;
+      const v = new Float64Array(8); for(const [b, , f] of p.g) v[Math.round(b * 2)] = f;
+      let nu = 0, na = 0, nb = 0; for(let x = 0; x < 8; x++){ nu += v[x] * perfil[x]; na += v[x] * v[x]; nb += perfil[x] * perfil[x]; }
+      const c = nu / Math.sqrt(na * nb || 1) - (k === 'lento' ? 0.1 : 0);
+      if(c > mejor){ mejor = c; sug = k; }
+    }
+  }
+  return {fase, sug, _on: undefined, _fps: undefined};
 }
 
 function midiHz(m){ return 440 * Math.pow(2, (m - 69) / 12); }
@@ -431,12 +532,18 @@ function Guitarra(ctx){
   }
   function callar(t){ t = t || ctx.currentTime; for(let c = 0; c < 6; c++){ const p = sonando[c]; if(p){ try{ p.g.gain.cancelScheduledValues(t); p.g.gain.setTargetAtTime(0, t, 0.03); p.s.stop(t + 0.3); }catch(e){} sonando[c] = null; } } }
   function preparar(nombres, cej){ for(const n of nombres){ const fo = forma(n); if(fo) fo.t.forEach((tr, c) => { if(tr >= 0) nota(CUERDAS[c] + tr + (cej || 0)); }); } }
-  return {rasguear, callar, preparar, salida, ctx};
+  // una sola cuerda (para tocar tú en el mástil); muda = cuerda que no va en el acorde
+  function cuerda(nombre, c, t, fuerza, cej){
+    const fo = forma(nombre); if(!fo || fo.t[c] < 0) return false;
+    pulsar(c, CUERDAS[c] + fo.t[c] + (cej || 0), Math.max(t, ctx.currentTime), (fuerza == null ? 1 : fuerza) * 0.3);
+    return true;
+  }
+  return {rasguear, cuerda, callar, preparar, salida, ctx};
 }
 
 const LISTA = [];   // todos los acordes que se pueden elegir al corregir
 for(const t of ['', 'm', '7']) for(const r of NOM) LISTA.push(r + t);
 
-raiz.AcordesJAT = {cuerdaPulsada, Guitarra, PATRONES, analizar, diagrama, forma, transportar, simplificar, mejorCejilla, partes, NOM, LISTA, FORMAS};
+raiz.AcordesJAT = {analizarGolpes, compas, cercano, CUERDAS, cuerdaPulsada, Guitarra, PATRONES, analizar, diagrama, forma, transportar, simplificar, mejorCejilla, partes, NOM, LISTA, FORMAS};
 if(typeof module !== 'undefined') module.exports = raiz.AcordesJAT;
 })(typeof window !== 'undefined' ? window : globalThis);

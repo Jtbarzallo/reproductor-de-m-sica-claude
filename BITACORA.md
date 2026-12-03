@@ -9,6 +9,21 @@ Antes de cada cambio se revisa esta bitácora y la lista [MEJORAS.md](MEJORAS.md
 
 
 
+
+## 2 dic 2026 (noche) — 🔉 Volumen de la canción, 🥁 golpes y 🖐 mástil para tocar tú
+**Pedido por Jorge:** bajar la canción mientras rasgueas, usar los beats para el rasgueo, y un mástil para rasguear él. Se le dio opinión y orden (1, 2, 3) y aprobó.
+
+**Checklist seguido:** 1) volumen ✔ 2) golpes ✔ 3) mástil ✔ 4) pruebas en navegador ✔ 5) mejoras + bitácora ✔ 6) GitHub + APK ✔
+
+**Novedades** (pantalla 🎸 Acordes → cuadro "🎸 Escuchar la guitarra")
+1. **Volumen de la canción** (− / +): baja la canción solo mientras estás en Acordes; al salir vuelve a su volumen.
+2. **Golpes de la canción**: al sacar los acordes también se sacan los golpes (beats). El rasgueo automático cae **justo en cada golpe** y arranca en el inicio del compás. Los cambios de acorde se ajustan al golpe más cercano (la detección mejoró de 84 % a 86 % en las pruebas). Se muestra "🥁 Golpes de la canción: N por minuto · ⭐ sugerida: …" y la forma sugerida lleva ⭐ (es una sugerencia: no se puede saber si el guitarrista va arriba o abajo). **Ajuste del golpe** ± 10 ms por toque si se oye adelantado/atrasado. Las canciones que ya tenían acordes sacan sus golpes solas al abrirlas.
+3. **🖐 Toca tú (mástil en la pantalla)**: abajo aparecen 6 cuerdas grandes (la gruesa arriba, así deslizar hacia abajo = rasgueo hacia abajo). La app pone sola el acorde que suena (o uno fijo tocando su nombre). Cada cuerda dice su nota y "traste N" / "al aire" / "✕ no se toca". Deslizar = rasguear (más rápido = más fuerte); tocar una cuerda = puntearla. Arriba dice **✔ ¡A tiempo!**, **Adelantado** o **Atrasado** según el golpe. Mientras está abierto, la guitarra automática se calla.
+
+**Respaldo (regla fija):** volumen de la canción va en el respaldo con los ajustes; golpes, compás, forma sugerida y ajuste del golpe van con los acordes de cada canción.
+
+---
+
 ## 2 dic 2026 (noche) — 🎸 Sonido de guitarra nuevo
 **Reporte de Jorge:** "las notas no se distinguen en el rasgueo, todo suena similar". Se le mandó una muestra nueva y la aprobó.
 
