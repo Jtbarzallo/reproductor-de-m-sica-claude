@@ -357,30 +357,53 @@ const PATRONES = {
   rock:    {n: 'Rock (↓↑ ↓↑ ↓↑ ↓↑)',  comp: 4, g: [[0,'D',1],[.5,'U',.55],[1,'D',.8],[1.5,'U',.55],[2,'D',.9],[2.5,'U',.55],[3,'D',.8],[3.5,'U',.55]]},
   pop:     {n: 'Pop (↓ ↓↑ ↓↑)',       comp: 4, g: [[0,'D',1],[1,'D',.8],[1.5,'U',.6],[2,'D',.9],[3,'D',.8],[3.5,'U',.6]]},
   lento:   {n: 'Lento (un ↓ por compás)', comp: 4, g: [[0,'D',1]]},
+  punteo:  {n: 'Punteo (nota por nota)', comp: 4, g: [[0,'B',1],[.5,'P3',.8],[1,'P2',.8],[1.5,'P1',.85],[2,'P2',.8],[2.5,'P3',.8],[3,'P2',.8],[3.5,'P1',.8]]},
   vals:    {n: 'Vals 3/4 (↓ ↓↑ ↓↑)',   comp: 3, g: [[0,'D',1],[1,'D',.7],[1.5,'U',.55],[2,'D',.7],[2.5,'U',.55]]}
 };
+
+// Una cuerda pulsada (Karplus-Strong mejorado): más brillante, afinada exacto y con su propio color por cuerda
+function cuerdaPulsada(sr, midi, semilla){
+  let sem = semilla || (midi * 7919 + 13); const azar = () => (sem = (sem * 16807) % 2147483647) / 2147483647;
+  const f = 440 * Math.pow(2, (midi - 69) / 12);
+  const dur = midi < 52 ? 3.2 : 2.4, L = Math.round(sr * dur), out = new Float32Array(L);
+  const S = midi < 50 ? 0.42 : midi < 58 ? 0.34 : 0.28;           // pérdida de agudos (menor = más brillante)
+  const T60 = midi < 50 ? 6 : midi < 58 ? 5 : 4.2;             // segundos hasta apagarse
+  const g = Math.pow(10, -3 / (T60 * f));                           // pérdida por vuelta
+  const D = sr / f - S, N = Math.floor(D - 0.2), fr = D - N;        // retardo exacto (afinación)
+  const C = (1 - fr) / (1 + fr);
+  // excitación: ruido + "punto de pulsación" cerca del puente (da el timbre de cuerda)
+  const ex = new Float32Array(N); for(let i = 0; i < N; i++) ex[i] = azar() * 2 - 1;
+  const pp = Math.max(1, Math.round(N * 0.14)), lin = new Float32Array(N);
+  for(let i = 0; i < N; i++) lin[i] = ex[i] - 0.9 * ex[(i - pp + N) % N];
+  let m = 0; for(let i = 0; i < N; i++) m += lin[i]; m /= N;
+  for(let i = 0; i < N; i++) lin[i] -= m;
+  let idx = 0, prev = 0, apX = 0, apY = 0;
+  for(let i = 0; i < L; i++){
+    const cur = lin[idx], nxt = lin[(idx + 1) % N];
+    let y = g * ((1 - S) * cur + S * nxt);
+    const a = C * y + apX - C * apY; apX = y; apY = a;               // ajuste fino de afinación
+    out[i] = cur;
+    lin[idx] = a; idx = (idx + 1) % N;
+    prev = cur;
+  }
+  const atk = Math.round(sr * 0.002); for(let i = 0; i < atk; i++) out[i] *= i / atk;
+  for(let i = 0; i < 400; i++) out[L - 1 - i] *= i / 400;
+  return out;
+}
+
 function Guitarra(ctx){
   const sr = ctx.sampleRate, cache = new Map();
   const salida = ctx.createGain(); salida.gain.value = 0.8;
-  const cuerpo = ctx.createBiquadFilter(); cuerpo.type = 'peaking'; cuerpo.frequency.value = 110; cuerpo.Q.value = 1; cuerpo.gain.value = 5;
-  const brillo = ctx.createBiquadFilter(); brillo.type = 'highshelf'; brillo.frequency.value = 3000; brillo.gain.value = -4;
-  const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4;
+  const cuerpo = ctx.createBiquadFilter(); cuerpo.type = 'peaking'; cuerpo.frequency.value = 200; cuerpo.Q.value = 0.8; cuerpo.gain.value = 2.5;
+  const brillo = ctx.createBiquadFilter(); brillo.type = 'peaking'; brillo.frequency.value = 2500; brillo.Q.value = 0.7; brillo.gain.value = 2;
+  const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -8; comp.ratio.value = 2.5; comp.attack.value = 0.005;
   cuerpo.connect(brillo); brillo.connect(comp); comp.connect(salida); salida.connect(ctx.destination);
   const sonando = new Array(6).fill(null);
   let semilla = 7; const azar = () => (semilla = (semilla * 16807) % 2147483647) / 2147483647;
   function nota(midi){
     if(cache.has(midi)) return cache.get(midi);
-    const f = 440 * Math.pow(2, (midi - 69) / 12), dur = 3, L = Math.round(sr * dur);
-    const buf = ctx.createBuffer(1, L, sr), d = buf.getChannelData(0);
-    const per = sr / f, n = Math.max(2, Math.round(per)), cola = new Float32Array(n);
-    let lp = 0; for(let i = 0; i < n; i++){ const x = azar() * 2 - 1; lp = lp * 0.55 + x * 0.45; cola[i] = lp; }
-    const caida = Math.pow(0.5, 1 / (sr * (midi < 50 ? 1.6 : 1.1)));   // las graves duran más
-    let idx = 0;
-    for(let i = 0; i < L; i++){
-      const j = idx + 1 === n ? 0 : idx + 1, v = cola[idx];
-      d[i] = v; cola[idx] = (v + cola[j]) * 0.5 * caida * 1.0; idx = j;
-    }
-    for(let i = 0; i < 300; i++) d[L - 1 - i] *= i / 300;
+    const d = cuerdaPulsada(sr, midi), buf = ctx.createBuffer(1, d.length, sr);
+    buf.getChannelData(0).set(d);
     cache.set(midi, buf); return buf;
   }
   function pulsar(cuerda, midi, t, fuerza){
@@ -391,20 +414,22 @@ function Guitarra(ctx){
     s.connect(g); g.connect(cuerpo); s.start(t);
     sonando[cuerda] = {s, g};
   }
-  // nombre del acorde (forma que se toca), dirección 'D' abajo / 'U' arriba, cuándo, fuerza 0..1, cejilla
-  function rasguear(nombre, dir, t, fuerza, cej){
+  // nombre (forma que se toca), dir: 'D' abajo, 'U' arriba, 'B' bajo, 'P1'..'P3' una cuerda aguda (punteo); lento = rasgueo despacio
+  function rasguear(nombre, dir, t, fuerza, cej, lento){
     const fo = forma(nombre); if(!fo) return;
-    t = Math.max(t, ctx.currentTime); fuerza = (fuerza == null ? 1 : fuerza) * 0.22;
-    const orden = dir === 'U' ? [5, 4, 3, 2] : [0, 1, 2, 3, 4, 5];
+    t = Math.max(t, ctx.currentTime); fuerza = (fuerza == null ? 1 : fuerza) * 0.3;
+    const usadas = [0, 1, 2, 3, 4, 5].filter(c => fo.t[c] >= 0);
+    const toca = (c, cuando, f) => pulsar(c, CUERDAS[c] + fo.t[c] + (cej || 0), cuando, f);
+    if(dir === 'B'){ toca(usadas[0], t, fuerza); return; }
+    if(dir[0] === 'P'){ const k = +dir.slice(1) || 1, c = usadas[Math.max(1, usadas.length - k)]; if(c != null) toca(c, t, fuerza * 0.9); return; }
+    const orden = dir === 'U' ? usadas.filter(c => c >= 2).reverse() : usadas;
     let dt = 0;
     for(const c of orden){
-      const tr = fo.t[c]; if(tr < 0) continue;
-      pulsar(c, CUERDAS[c] + tr + (cej || 0), t + dt, fuerza * (dir === 'U' ? 0.8 : 1) * (0.9 + azar() * 0.2));
-      dt += dir === 'U' ? 0.009 : 0.012;
+      toca(c, t + dt, fuerza * (dir === 'U' ? 0.75 : 1) * (0.9 + azar() * 0.2));
+      dt += lento ? 0.06 : dir === 'U' ? 0.009 : 0.014;
     }
   }
   function callar(t){ t = t || ctx.currentTime; for(let c = 0; c < 6; c++){ const p = sonando[c]; if(p){ try{ p.g.gain.cancelScheduledValues(t); p.g.gain.setTargetAtTime(0, t, 0.03); p.s.stop(t + 0.3); }catch(e){} sonando[c] = null; } } }
-  // precarga las notas de unos acordes (para que el primer rasgueo no se atrase)
   function preparar(nombres, cej){ for(const n of nombres){ const fo = forma(n); if(fo) fo.t.forEach((tr, c) => { if(tr >= 0) nota(CUERDAS[c] + tr + (cej || 0)); }); } }
   return {rasguear, callar, preparar, salida, ctx};
 }
@@ -412,6 +437,6 @@ function Guitarra(ctx){
 const LISTA = [];   // todos los acordes que se pueden elegir al corregir
 for(const t of ['', 'm', '7']) for(const r of NOM) LISTA.push(r + t);
 
-raiz.AcordesJAT = {Guitarra, PATRONES, analizar, diagrama, forma, transportar, simplificar, mejorCejilla, partes, NOM, LISTA, FORMAS};
+raiz.AcordesJAT = {cuerdaPulsada, Guitarra, PATRONES, analizar, diagrama, forma, transportar, simplificar, mejorCejilla, partes, NOM, LISTA, FORMAS};
 if(typeof module !== 'undefined') module.exports = raiz.AcordesJAT;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -4222,7 +4222,7 @@ function acGuit(){
   return acG;
 }
 function acCejActual(){ const a = acCanc && acCanc.acordes; return a ? acCej(a) : 0; }
-function acSonar(n, dir){ if(!n || n === 'N') return; acGuit().rasguear(n, dir || 'D', acCtx.currentTime + 0.02, 1, acCejActual()); }
+function acSonar(n, dir){ if(!n || n === 'N') return; acGuit().rasguear(n, dir || 'D', acCtx.currentTime + 0.02, 1, acCejActual(), !dir); }   // al tocar: despacio, se oye cada cuerda
 function acBpm(){
   const a = acCanc && acCanc.acordes; if(!a) return 90;
   if(a.bpm) return a.bpm;

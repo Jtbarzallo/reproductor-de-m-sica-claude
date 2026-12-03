@@ -8,6 +8,19 @@ Antes de cada cambio se revisa esta bitácora y la lista [MEJORAS.md](MEJORAS.md
 
 
 
+
+## 2 dic 2026 (noche) — 🎸 Sonido de guitarra nuevo
+**Reporte de Jorge:** "las notas no se distinguen en el rasgueo, todo suena similar". Se le mandó una muestra nueva y la aprobó.
+
+**Cambios**
+- Cada cuerda se arma de nuevo: **más brillante** (antes se le quitaban los agudos), **afinada exacto** (La 220 Hz medido 220,5) y **dura más** (las graves ~6 s, las agudas ~4 s). El cuerpo de la guitarra ya no tapa los agudos.
+- **Tocar un dibujo** = rasgueo **despacio**, cuerda por cuerda, para oír cada nota.
+- Nueva forma de tocar **"Punteo (nota por nota)"**: bajo y luego las cuerdas agudas una por una.
+
+**Respaldo:** no cambia (la forma elegida ya iba en el respaldo).
+
+---
+
 ## 2 dic 2026 (noche) — 🎤 Letra con los acordes encima
 **Pedido por Jorge:** que salga la letra mientras salen los acordes, como una pantallita que vaya mostrando las estrofas.
 

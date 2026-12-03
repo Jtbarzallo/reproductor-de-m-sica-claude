@@ -38,6 +38,7 @@
 - [x] Ícono aparte "Acordes JAT" (1 dic): segundo ícono en el celular (misma app) que abre directo los acordes y la lista para escoger canción
 - [x] 🎸 Escuchar la guitarra (2 dic): tocar un dibujo lo rasguea; al corregir, cada acorde suena antes de ponerlo; rasgueo junto con la canción (Balada, Sencillo, Rock, Pop, Lento, Vals 3/4), volumen de guitarra y golpes por minuto (se miden solos); modo Practicar: solo guitarra, sin la canción, velocidad 40–100 %. Ajustes en el respaldo
 - [x] 🎤 Letra con acordes (2 dic): en la pantalla de acordes, cuadro blanco con la letra (la misma de 🎤 Letra, lrclib) y los acordes encima de la palabra donde cambian; avanza línea por línea, separa estrofas, la línea que se canta en negrita; tocar una línea va a esa parte; tamaño A−/A+; se puede apagar. Sigue también en Practicar
+- [x] 🎸 Sonido de guitarra nuevo (2 dic): cuerdas más brillantes, afinadas exacto y que duran más (antes sonaba apagado y los acordes se parecían); al tocar un dibujo suena despacio, cuerda por cuerda; nueva forma "Punteo (nota por nota)"
 
 ## Pendientes / ideas
 - [ ] Deslizar hacia abajo para cerrar el reproductor completo
@@ -56,6 +57,9 @@
 - [ ] Acordes: repetir una parte para practicar; practicar con la canción lenta (sin cambiar el tono)
 - [ ] Acordes: crear tu propia forma de rasguear
 - [ ] Letra con acordes: mover a mano un acorde a otra palabra
+- [ ] Bajar el volumen de la canción mientras rasgueas (idea de Jorge, 2 dic)
+- [ ] Usar los beats de la canción: rasgueo exacto en el golpe y forma de rasguear sugerida (idea de Jorge, 2 dic)
+- [ ] Mástil para rasguear tú con el dedo (idea de Jorge, 2 dic)
 - [ ] Mesa DJ: escuchar el plato que no suena por los audífonos antes de mezclarlo (pre-escucha)
 - [x] 2026-11-30: pedido de Jorge: firma de autor **JanOceans** (olas verdes, "Jan" en verde) con "JAT – Jorge Andrés Toledo · Cuenca, Ecuador · mes y año de desarrollo" al pie de la pantalla. (Nov 2026).
 - [x] 2026-11-30: pedido de Jorge: la firma JanOceans va dentro de una tarjeta blanca (letra oscura, "Jan" en verde), también en las apps de fondo oscuro.
