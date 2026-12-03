@@ -37,6 +37,7 @@
 - [x] 🎸 Acordes (1 dic): detecta los acordes escuchando la canción (sin internet; mayores, menores, 7 y con bajo como D/F#), tono y cejilla automática; pantalla oscura con dibujo grande del acorde que suena, el que sigue con cuenta regresiva, todos los acordes, toda la canción (tocar para ir), transportar, cejilla, simplificar, tamaño y corregir a mano. En el ⋮ de cada canción, el reproductor completo y el ⋮ de arriba; van en el respaldo
 - [x] Ícono aparte "Acordes JAT" (1 dic): segundo ícono en el celular (misma app) que abre directo los acordes y la lista para escoger canción
 - [x] 🎸 Escuchar la guitarra (2 dic): tocar un dibujo lo rasguea; al corregir, cada acorde suena antes de ponerlo; rasgueo junto con la canción (Balada, Sencillo, Rock, Pop, Lento, Vals 3/4), volumen de guitarra y golpes por minuto (se miden solos); modo Practicar: solo guitarra, sin la canción, velocidad 40–100 %. Ajustes en el respaldo
+- [x] 🎤 Letra con acordes (2 dic): en la pantalla de acordes, cuadro blanco con la letra (la misma de 🎤 Letra, lrclib) y los acordes encima de la palabra donde cambian; avanza línea por línea, separa estrofas, la línea que se canta en negrita; tocar una línea va a esa parte; tamaño A−/A+; se puede apagar. Sigue también en Practicar
 
 ## Pendientes / ideas
 - [ ] Deslizar hacia abajo para cerrar el reproductor completo
@@ -54,6 +55,7 @@
 - [ ] Acordes: marcar los compases y que el rasgueo arranque justo en el golpe de la canción
 - [ ] Acordes: repetir una parte para practicar; practicar con la canción lenta (sin cambiar el tono)
 - [ ] Acordes: crear tu propia forma de rasguear
+- [ ] Letra con acordes: mover a mano un acorde a otra palabra
 - [ ] Mesa DJ: escuchar el plato que no suena por los audífonos antes de mezclarlo (pre-escucha)
 - [x] 2026-11-30: pedido de Jorge: firma de autor **JanOceans** (olas verdes, "Jan" en verde) con "JAT – Jorge Andrés Toledo · Cuenca, Ecuador · mes y año de desarrollo" al pie de la pantalla. (Nov 2026).
 - [x] 2026-11-30: pedido de Jorge: la firma JanOceans va dentro de una tarjeta blanca (letra oscura, "Jan" en verde), también en las apps de fondo oscuro.

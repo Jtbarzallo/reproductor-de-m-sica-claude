@@ -7,6 +7,21 @@ Antes de cada cambio se revisa esta bitácora y la lista [MEJORAS.md](MEJORAS.md
 
 
 
+
+## 2 dic 2026 (noche) — 🎤 Letra con los acordes encima
+**Pedido por Jorge:** que salga la letra mientras salen los acordes, como una pantallita que vaya mostrando las estrofas.
+
+**Novedades**
+- En la pantalla 🎸 Acordes, debajo del dibujo grande, cuadro blanco **"🎤 LETRA CON ACORDES"**: cada línea de la letra con los **acordes en verde encima de la palabra donde cambian** (como en las páginas de acordes).
+- Avanza solo: la línea que se canta va en negrita negra, las ya cantadas en gris claro; una raya punteada separa las **estrofas**. Tocar una línea lleva la canción a esa parte.
+- **A− / A+** para el tamaño de la letra. Botón **"🎤 Letra con acordes: Sí/No"** en el cuadro de la guitarra para quitarla.
+- La letra es la misma del botón 🎤 Letra (se busca sola en lrclib.net la primera vez; necesita internet solo esa vez). Si la letra no trae tiempos, se muestra sin acordes encima.
+- En **Practicar** la letra sigue la velocidad de la práctica.
+
+**Respaldo (regla fija):** la letra ya iba en el respaldo con cada canción; ahora también van "letra sí/no" y el tamaño de la letra.
+
+---
+
 ## 2 dic 2026 — 🎸 Escuchar cómo suena la guitarra
 **Pedido por Jorge:** poder escuchar el rasgueo de los acordes. Escuchó una muestra (Am → D/F# → G → C) y le pareció bien. Pidió las 4 opciones.
 

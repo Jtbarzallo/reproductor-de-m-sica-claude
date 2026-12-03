@@ -268,6 +268,19 @@
   #acPats button{font-size:15px;padding:9px 10px;border-radius:12px}
   #acAhora,#acSig,#acAcordes div{cursor:pointer}
   .acToque{font-size:13px;color:#aab0bd;text-align:center;margin-top:2px}
+  #acLetra{background:#fff;color:#111;border-radius:18px;margin-top:10px;padding:10px 14px 12px;display:none}
+  #acLetra.ver{display:block}
+  #acLetra .cab{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:#666;font-weight:700}
+  #acLetra .cab button{background:#eee!important;color:#111!important;font-size:14px;padding:6px 10px;border-radius:10px}
+  #acLetTx{max-height:calc(330px * var(--acL,1));overflow-y:auto;scroll-behavior:smooth}
+  #acLetTx .ln{font-size:calc(21px * var(--acL,1));line-height:1.2;margin:10px 0 2px;color:#999;transition:color .2s}
+  #acLetTx .ln.act{color:#111;font-weight:700}
+  #acLetTx .ln.ya{color:#bbb}
+  #acLetTx .cw{display:inline-block;vertical-align:bottom;white-space:pre}
+  #acLetTx .cw b{display:block;color:#15803d;font-size:.9em;font-weight:800;min-height:1.15em}
+  #acLetTx .ln.act .cw b{color:#16a34a}
+  #acLetTx .sep{height:14px;border-bottom:1px dashed #ddd;margin-bottom:6px}
+  #acLetTx .msg{font-size:18px;color:#555;padding:14px 0}
   .acNota{font-size:15px;color:#aab0bd;line-height:1.45;margin-top:12px}
   .acElegir{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:6px 18px 12px}
   .acElegir button{font-size:20px;font-weight:800;padding:12px 0}
@@ -675,6 +688,7 @@
       <div id="acAhora"></div>
       <div id="acDesp"><div class="et">SIGUE</div><div id="acSig"></div><div id="acFalta"></div><div id="acCuenta"><i></i></div></div>
     </div>
+    <div id="acLetra"><div class="cab"><span>🎤 LETRA CON ACORDES</span><span><button id="acLetM">A−</button> <button id="acLetP">A+</button></span></div><div id="acLetTx"></div></div>
     <input id="acBarra" type="range" min="0" max="0" step="0.1" value="0">
     <div id="acTiempos"><span id="acTA">0:00</span><span id="acTT">0:00</span></div>
     <div class="acCtrl">
@@ -701,6 +715,7 @@
       <div class="fila2"><span class="et">Volumen guitarra</span><button id="acVoM">−</button><span class="val" id="acVoV">80 %</span><button id="acVoP">+</button></div>
       <div class="fila2"><span class="et">Golpes por minuto</span><button id="acBpM">−</button><span class="val" id="acBpV">90</span><button id="acBpP">+</button></div>
       <div class="fila2" id="acVelFila"><span class="et">Velocidad al practicar</span><button id="acVeM">−</button><span class="val" id="acVeV">75 %</span><button id="acVeP">+</button></div>
+      <button class="grande" id="acLetBtn">🎤 Letra con acordes: Sí</button>
       <div class="acToque">👆 Toca cualquier dibujo de acorde para escuchar cómo suena</div>
     </div>
     <div class="acTit">Acordes de la canción</div>
@@ -823,7 +838,7 @@ function aplicarEstado(e, conPos, soloLista = false){
     if(typeof e.ocho === 'number') poner8D(e.ocho, false);
     if(e.fotosArtistas && typeof e.fotosArtistas === 'object'){ for(const [k, u] of Object.entries(e.fotosArtistas)) if(u && !fotosArtistas[k]) fotosArtistas[k] = u; guardarFotos(); }
     if(typeof e.mxAuto === 'boolean'){ mxAuto = e.mxAuto; try{ localStorage.setItem('reproductorJAT_mxAuto', mxAuto ? '1' : '0'); }catch(_){} }
-    if(e.acordesAjustes && typeof e.acordesAjustes === 'object' && acAj){ const x = e.acordesAjustes; for(const k of ['pat', 'vol', 'con', 'vel']) if(x[k] != null) acAj[k] = x[k]; if(x.tam) acTam = x.tam; if(x.simp != null) acSimp = !!x.simp; try{ localStorage.setItem('reproductorJAT_acAj', JSON.stringify(acAj)); localStorage.setItem('reproductorJAT_acTam', acTam); localStorage.setItem('reproductorJAT_acSimp', acSimp ? '1' : '0'); }catch(_){} }
+    if(e.acordesAjustes && typeof e.acordesAjustes === 'object' && acAj){ const x = e.acordesAjustes; for(const k of ['pat', 'vol', 'con', 'vel', 'letra', 'letTam']) if(x[k] != null) acAj[k] = x[k]; if(x.tam) acTam = x.tam; if(x.simp != null) acSimp = !!x.simp; try{ localStorage.setItem('reproductorJAT_acAj', JSON.stringify(acAj)); localStorage.setItem('reproductorJAT_acTam', acTam); localStorage.setItem('reproductorJAT_acSimp', acSimp ? '1' : '0'); }catch(_){} }
     if(e.tema && TEMAS[e.tema]){ try{ localStorage.setItem('reproductorJAT_tema', e.tema); }catch(_){} ponerTema(e.tema, false); }
     if(e.letraModo && typeof e.letraModo === 'object'){ Object.assign(letraModo, e.letraModo); try{ localStorage.setItem('reproductorJAT_letraModo', JSON.stringify(letraModo)); }catch(_){} aplicarModoLetra(); }
   }
@@ -4072,6 +4087,7 @@ function acPintarTodo(){
   $('acCorregir').classList.toggle('on', acCorr);
   $('acCorregir').textContent = acCorr ? '✔ Listo (dejar de corregir)' : '✏️ Corregir un acorde';
   acIdx = -2; acTick(true);
+  if(acLet.c !== c) acLetraPreparar(c); else if(acAj.letra) acLetraPintar();
 }
 function mmss(t){ t = Math.max(0, Math.floor(t)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); }
 function esc(t){ return String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
@@ -4109,7 +4125,7 @@ function acTick(forzar){
     } else { $('acFalta').textContent = ''; $('acCuenta').firstChild.style.width = '0'; }
   }
 }
-function acBucle(){ acTick(false); acRAF = requestAnimationFrame(acBucle); }
+function acBucle(){ acTick(false); acLetraMarcar(); acRAF = requestAnimationFrame(acBucle); }
 async function acPreparar(c){
   if(acPr) acPrSalir(); acSchedUlt = null;
   acCanc = c; acIdx = -2; acCorr = false;
@@ -4196,7 +4212,7 @@ function acCorregir(i){
 
 /* ---- 🎸 Guitarra que suena: tocar un dibujo, rasgueo con la canción y práctica ---- */
 let acG = null, acCtx = null, acPr = null, acSchedUlt = null, acSchedTimer = 0;
-var acAj = {pat: 'balada', vol: 80, con: false, vel: 75};
+var acAj = {pat: 'balada', vol: 80, con: false, vel: 75, letra: true, letTam: 100};
 try{ Object.assign(acAj, JSON.parse(localStorage.getItem('reproductorJAT_acAj') || '{}')); }catch(e){}
 function acGuardarAj(){ try{ localStorage.setItem('reproductorJAT_acAj', JSON.stringify(acAj)); }catch(e){} guardarEstado(); }
 function acGuit(){
@@ -4267,6 +4283,7 @@ function acPintarRasgueo(){
   $('acConCancion').classList.toggle('on', acAj.con);
   $('acPractica').textContent = acPr ? '⏹ Terminar práctica (volver a la canción)' : '🎯 Practicar (solo guitarra, sin la canción)';
   $('acPractica').classList.toggle('on', !!acPr);
+  $('acLetBtn').textContent = '🎤 Letra con acordes: ' + (acAj.letra ? 'Sí' : 'No'); $('acLetBtn').classList.toggle('on', !!acAj.letra);
   $('acVoV').textContent = acAj.vol + ' %';
   $('acVeV').textContent = acAj.vel + ' %';
   $('acBpV').textContent = acBpm();
@@ -4313,6 +4330,90 @@ document.getElementById('acordesP').addEventListener('click', e => {
 });
 setInterval(acProgramar, 40);
 enAudios('pause', () => { if(!acPr && acG){ acG.callar(); acSchedUlt = null; } });
+
+
+/* ---- 🎤 Letra con los acordes encima, estrofa por estrofa ---- */
+var acLet = {c: null, lineas: [], act: -2, estado: ''};
+async function acLetraPreparar(c){
+  acLet = {c, lineas: [], act: -2, estado: ''};
+  const tx = $('acLetTx');
+  $('acLetra').classList.toggle('ver', !!acAj.letra && !!c);
+  if(!acAj.letra || !c) return;
+  if(!c.letra && !c.letraSync){
+    if(c.letraNo && c.letraV === VERSION_LETRA){ tx.innerHTML = '<div class="msg">No se encontró la letra de esta canción.</div>'; return; }
+    tx.innerHTML = '<div class="msg">🔎 Buscando la letra…</div>';
+    try{
+      const dur = Math.round(audio.duration || await duracionDe(await archivoDe(c)) || 0);
+      const d = await buscarLetra(c, dur);
+      if(d && d.instrumental && !d.syncedLyrics && !d.plainLyrics){ c.letra = '🎵 (Instrumental)'; c.letraNo = false; }
+      else if(d){ c.letraSync = d.syncedLyrics || ''; c.letra = d.plainLyrics || ''; c.letraNo = false; }
+      else { c.letraNo = true; c.letraV = VERSION_LETRA; }
+      guardarCancion(c); guardarEstado();
+    }catch(e){ if(acLet.c === c) tx.innerHTML = '<div class="msg">No se pudo buscar la letra (¿sin internet?). Toca 🎤 Letra para reintentar.</div>'; return; }
+    if(acLet.c !== c) return;
+    if(c.letraNo){ tx.innerHTML = '<div class="msg">No se encontró la letra de esta canción.</div>'; return; }
+  }
+  acLetraPintar();
+}
+// Arma cada línea con los acordes encima, en la palabra donde cambian
+function acLetraPintar(){
+  const c = acLet.c, tx = $('acLetTx'); if(!c) return;
+  document.documentElement.style.setProperty('--acL', (acAj.letTam || 100) / 100);
+  if(!c.letraSync){
+    tx.innerHTML = '<div class="msg" style="font-size:14px">Esta letra no tiene tiempos, así que los acordes no se pueden poner encima.</div>';
+    (c.letra || '').split(/\r?\n/).forEach(l => { const p = document.createElement('div'); p.className = 'ln act'; p.style.fontWeight = '400'; p.textContent = l || ' '; tx.append(p); });
+    acLet.lineas = []; return;
+  }
+  const a = c.acordes && c.acordes.seg ? c.acordes : null;
+  const ls = parsearLRC(c.letraSync);
+  tx.innerHTML = ''; acLet.lineas = [];
+  const fin = audio.duration || (a && a.dur) || 1e9;
+  ls.forEach((l, i) => {
+    const t0 = l.t, t1 = i + 1 < ls.length ? ls[i + 1].t : Math.min(fin, t0 + 8);
+    // estrofa nueva: pausa larga o línea vacía
+    if(i > 0 && (t0 - ls[i - 1].t > 9 || ls[i - 1].txt === '♪')){ const sp = document.createElement('div'); sp.className = 'sep'; tx.append(sp); }
+    const txt = l.txt;
+    const marcas = [];   // [posición en la letra, acorde]
+    if(a){
+      const k0 = acIndice(a, t0 + 0.05);
+      if(k0 >= 0 && a.seg[k0][1] !== 'N') marcas.push([0, acNom(a, a.seg[k0][1])]);
+      for(let k = k0 + 1; k < a.seg.length && a.seg[k][0] < t1 - 0.1; k++){
+        if(a.seg[k][1] === 'N') continue;
+        let pos = Math.round((a.seg[k][0] - t0) / Math.max(0.5, t1 - t0) * txt.length);
+        pos = Math.max(0, Math.min(txt.length, pos));
+        while(pos > 0 && pos < txt.length && txt[pos - 1] !== ' ') pos--;   // al inicio de la palabra
+        const n = acNom(a, a.seg[k][1]), ult = marcas[marcas.length - 1];
+        if(ult && pos <= ult[0]){ if(ult[1].split(' ').pop() !== n) ult[1] += ' ' + n; continue; }   // varios en la misma palabra: juntos
+        marcas.push([pos, n]);
+      }
+    }
+    const el = document.createElement('div'); el.className = 'ln';
+    if(!marcas.length || marcas[0][0] > 0) marcas.unshift([0, '']);
+    marcas.forEach(([p, n], j) => {
+      const hasta = j + 1 < marcas.length ? marcas[j + 1][0] : txt.length;
+      const w = document.createElement('span'); w.className = 'cw';
+      const b = document.createElement('b'); b.textContent = n ? n + ' ' : ' ';
+      w.append(b, document.createTextNode(txt.slice(p, hasta) || (n ? '  ' : '')));
+      el.append(w);
+    });
+    el.onclick = () => acIr(t0, true);
+    tx.append(el); acLet.lineas.push({t: t0, el});
+  });
+  acLet.act = -2; acLetraMarcar();
+}
+function acLetraMarcar(){
+  if(!acLet.lineas.length || !$('acLetra').classList.contains('ver')) return;
+  const t = acTiempo() + 0.3;
+  let i = -1; for(let k = 0; k < acLet.lineas.length; k++){ if(acLet.lineas[k].t <= t) i = k; else break; }
+  if(i === acLet.act) return;
+  acLet.act = i;
+  acLet.lineas.forEach((l, k) => { l.el.classList.toggle('act', k === i); l.el.classList.toggle('ya', k < i); });
+  const tx = $('acLetTx'), el = acLet.lineas[Math.max(0, i)].el;
+  tx.scrollTop = el.offsetTop - tx.offsetTop - tx.clientHeight * 0.3;
+}
+$('acLetBtn').onclick = () => { acAj.letra = !acAj.letra; acGuardarAj(); acPintarRasgueo(); acLetraPreparar(acCanc); };
+$('acLetM').onclick = () => { acAj.letTam = Math.max(70, (acAj.letTam || 100) - 10); acGuardarAj(); acLetraPintar(); };
+$('acLetP').onclick = () => { acAj.letTam = Math.min(180, (acAj.letTam || 100) + 10); acGuardarAj(); acLetraPintar(); };
 
 $('bAcordes').onclick = () => abrirAcordes();
 $('acCerrar').onclick = cerrarAcordes;
