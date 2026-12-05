@@ -4376,8 +4376,10 @@ function acCorregir(i){
 
 /* ---- 🎸 Guitarra que suena: tocar un dibujo, rasgueo con la canción y práctica ---- */
 let acG = null, acCtx = null, acPr = null, acSchedUlt = null, acSchedTimer = 0;
-var acAj = {pat: 'balada', vol: 80, con: false, vel: 75, letra: true, letTam: 100, volCan: 100, soloVoz: false, volVoz: 100, vozWifi: false, son: 'acero', modoG: '', volGt: 100};
+var acAj = {pat: 'balada', vol: 40, con: false, vel: 75, letra: true, letTam: 100, volCan: 100, soloVoz: false, volVoz: 100, vozWifi: false, son: 'acero', modoG: '', volGt: 100};
 try{ Object.assign(acAj, JSON.parse(localStorage.getItem('reproductorJAT_acAj') || '{}')); }catch(e){}
+// Balance (5 dic 2026): el rasgueo quedaba muy por encima de la canción. Se baja una sola vez.
+try{ if(localStorage.getItem('reproductorJAT_acAj_v') !== '2'){ acAj.vol = Math.min(acAj.vol, 40); localStorage.setItem('reproductorJAT_acAj', JSON.stringify(acAj)); localStorage.setItem('reproductorJAT_acAj_v', '2'); } }catch(e){}
 function acGuardarAj(){ try{ localStorage.setItem('reproductorJAT_acAj', JSON.stringify(acAj)); }catch(e){} guardarEstado(); }
 function acGuit(){
   if(!acG){ acCtx = new (window.AudioContext || window.webkitAudioContext)(); acG = AcordesJAT.Guitarra(acCtx); acG.sonido(acAj.son || 'acero'); }

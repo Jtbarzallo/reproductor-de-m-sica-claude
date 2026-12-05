@@ -20,6 +20,18 @@ Antes de cada cambio se revisa esta bitácora y la lista [MEJORAS.md](MEJORAS.md
 
 
 
+
+## 5 dic 2026 (tarde) — Balance canción / rasgueo en Acordes
+**Reporte de Jorge (por voz):** en Acordes, el sonido de la canción está muy bajo frente al rasgueo.
+
+**Causa:** el volumen de la guitarra (rasgueo) estaba al 80 % y la canción sigue el volumen principal del reproductor. El ajuste guardado en el celular no cambia con un valor nuevo por defecto.
+
+**Checklist seguido:** 1) MEJORAS.md ✔ 2) volumen de guitarra por defecto a 40 % ✔ 3) migración única para los celulares con el ajuste guardado ✔ 4) prueba en navegador: el valor baja a 40 y la migración corre una sola vez, sin errores ✔ 5) MEJORAS y bitácora ✔ 6) GitHub ✔ (la app Android se compila sola)
+
+**Respaldo:** el ajuste sigue en el respaldo de Acordes (acordesAjustes); la migración lo vuelve a guardar.
+
+---
+
 ## 5 dic 2026 (tarde) — Ritmo JAT: canción del celular
 **Pedido por Jorge (por voz):** empezar con la canción «No te vayas nunca» de José Luis Perales. No tengo acceso a los archivos del celular, así que el juego carga la canción que él elija desde el teléfono.
 
