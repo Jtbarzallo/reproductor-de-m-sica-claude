@@ -1,0 +1,2 @@
+nmp.onnx — modelo Basic Pitch (Spotify, https://github.com/spotify/basic-pitch, versión 0.4.0),
+licencia Apache 2.0. Lo usa 🎼 Arpegios y escalas para saber qué notas suenan.

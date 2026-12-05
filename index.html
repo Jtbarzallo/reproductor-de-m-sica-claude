@@ -287,6 +287,15 @@
   .acVoz .bar{height:12px;background:#232631;border-radius:6px;margin-top:10px;overflow:hidden;display:none}
   .acVoz .bar i{display:block;height:100%;width:0;background:#22c55e;transition:width .4s}
   .acVoz .nota{font-size:16px;color:#cfe9d9;margin-top:8px;line-height:1.4}
+  .pasaje{background:#151c2b;border:2px solid #24324d;border-radius:14px;padding:12px;margin-top:12px}
+  .pasaje.ahora{border-color:#60a5fa;background:#18243a}
+  .pasaje .pt{font-size:19px;font-weight:800;line-height:1.3}
+  .pasaje .pt small{display:block;font-size:15px;color:#aab0bd;font-weight:600}
+  .pasaje .pn{font-size:17px;color:#e5edf9;margin-top:6px;line-height:1.5;word-break:break-word}
+  .pasaje .pn b{color:#ffd166}
+  .pasaje svg{width:100%;height:auto;margin-top:8px;background:#0b0f17;border-radius:10px}
+  .pasaje .pb{display:flex;gap:8px;margin-top:8px}
+  .pasaje .pb button{flex:1;font-size:17px;font-weight:800;padding:12px 8px;border-radius:12px}
   #acLetra{background:#fff;color:#111;border-radius:18px;margin-top:10px;padding:10px 14px 12px;display:none}
   #acLetra.ver{display:block}
   #acLetra .cab{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:#666;font-weight:700}
@@ -795,6 +804,13 @@
       <button class="grande" id="acMastilBtn">🖐 Toca tú (mástil en la pantalla)</button>
       <button class="grande" id="acLetBtn">🎤 Letra con acordes: Sí</button>
       <div class="acToque">👆 Toca cualquier dibujo de acorde para escuchar cómo suena</div>
+    </div>
+    <div class="acVoz" id="acPasCaja" style="border-color:#60a5fa;background:#0f1a2a">
+      <div class="tit">🎼 Arpegios y escalas</div>
+      <div class="nota" id="acPasNota">Busca en la canción las partes donde la guitarra toca nota por nota: escalas, arpegios y punteos, y te muestra dónde tocarlas.</div>
+      <div class="bar" id="acPasBarra"><i></i></div>
+      <button class="grande" id="acPasBtn">🔍 Reconocer arpegios y escalas</button>
+      <div id="acPasLista"></div>
     </div>
     <div class="acTit">Acordes de la canción</div>
     <div id="acAcordes"></div>
@@ -4560,6 +4576,7 @@ function acVozPreparar(c){
   acVoz.clave = c ? acVozClave(c) : '';
   acVoz.estado = 'nada'; acVoz.p = 0; acVoz.txt = '';
   try{ acGtPreparar(c); }catch(e){}
+  try{ acPasPintar(); }catch(e){}
   if(c && APP && c.mid){
     try{
       const e = JSON.parse(AndroidJAT.vozEstado(acVoz.clave));
@@ -4740,6 +4757,104 @@ $('acGtVozBtn').onclick = () => {
 $('acGtCan').onclick = () => { try{ AndroidJAT.vozCancelar(acGt.clave); }catch(e){} acGt.estado = 'nada'; acGtPintar(); toast('Separación cancelada'); };
 $('acGvM').onclick = () => { acAj.volGt = Math.max(10, (acAj.volGt || 100) - 10); acGuardarAj(); acGtPintar(); acVolumenCancion(true); };
 $('acGvP').onclick = () => { acAj.volGt = Math.min(100, (acAj.volGt || 100) + 10); acGuardarAj(); acGtPintar(); acVolumenCancion(true); };
+
+/* ---- 🎼 Arpegios y escalas: el celular saca las notas (Basic Pitch) y aquí se reconocen los pasajes ---- */
+var acPas = {clave: '', trabajando: false, p: 0};
+function acPasPintar(){
+  const btn = $('acPasBtn'), nota = $('acPasNota'), bar = $('acPasBarra'), lis = $('acPasLista');
+  if(!btn) return;
+  const a = acCanc && acCanc.acordes, P = a && a.pasajes;
+  bar.style.display = acPas.trabajando ? '' : 'none';
+  if(acPas.trabajando) bar.firstElementChild.style.width = Math.round(acPas.p * 100) + '%';
+  btn.disabled = !APP || !acCanc || !acCanc.mid || acPas.trabajando;
+  if(!APP){ btn.textContent = '📱 Funciona en la app del celular'; lis.innerHTML = ''; return; }
+  if(acPas.trabajando){ btn.textContent = '⏳ Escuchando las notas… ' + Math.round(acPas.p * 100) + ' %'; return; }
+  const conG = (() => { try{ return AndroidJAT.hayGuitarra(acVozClave(acCanc)); }catch(e){ return false; } })();
+  btn.textContent = P ? '🔄 Volver a reconocer' : '🔍 Reconocer arpegios y escalas';
+  nota.textContent = P ? (P.lista.length ? `Encontré ${P.lista.length} parte${P.lista.length > 1 ? 's' : ''} nota por nota` + (P.fuente === 'guitarra' ? ' (en la guitarra separada).' : ' (en la canción completa).') + ' Toca una para ir a esa parte.'
+      : 'No encontré partes nota por nota en esta canción (puede ser solo rasgueo).' + (P.fuente !== 'guitarra' ? ' Si separas la guitarra primero, sale más exacto.' : ''))
+    : 'Busca las partes donde la guitarra toca nota por nota: escalas, arpegios y punteos, y te muestra dónde tocarlas.' + (conG ? ' Usará la guitarra separada (más exacto).' : ' Sale más exacto si primero separas la guitarra (arriba).');
+  lis.innerHTML = '';
+  if(!P) return;
+  P.lista.forEach((p, i) => {
+    const d = document.createElement('div'); d.className = 'pasaje'; d.dataset.i = i;
+    const ico = p.tipo === 'escala' ? '🎼' : p.tipo === 'arpegio' ? '🎶' : '🎸';
+    const tit = document.createElement('div'); tit.className = 'pt';
+    tit.textContent = ico + ' ' + p.nombre;
+    const sm = document.createElement('small'); sm.textContent = mmss(p.t0) + ' – ' + mmss(p.t1) + ' · ' + p.notas.length + ' notas'; tit.append(sm);
+    const pn = document.createElement('div'); pn.className = 'pn';
+    pn.textContent = p.notas.slice(0, 24).map(n => AcordesJAT.nombreNota(n[1]).replace(/-?\d+$/, '')).join(' · ') + (p.notas.length > 24 ? ' …' : '');
+    const pb = document.createElement('div'); pb.className = 'pb';
+    const b1 = document.createElement('button'); b1.textContent = '▶ Ir a esta parte';
+    b1.onclick = () => { if(acCanc !== lista[actual]) return; audio.currentTime = Math.max(0, p.t0 - 0.5); if(audio.paused) play(); };
+    const b2 = document.createElement('button'); b2.textContent = '🐢 Escuchar despacio';
+    b2.onclick = () => acPasEscuchar(p, d);
+    pb.append(b1, b2);
+    d.append(tit, pn);
+    d.insertAdjacentHTML('beforeend', acPasMastil(p.notas));
+    d.append(pb);
+    lis.append(d);
+  });
+}
+// mástil con las notas del pasaje (número = orden en que se tocan la primera vez)
+function acPasMastil(notas){
+  const dig = AcordesJAT.digitar(notas.slice(0, 40));
+  const tr = dig.filter(x => x[1] >= 0).map(x => x[1]);
+  if(!tr.length) return '';
+  let f0 = Math.max(0, Math.min(...tr) - 1), f1 = Math.max(f0 + 4, Math.max(...tr) + 1);
+  const W = 360, H = 160, x0 = 30, y0 = 18, dy = 22, nF = f1 - f0, dx = (W - x0 - 10) / nF;
+  let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  for(let c = 0; c < 6; c++){ const y = y0 + (5 - c) * dy; s += `<line x1="${x0}" y1="${y}" x2="${W - 10}" y2="${y}" stroke="#8a93a6" stroke-width="${1 + (5 - c) * 0.25}"/>`; }
+  for(let f = 0; f <= nF; f++){ const x = x0 + f * dx; s += `<line x1="${x}" y1="${y0}" x2="${x}" y2="${y0 + 5 * dy}" stroke="${f0 + f === 0 ? '#fff' : '#4b5466'}" stroke-width="${f0 + f === 0 ? 4 : 2}"/>`;
+    if(f < nF) s += `<text x="${x + dx / 2}" y="${H - 6}" text-anchor="middle" font-size="14" fill="#aab0bd">${f0 + f + 1}</text>`; }
+  const vistos = new Map(); let k = 0;
+  dig.forEach(([c, t]) => { if(t < 0) return; const key = c + ':' + t; if(!vistos.has(key)) vistos.set(key, ++k); });
+  for(const [key, n] of vistos){
+    const [c, t] = key.split(':').map(Number), y = y0 + (5 - c) * dy;
+    const x = t === 0 ? x0 - 12 : x0 + (t - f0 - 0.5) * dx;
+    s += `<circle cx="${x}" cy="${y}" r="10" fill="${n === 1 ? '#22c55e' : '#60a5fa'}"/><text x="${x}" y="${y + 5}" text-anchor="middle" font-size="13" font-weight="700" fill="#06101f">${n}</text>`;
+  }
+  return s + '</svg>';
+}
+// toca las notas del pasaje con la guitarra de la app, a la mitad de velocidad
+function acPasEscuchar(p, d){
+  const g = acGuit(); g.callar();
+  if(!audio.paused) audio.pause();
+  const t0 = acCtx.currentTime + 0.1, base = p.notas[0][0];
+  const dig = AcordesJAT.digitar(p.notas);
+  p.notas.slice(0, 60).forEach((n, i) => g.nota(n[1], t0 + (n[0] - base) * 1.8, 0.9, dig[i][0]));
+  toast('🐢 Sonando despacio: ' + p.nombre);
+}
+$('acPasBtn').onclick = () => {
+  if(!APP || !acCanc || !acCanc.mid || acPas.trabajando) return;
+  acPas.clave = acVozClave(acCanc); acPas.trabajando = true; acPas.p = 0; acPasPintar();
+  try{ AndroidJAT.notasAnalizar(String(acCanc.mid), acPas.clave); }
+  catch(e){ acPas.trabajando = false; acPasPintar(); toast('⚠ Esta versión de la app no puede reconocer notas. Instala la nueva.'); }
+};
+window.notasAviso = async o => {
+  if(!o || o.clave !== acPas.clave) return;
+  if(o.p != null && !o.ok && !o.error){ acPas.p = o.p; acPasPintar(); return; }
+  acPas.trabajando = false;
+  if(o.error){ acPasPintar(); return toast('⚠ No se pudo reconocer: ' + o.error); }
+  try{
+    const buf = await (await fetch('/notas/' + o.clave)).arrayBuffer();
+    const nT = new DataView(buf).getInt32(0, true), on = new Uint8Array(buf, 4, nT * 88);
+    const c = lista.find(x => acVozClave(x) === o.clave);
+    if(!c || !c.acordes) return;
+    const lis = AcordesJAT.pasajes(on, nT, c.acordes.seg || []);
+    lis.forEach(p => { p.t0 = Math.round(p.t0 * 100) / 100; p.t1 = Math.round(p.t1 * 100) / 100; p.notas = p.notas.map(n => [Math.round(n[0] * 100) / 100, n[1]]); });
+    c.acordes.pasajes = {v: 1, fuente: o.fuente, lista: lis};
+    guardarCancion(c); guardarEstado();
+    toast(lis.length ? `🎼 Encontré ${lis.length} parte${lis.length > 1 ? 's' : ''} nota por nota` : '🎼 No encontré partes nota por nota');
+  }catch(e){ toast('⚠ No se pudo leer el resultado'); }
+  acPasPintar();
+};
+// marca el pasaje que está sonando
+setInterval(() => {
+  const P = acCanc && acCanc.acordes && acCanc.acordes.pasajes; if(!P || !$('acordesP').classList.contains('ver')) return;
+  const t = audio.currentTime;
+  document.querySelectorAll('#acPasLista .pasaje').forEach(d => { const p = P.lista[+d.dataset.i]; d.classList.toggle('ahora', !!p && t >= p.t0 - 0.2 && t <= p.t1); });
+}, 400);
 
 // avisos de la app mientras separa la voz o la guitarra
 window.vozAviso = o => {

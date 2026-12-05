@@ -614,12 +614,142 @@ function Guitarra(ctx){
     pulsar(c, CUERDAS[c] + fo.t[c] + (cej || 0), Math.max(t, ctx.currentTime), (fuerza == null ? 1 : fuerza) * 0.3);
     return true;
   }
-  return {rasguear, cuerda, callar, preparar, salida, ctx, sonido, tipo: () => (muestras ? tipo : 'sintetica')};
+  return {nota: (midi, t, f, c) => pulsar(c == null ? 5 : c, midi, Math.max(t, ctx.currentTime), (f == null ? 1 : f) * 0.3), rasguear, cuerda, callar, preparar, salida, ctx, sonido, tipo: () => (muestras ? tipo : 'sintetica')};
 }
+
+// ---------- 🎼 Arpegios y escalas ----------
+// Entrada: los "ataques" de cada nota que da el modelo Basic Pitch (Spotify), 86 cuadros por segundo × 88 notas (0–255).
+// Salida: pasajes {t0, t1, tipo: 'escala'|'arpegio'|'punteo', nombre, notas: [[t, midi], …]}.
+const NOTA_ES = ['Do', 'Do#', 'Re', 'Mib', 'Mi', 'Fa', 'Fa#', 'Sol', 'Lab', 'La', 'Sib', 'Si'];
+const ESCALAS = [
+  {n: 'pentatónica menor', i: [0, 3, 5, 7, 10]},
+  {n: 'pentatónica mayor', i: [0, 2, 4, 7, 9]},
+  {n: 'de blues', i: [0, 3, 5, 6, 7, 10]},
+  {n: 'mayor', i: [0, 2, 4, 5, 7, 9, 11]},
+  {n: 'menor', i: [0, 2, 3, 5, 7, 8, 10]},
+  {n: 'menor armónica', i: [0, 2, 3, 5, 7, 8, 11]}
+];
+function tiempoCuadro(k){                     // igual que basic_pitch.note_creation.model_frames_to_time
+  const off = (256 / 22050) * (172 - 43844 / 256) + 0.0018;
+  return k * 256 / 22050 - off * Math.floor(k / 172);
+}
+// la línea de notas sueltas (una por ataque) y los rasgueos
+function lineaNotas(on, nT){
+  const ev = [];
+  for(let t = 1; t < nT - 1; t++) for(let f = 0; f < 88; f++){
+    const v = on[t * 88 + f];
+    if(v >= 90 && v > on[(t - 1) * 88 + f] && v >= on[(t + 1) * 88 + f]) ev.push([t, f, v]);
+  }
+  const grupos = [];
+  for(const e of ev){ const g = grupos[grupos.length - 1]; if(g && e[0] - g[g.length - 1][0] <= 4) g.push(e); else grupos.push([e]); }
+  const notas = [], rasgueos = [];
+  for(const g of grupos){
+    let b = g[0]; for(const e of g) if(e[2] > b[2]) b = e;
+    const fuertes = g.filter(e => e[2] >= 153).length;
+    const t = tiempoCuadro(g[0][0]);
+    if(fuertes >= 6) rasgueos.push(t);
+    else if(b[2] >= 153) notas.push([t, b[1] + 21]);
+  }
+  return {notas, rasgueos};
+}
+function acordeEn(seg, t){ let k = -1; for(let i = 0; i < seg.length; i++){ if(seg[i][0] <= t + 0.05) k = i; else break; } return k >= 0 ? seg[k][1] : 'N'; }
+function tonosAcorde(n){
+  const p = partes(n); if(!p || p.r < 0) return null;
+  const int = p.suf === 'm' || p.suf === 'm7' ? [0, 3, 7] : [0, 4, 7];
+  if(p.suf === '7' || p.suf === 'm7') int.push(10); if(p.suf === 'maj7') int.push(11);
+  return int.map(x => (p.r + x) % 12);
+}
+function nombreEscala(notas, seg){
+  const pcs = [...new Set(notas.map(n => n[1] % 12))];
+  const primera = notas[0][1] % 12;
+  let baja = notas[0][1]; for(const n of notas) if(n[1] < baja) baja = n[1];
+  const ac = partes(acordeEn(seg, notas[0][0]));
+  let mejor = null;
+  for(let r = 0; r < 12; r++) for(const e of ESCALAS){
+    const set = e.i.map(x => (r + x) % 12), fuera = pcs.filter(p => !set.includes(p)).length;
+    if(fuera > (pcs.length >= 6 ? 1 : 0)) continue;
+    let pts = -fuera * 3 - e.i.length * 0.4;
+    if(r === primera) pts += 2; if(r === baja % 12) pts += 2;
+    if(ac && ac.r === r) pts += 1.5 + ((ac.suf === 'm') === (e.n.includes('menor')) ? 1 : 0);
+    if(!mejor || pts > mejor.pts) mejor = {pts, r, e};
+  }
+  return mejor ? `Escala ${mejor.e.n} de ${NOTA_ES[mejor.r]}` : 'Escala';
+}
+function pasajes(on, nT, seg){
+  seg = seg || [];
+  const {notas, rasgueos} = lineaNotas(on, nT);
+  // frases: notas seguidas, sin rasgueo en medio y sin silencios largos
+  const frases = []; let fr = [], ir = 0;
+  for(const n of notas){
+    while(ir < rasgueos.length && rasgueos[ir] < n[0]) ir++;
+    const hubo = fr.length && rasgueos.some(r => r > fr[fr.length - 1][0] && r < n[0]);
+    if(fr.length && (n[0] - fr[fr.length - 1][0] > 1.2 || hubo)){ frases.push(fr); fr = []; }
+    fr.push(n);
+  }
+  if(fr.length) frases.push(fr);
+  const out = [];
+  const pasos = ns => { let k = 0; for(let i = 1; i < ns.length; i++){ const d = Math.abs(ns[i][1] - ns[i - 1][1]); if(d >= 1 && d <= 2) k++; } return ns.length > 1 ? k / (ns.length - 1) : 0; };
+  for(const f of frases){
+    if(f.length < 4) continue;
+    const pcs = new Set(f.map(n => n[1] % 12));
+    const t1 = f[f.length - 1][0] + 0.3;
+    if(pasos(f) >= 0.6 && pcs.size >= 4){
+      const sube = f[f.length - 1][1] > f[0][1], mx = Math.max(...f.map(n => n[1])), mn = Math.min(...f.map(n => n[1]));
+      const vuelta = f[0][1] === mn && f[f.length - 1][1] === mn ? ' (sube y baja)' : f[0][1] === mx && f[f.length - 1][1] === mx ? ' (baja y sube)' : sube ? ' (subiendo)' : ' (bajando)';
+      out.push({t0: f[0][0], t1, tipo: 'escala', nombre: nombreEscala(f, seg) + vuelta, notas: f});
+      continue;
+    }
+    // arpegios: por cada acorde, si casi todas las notas son del acorde y saltan (no van de a pasos)
+    const trozos = []; let tr = null;
+    for(const n of f){ const a = acordeEn(seg, n[0]); if(!tr || tr.a !== a){ tr = {a, ns: []}; trozos.push(tr); } tr.ns.push(n); }
+    const nombres = []; let enAc = 0;
+    for(const x of trozos){
+      const tonos = tonosAcorde(x.a); if(!tonos) continue;
+      const k = x.ns.filter(n => tonos.includes(n[1] % 12)).length;
+      enAc += k; if(k >= Math.max(2, x.ns.length * 0.7) && !nombres.includes(x.a)) nombres.push(x.a);
+    }
+    if(enAc >= f.length * 0.75 && pasos(f) < 0.5 && nombres.length){
+      out.push({t0: f[0][0], t1, tipo: 'arpegio', nombre: (nombres.length > 1 ? 'Arpegios: ' : 'Arpegio de ') + nombres.join(' – '), notas: f});
+    } else {
+      out.push({t0: f[0][0], t1, tipo: 'punteo', nombre: 'Punteo (melodía nota por nota)', notas: f});
+    }
+  }
+  // juntar pedazos seguidos del mismo tipo (una escala que sube y luego baja, arpegios de varios acordes)
+  const junto = [];
+  for(const p of out){
+    const u = junto[junto.length - 1];
+    const base = x => x.nombre.replace(/ \(.*\)$/, '');
+    if(u && u.tipo === p.tipo && p.t0 - u.t1 < 3 && (p.tipo !== 'escala' || base(u) === base(p))){
+      u.notas = u.notas.concat(p.notas); u.t1 = p.t1;
+      if(p.tipo === 'escala'){ const f = u.notas, mn = Math.min(...f.map(n => n[1])), mx = Math.max(...f.map(n => n[1]));
+        u.nombre = base(u) + (f[0][1] === mn || f[0][1] === mx ? (f[0][1] === mn ? ' (sube y baja)' : ' (baja y sube)') : ''); }
+      if(p.tipo === 'arpegio'){ const ns = [...new Set((u.nombre.replace(/^Arpegios?: |^Arpegio de /, '') + ' – ' + p.nombre.replace(/^Arpegios?: |^Arpegio de /, '')).split(' – '))];
+        u.nombre = (ns.length > 1 ? 'Arpegios: ' : 'Arpegio de ') + ns.join(' – '); }
+    } else junto.push(Object.assign({}, p));
+  }
+  return junto;
+}
+// dónde tocar cada nota en la guitarra (cuerda 0 = 6.ª grave … 5 = 1.ª aguda), cerca de donde va la mano
+function digitar(notas){
+  let mano = null; const res = [];
+  for(const [, m] of notas){
+    let mejor = null;
+    for(let c = 0; c < 6; c++){
+      const tr = m - CUERDAS[c]; if(tr < 0 || tr > 15) continue;
+      const costo = mano == null ? tr * 0.3 : Math.abs(tr - mano) + (tr === 0 ? -0.5 : 0) + (tr > mano + 4 ? 3 : 0);
+      if(!mejor || costo < mejor.costo) mejor = {c, tr, costo};
+    }
+    if(!mejor) mejor = {c: m < 40 ? 0 : 5, tr: -1};
+    res.push([mejor.c, mejor.tr]);
+    if(mejor.tr > 0) mano = mano == null ? mejor.tr : mano * 0.6 + mejor.tr * 0.4;
+  }
+  return res;
+}
+function nombreNota(m){ return NOTA_ES[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1); }
 
 const LISTA = [];   // todos los acordes que se pueden elegir al corregir
 for(const t of ['', 'm', '7']) for(const r of NOM) LISTA.push(r + t);
 
-raiz.AcordesJAT = {SONIDOS, analizarGolpes, compas, cercano, CUERDAS, cuerdaPulsada, Guitarra, PATRONES, analizar, diagrama, forma, transportar, simplificar, mejorCejilla, partes, NOM, LISTA, FORMAS};
+raiz.AcordesJAT = {pasajes, lineaNotas, digitar, nombreNota, tiempoCuadro, SONIDOS, analizarGolpes, compas, cercano, CUERDAS, cuerdaPulsada, Guitarra, PATRONES, analizar, diagrama, forma, transportar, simplificar, mejorCejilla, partes, NOM, LISTA, FORMAS};
 if(typeof module !== 'undefined') module.exports = raiz.AcordesJAT;
 })(typeof window !== 'undefined' ? window : globalThis);

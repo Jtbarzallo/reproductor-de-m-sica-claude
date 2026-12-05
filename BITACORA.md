@@ -16,6 +16,23 @@ Antes de cada cambio se revisa esta bitácora y la lista [MEJORAS.md](MEJORAS.md
 
 
 
+
+## 5 dic 2026 (tarde) — 🎼 Arpegios y escalas
+**Pedido por Jorge (por voz):** una parte de la app que reconozca los arpegios y escalas de una canción; ejemplo: Hotel California.
+
+**Checklist seguido:** 1) modelo de notas Basic Pitch (Spotify, Apache 2.0, 230 KB, viene en la app) ✔ 2) prueba con la pista de prueba (escala de Do, arpegios C-G-Am-F) ✔ 3) reconocer escalas / arpegios / punteos ✔ 4) pantalla y prueba en navegador ✔ 5) mejoras + bitácora ✔ 6) GitHub + APK
+
+**Cómo funciona**
+- En 🎸 Acordes, cuadro azul **"🎼 Arpegios y escalas"** → **"🔍 Reconocer arpegios y escalas"**. El celular escucha las notas (unos segundos; sin internet). Si la guitarra ya está separada usa esa (más exacto); si no, la canción completa.
+- Muestra cada parte nota por nota con su tiempo: **🎼 Escala** (mayor, menor, pentatónica mayor/menor, blues o menor armónica, y si sube o baja), **🎶 Arpegio de …** (según los acordes que suenan) o **🎸 Punteo**.
+- Debajo: las notas (Do, Re, Mi…), un **mástil** con dónde tocar cada una (verde = la primera, números = orden) y botones **▶ Ir a esta parte** y **🐢 Escuchar despacio** (las toca la guitarra de la app a la mitad de velocidad).
+- La parte que está sonando se marca en azul.
+- Prueba: en la pista de prueba encontró la escala de Do mayor (sube y baja) y los arpegios C – G – Am – F; los apagados con la palma los toma como notas sueltas. Falta probar con Hotel California real.
+
+**Respaldo (regla fija):** lo reconocido se guarda con los acordes de la canción, que van en el archivo de respaldo.
+
+---
+
 ## 5 dic 2026 (tarde) — 🎸 Guitarra original separada
 **Pedido por Jorge (por voz, manejando):** agregar a la app la separación de la guitarra que probamos.
 

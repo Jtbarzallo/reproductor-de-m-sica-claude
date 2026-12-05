@@ -80,6 +80,10 @@ class MainActivity : Activity() {
             .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
             .addPathHandler("/musica/", WebViewAssetLoader.PathHandler { ruta -> abrirCancion(ruta) })
             .addPathHandler("/voz/", WebViewAssetLoader.PathHandler { ruta -> abrirVoz(ruta) })
+            .addPathHandler("/notas/", WebViewAssetLoader.PathHandler { ruta ->
+                val f = Notas.archivo(this, ruta.trim('/'))
+                if (f.exists()) WebResourceResponse("application/octet-stream", null, f.inputStream()) else null
+            })
             .build()
 
         web = WebView(this)
@@ -301,6 +305,16 @@ class MainActivity : Activity() {
                 catch (e: Exception) { avisoVoz(JSONObject().put("clave", clave).put("error", "No se pudo iniciar: ${e.message}").toString()) }
             }
         }
+
+        /** 🎼 Arpegios y escalas: sacar las notas de la canción (o de su guitarra separada). Avisa en window.notasAviso. */
+        @JavascriptInterface
+        fun notasAnalizar(mid: String, clave: String) {
+            val id = mid.toLongOrNull() ?: return
+            Notas.analizar(this@MainActivity, id, clave) { json -> main.post { web.evaluateJavascript("window.notasAviso && notasAviso($json)", null) } }
+        }
+
+        @JavascriptInterface
+        fun hayGuitarra(clave: String): Boolean = VozService.buscar(this@MainActivity, "g$clave") != null
 
         @JavascriptInterface
         fun vozEstado(clave: String): String = VozService.estado(this@MainActivity, clave)
