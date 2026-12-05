@@ -8,6 +8,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
 
     <!-- para abrir el selector de sonido del sistema (elegir parlante o audífonos Bluetooth) -->
     <queries>
@@ -17,6 +18,7 @@
 
     <application
         android:allowBackup="true"
+        android:largeHeap="true"
         android:icon="@mipmap/ic_launcher"
         android:label="Reproductor JAT"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
@@ -68,6 +70,12 @@
             android:name=".WebService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
+
+        <!-- 🎤 Solo voz: separa la voz del artista en segundo plano -->
+        <service
+            android:name=".VozService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
 
         <service
             android:name=".PlaybackService"

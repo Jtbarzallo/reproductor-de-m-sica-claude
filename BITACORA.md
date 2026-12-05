@@ -10,6 +10,26 @@ Antes de cada cambio se revisa esta bitácora y la lista [MEJORAS.md](MEJORAS.md
 
 
 
+
+## 5 dic 2026 — 🎤 Solo voz + guitarra
+**Pedido por Jorge:** que la app quite la melodía (la música) y deje solo la voz del artista, para escuchar cómo suena la guitarra con la voz.
+
+**Checklist seguido:** 1) probar el separador con una canción de prueba ✔ 2) separador en la app Android ✔ 3) botón en Acordes ✔ 4) pruebas ✔ 5) mejoras + bitácora ✔ 6) GitHub + APK
+
+**Cómo funciona**
+- En la pantalla 🎸 Acordes, cuadro verde **"🎤 Solo voz + guitarra"** → **"Separar la voz de esta canción"**.
+- El celular separa la voz con un modelo de inteligencia artificial (MDX-Net "Kim Vocal 2", del programa Ultimate Vocal Remover). La primera vez baja el modelo (67 MB) de GitHub; después todo es sin internet.
+- Trabaja en segundo plano con notificación ("Separando la voz: 35 % · faltan unos 5 min") y botón ✕ Cancelar. Se hace **una sola vez por canción**.
+- Al terminar, el botón cambia a **"Solo voz + guitarra: Sí/No"**: la música de fondo se calla, suena la voz del artista al mismo tiempo que la canción (se corrige sola si se adelanta o atrasa) y se prende el rasgueo de la guitarra. **Volumen de la voz** −/+.
+- Al salir de Acordes, practicar o apagarlo, vuelve la canción completa.
+- Solo en la app del celular (en la página web dice "Funciona en la app del celular"). La app ahora es solo para celulares de 64 bits (el Redmi Note 11 lo es).
+
+**Prueba:** con una canción de prueba con voz y guitarra (40 s): en las partes sin canto la voz separada queda en silencio y en las partes cantadas trae la voz. En una computadora tardó lo mismo que dura la canción; en el celular puede tardar 2 a 4 veces lo que dura. El cálculo de la app (Java) da igual que la referencia en Python (error 0,0000001).
+
+**Respaldo (regla fija):** cada voz separada se guarda como archivo .m4a en **Descargas/ReproductorJAT/Voces** (queda aunque se desinstale la app y la app la vuelve a encontrar sola). "Solo voz sí/no" y el volumen de la voz van en el respaldo con los ajustes de Acordes.
+
+---
+
 ## 2 dic 2026 (noche) — 🔉 Volumen de la canción, 🥁 golpes y 🖐 mástil para tocar tú
 **Pedido por Jorge:** bajar la canción mientras rasgueas, usar los beats para el rasgueo, y un mástil para rasguear él. Se le dio opinión y orden (1, 2, 3) y aprobó.
 

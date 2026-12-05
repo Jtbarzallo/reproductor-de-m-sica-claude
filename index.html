@@ -268,6 +268,17 @@
   #acPats button{font-size:15px;padding:9px 10px;border-radius:12px}
   #acAhora,#acSig,#acAcordes div{cursor:pointer}
   .acToque{font-size:13px;color:#aab0bd;text-align:center;margin-top:2px}
+  .acVoz{background:#0f2a1c;border:2px solid #22c55e;border-radius:18px;padding:12px;margin-top:14px}
+  .acVoz .tit{font-size:21px;font-weight:800}
+  .acVoz .grande{width:100%;font-size:20px;font-weight:800;padding:16px;border-radius:14px;margin-top:10px}
+  .acVoz .grande.on{background:#22c55e;color:#05210f}
+  .acVoz .fila2{display:flex;gap:8px;align-items:center;margin-top:10px}
+  .acVoz .fila2 .et{flex:1;font-size:17px;font-weight:700}
+  .acVoz .fila2 .val{min-width:70px;text-align:center;font-size:20px;font-weight:800}
+  .acVoz .fila2 button{font-size:22px;font-weight:800;padding:8px 16px}
+  .acVoz .bar{height:12px;background:#232631;border-radius:6px;margin-top:10px;overflow:hidden;display:none}
+  .acVoz .bar i{display:block;height:100%;width:0;background:#22c55e;transition:width .4s}
+  .acVoz .nota{font-size:16px;color:#cfe9d9;margin-top:8px;line-height:1.4}
   #acLetra{background:#fff;color:#111;border-radius:18px;margin-top:10px;padding:10px 14px 12px;display:none}
   #acLetra.ver{display:block}
   #acLetra .cab{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:#666;font-weight:700}
@@ -728,6 +739,14 @@
       <div class="acCaja"><div class="et">Tamaño</div><div class="val" id="acTaV">100 %</div>
         <div class="bb"><button id="acTaM">A−</button><button id="acTaP">A+</button></div></div>
     </div>
+    <div class="acVoz" id="acVozCaja">
+      <div class="tit">🎤 Solo voz + guitarra</div>
+      <div class="nota" id="acVozNota">Quita la música de fondo y deja solo la voz del artista, con la guitarra rasgueando los acordes.</div>
+      <div class="bar" id="acVozBarra"><i></i></div>
+      <button class="grande" id="acVozBtn">🎤 Separar la voz de esta canción</button>
+      <button class="grande" id="acVozCan" style="display:none;background:#3a2020;color:#ffb4b4;font-size:17px;padding:10px">✕ Cancelar</button>
+      <div class="fila2" id="acVozVolFila"><span class="et">Volumen de la voz</span><button id="acVvM">−</button><span class="val" id="acVvV">100 %</span><button id="acVvP">+</button></div>
+    </div>
     <div class="acRas">
       <div style="font-size:19px;font-weight:800">🎸 Escuchar la guitarra</div>
       <button class="grande" id="acConCancion">🔈 Rasgueo con la canción: No</button>
@@ -869,7 +888,7 @@ function aplicarEstado(e, conPos, soloLista = false){
     if(typeof e.ocho === 'number') poner8D(e.ocho, false);
     if(e.fotosArtistas && typeof e.fotosArtistas === 'object'){ for(const [k, u] of Object.entries(e.fotosArtistas)) if(u && !fotosArtistas[k]) fotosArtistas[k] = u; guardarFotos(); }
     if(typeof e.mxAuto === 'boolean'){ mxAuto = e.mxAuto; try{ localStorage.setItem('reproductorJAT_mxAuto', mxAuto ? '1' : '0'); }catch(_){} }
-    if(e.acordesAjustes && typeof e.acordesAjustes === 'object' && acAj){ const x = e.acordesAjustes; for(const k of ['pat', 'vol', 'con', 'vel', 'letra', 'letTam', 'volCan']) if(x[k] != null) acAj[k] = x[k]; if(x.tam) acTam = x.tam; if(x.simp != null) acSimp = !!x.simp; try{ localStorage.setItem('reproductorJAT_acAj', JSON.stringify(acAj)); localStorage.setItem('reproductorJAT_acTam', acTam); localStorage.setItem('reproductorJAT_acSimp', acSimp ? '1' : '0'); }catch(_){} }
+    if(e.acordesAjustes && typeof e.acordesAjustes === 'object' && acAj){ const x = e.acordesAjustes; for(const k of ['pat', 'vol', 'con', 'vel', 'letra', 'letTam', 'volCan', 'soloVoz', 'volVoz']) if(x[k] != null) acAj[k] = x[k]; if(x.tam) acTam = x.tam; if(x.simp != null) acSimp = !!x.simp; try{ localStorage.setItem('reproductorJAT_acAj', JSON.stringify(acAj)); localStorage.setItem('reproductorJAT_acTam', acTam); localStorage.setItem('reproductorJAT_acSimp', acSimp ? '1' : '0'); }catch(_){} }
     if(e.tema && TEMAS[e.tema]){ try{ localStorage.setItem('reproductorJAT_tema', e.tema); }catch(_){} ponerTema(e.tema, false); }
     if(e.letraModo && typeof e.letraModo === 'object'){ Object.assign(letraModo, e.letraModo); try{ localStorage.setItem('reproductorJAT_letraModo', JSON.stringify(letraModo)); }catch(_){} aplicarModoLetra(); }
   }
@@ -4086,6 +4105,7 @@ function acIndice(a, t){
   return r;
 }
 function acPintarTodo(){
+  try{ acVozPintar(); }catch(e){}
   const c = acCanc;
   $('acCancion').textContent = c ? titulo(c) : 'Elige una canción';
   $('acArt').textContent = c ? (c.artista || c.album || '') : '';
@@ -4160,6 +4180,7 @@ function acBucle(){ acTick(false); acLetraMarcar(); mPintar(); acVolumenCancion(
 async function acPreparar(c){
   if(acPr) acPrSalir(); acSchedUlt = null; acMast.fijo = null; acMast.ult = undefined;
   acCanc = c; acIdx = -2; acCorr = false;
+  acVozPreparar(c);
   acPintarTodo();
   if(!c) return;
   if(c.acordes && c.acordes.seg){ acPintarEstado(''); acAsegurarGolpes(c); return; }
@@ -4243,7 +4264,7 @@ function acCorregir(i){
 
 /* ---- 🎸 Guitarra que suena: tocar un dibujo, rasgueo con la canción y práctica ---- */
 let acG = null, acCtx = null, acPr = null, acSchedUlt = null, acSchedTimer = 0;
-var acAj = {pat: 'balada', vol: 80, con: false, vel: 75, letra: true, letTam: 100, volCan: 100};
+var acAj = {pat: 'balada', vol: 80, con: false, vel: 75, letra: true, letTam: 100, volCan: 100, soloVoz: false, volVoz: 100};
 try{ Object.assign(acAj, JSON.parse(localStorage.getItem('reproductorJAT_acAj') || '{}')); }catch(e){}
 function acGuardarAj(){ try{ localStorage.setItem('reproductorJAT_acAj', JSON.stringify(acAj)); }catch(e){} guardarEstado(); }
 function acGuit(){
@@ -4389,11 +4410,132 @@ enAudios('pause', () => { if(!acPr && acG){ acG.callar(); acSchedUlt = null; } }
 
 /* ---- Volumen de la canción mientras estás en Acordes ---- */
 function acVolumenCancion(dentro){
-  const base = +$('vol').value, obj = dentro ? base * acAj.volCan / 100 : base;
+  const base = +$('vol').value, voz = dentro && acVozActiva();
+  const obj = voz ? 0 : dentro ? base * acAj.volCan / 100 : base;
   decks.forEach(d => { if(Math.abs(d.volume - obj) > 0.005) d.volume = obj; });
+  acVozSincronizar(voz, base);
 }
 $('acCvM').onclick = () => { acAj.volCan = Math.max(0, acAj.volCan - 10); acGuardarAj(); acPintarRasgueo(); acVolumenCancion(true); };
 $('acCvP').onclick = () => { acAj.volCan = Math.min(100, acAj.volCan + 10); acGuardarAj(); acPintarRasgueo(); acVolumenCancion(true); };
+
+/* ---- 🎤 Solo voz + guitarra: la app separa la voz del artista (una vez por canción, en el celular)
+        y la pone en lugar de la canción, al mismo tiempo, junto con el rasgueo ---- */
+var vozEl = new Audio(); vozEl.preload = 'auto';
+var acVoz = {clave: '', estado: 'nada', p: 0, txt: '', url: '', urlClave: ''}, acVozSeek = 0;
+function acVozClave(c){
+  const t = String((c && (c.ruta || c.nombre)) || '');
+  let h = 0x811c9dc5;
+  for(let i = 0; i < t.length; i++){ h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return ('0000000' + h.toString(16)).slice(-8);
+}
+function acVozActiva(){
+  return APP && acAj.soloVoz && acVoz.estado === 'listo' && acVoz.url && acVoz.urlClave === acVoz.clave
+    && acCanc && acCanc === lista[actual] && !acPr && $('acordesP').classList.contains('ver');
+}
+function acVozSincronizar(on, base){
+  if(!on){ if(!vozEl.paused) vozEl.pause(); return; }
+  const v = Math.min(1, base * (acAj.volVoz || 100) / 100);
+  if(Math.abs(vozEl.volume - v) > 0.005) vozEl.volume = v;
+  if(Math.abs(vozEl.playbackRate - audio.playbackRate) > 0.001) vozEl.playbackRate = audio.playbackRate;
+  if(audio.paused){ if(!vozEl.paused) vozEl.pause(); return; }
+  if(vozEl.paused) vozEl.play().catch(() => {});
+  const ahora = performance.now();
+  if(vozEl.readyState >= 1 && Math.abs(vozEl.currentTime - audio.currentTime) > 0.08 && ahora - acVozSeek > 600){
+    acVozSeek = ahora; vozEl.currentTime = audio.currentTime;
+  }
+}
+function acVozPreparar(c){
+  acVoz.clave = c ? acVozClave(c) : '';
+  acVoz.estado = 'nada'; acVoz.p = 0; acVoz.txt = '';
+  if(c && APP && c.mid){
+    try{
+      const e = JSON.parse(AndroidJAT.vozEstado(acVoz.clave));
+      if(e.trabajando){ acVoz.estado = 'trabajando'; acVoz.p = e.p || 0; acVoz.txt = e.txt || ''; }
+      else if(e.listo){ acVoz.estado = 'listo'; acVozCargar(); }
+    }catch(e){}
+  }
+  acVozPintar();
+}
+async function acVozCargar(){
+  const k = acVoz.clave;
+  if(acVoz.urlClave === k && acVoz.url) return;
+  try{
+    const r = await fetch('/voz/' + k);
+    if(!r.ok) throw new Error('sin archivo');
+    const b = await r.blob();
+    if(acVoz.clave !== k) return;
+    if(acVoz.url) URL.revokeObjectURL(acVoz.url);
+    acVoz.url = URL.createObjectURL(b); acVoz.urlClave = k;
+    vozEl.src = acVoz.url; vozEl.load();
+  }catch(e){
+    if(acVoz.clave === k){ acVoz.estado = 'nada'; acVozPintar(); }
+  }
+}
+function acVozPintar(){
+  const btn = $('acVozBtn'), can = $('acVozCan'), nota = $('acVozNota'), bar = $('acVozBarra');
+  if(!btn) return;
+  can.style.display = 'none'; bar.style.display = 'none';
+  $('acVvV').textContent = (acAj.volVoz || 100) + ' %';
+  $('acVozVolFila').style.display = acVoz.estado === 'listo' ? '' : 'none';
+  btn.classList.remove('on'); btn.disabled = false;
+  if(!APP){
+    btn.textContent = '📱 Funciona en la app del celular'; btn.disabled = true;
+    nota.textContent = 'Separar la voz se hace en el celular (Reproductor JAT para Android).';
+    return;
+  }
+  if(!acCanc || !acCanc.mid){
+    btn.textContent = '🎤 Elige una canción del celular'; btn.disabled = true;
+    nota.textContent = 'Quita la música de fondo y deja solo la voz del artista, con la guitarra rasgueando los acordes.';
+    return;
+  }
+  if(acVoz.estado === 'trabajando'){
+    btn.textContent = '⏳ ' + (acVoz.txt || 'Separando la voz…'); btn.disabled = true;
+    bar.style.display = ''; bar.firstElementChild.style.width = Math.round(acVoz.p * 100) + '%';
+    can.style.display = '';
+    nota.textContent = 'Se hace una sola vez por canción y sigue aunque salgas de la app (mira la notificación). Puedes seguir escuchando música mientras tanto.';
+  }else if(acVoz.estado === 'listo'){
+    btn.textContent = '🎤 Solo voz + guitarra: ' + (acAj.soloVoz ? 'Sí' : 'No');
+    btn.classList.toggle('on', !!acAj.soloVoz);
+    nota.textContent = acAj.soloVoz ? 'Suena solo la voz del artista y la guitarra. Tócalo otra vez para volver a la canción completa.'
+      : 'La voz de esta canción ya está separada. Tócalo para escuchar solo la voz con la guitarra.';
+  }else{
+    btn.textContent = '🎤 Separar la voz de esta canción';
+    nota.textContent = 'Quita la música de fondo y deja solo la voz del artista. Se hace una vez por canción, en el celular (tarda varios minutos; la primera vez baja 67 MB). Queda guardada en Descargas/ReproductorJAT/Voces.';
+  }
+}
+$('acVozBtn').onclick = () => {
+  if(!APP || !acCanc) return;
+  if(acVoz.estado === 'listo'){
+    acAj.soloVoz = !acAj.soloVoz;
+    if(acAj.soloVoz && !acAj.con){ acAj.con = true; acSchedUlt = null; }      // la guitarra rasguea junto con la voz
+    acGuardarAj(); acPintarRasgueo(); acVozPintar(); acVolumenCancion(true);
+    toast(acAj.soloVoz ? '🎤 Solo la voz del artista + 🎸 guitarra' : '🎵 Canción completa otra vez');
+    return;
+  }
+  if(acVoz.estado === 'trabajando') return;
+  acVoz.estado = 'trabajando'; acVoz.p = 0; acVoz.txt = 'Empezando…'; acVozPintar();
+  try{ AndroidJAT.vozSeparar(String(acCanc.mid), acVoz.clave, titulo(acCanc) + (acCanc.artista ? ' - ' + acCanc.artista : '')); }
+  catch(e){ acVoz.estado = 'nada'; acVozPintar(); toast('⚠ Esta versión de la app no puede separar la voz. Instala la nueva.'); }
+};
+$('acVozCan').onclick = () => { try{ AndroidJAT.vozCancelar(acVoz.clave); }catch(e){} acVoz.estado = 'nada'; acVozPintar(); toast('Separación cancelada'); };
+$('acVvM').onclick = () => { acAj.volVoz = Math.max(10, (acAj.volVoz || 100) - 10); acGuardarAj(); acVozPintar(); acVolumenCancion(true); };
+$('acVvP').onclick = () => { acAj.volVoz = Math.min(100, (acAj.volVoz || 100) + 10); acGuardarAj(); acVozPintar(); acVolumenCancion(true); };
+// avisos de la app mientras separa la voz
+window.vozAviso = o => {
+  if(!o) return;
+  const esta = o.clave === acVoz.clave;
+  if(o.listo){
+    if(esta){ acVoz.estado = 'listo'; acVozCargar(); acVozPintar(); }
+    toast('🎤 Voz separada' + (esta ? ': ya puedes usar «Solo voz + guitarra»' : ''));
+  }else if(o.error){
+    if(esta){ acVoz.estado = 'nada'; acVozPintar(); }
+    toast('⚠ No se pudo separar la voz: ' + o.error);
+  }else if(o.cancelado){
+    if(esta){ acVoz.estado = 'nada'; acVozPintar(); }
+  }else if(esta){
+    acVoz.estado = 'trabajando'; acVoz.p = o.p || 0; acVoz.txt = o.txt || ''; acVozPintar();
+  }
+};
 
 /* ---- Golpes (beats) para canciones que se analizaron antes de tenerlos ---- */
 const acGolpesEnCurso = new Set();

@@ -46,6 +46,12 @@ class MainActivity : Activity() {
             val a = actual?.get() ?: return
             a.main.post { a.web.evaluateJavascript("window.appOrden && appOrden('$o')", null) }
         }
+
+        /** Avance de 🎤 Solo voz (separar la voz) para la pantalla de Acordes. */
+        fun avisoVoz(json: String) {
+            val a = actual?.get() ?: return
+            a.main.post { try { a.web.evaluateJavascript("window.vozAviso && vozAviso($json)", null) } catch (e: Exception) {} }
+        }
     }
 
     val main = Handler(Looper.getMainLooper())
@@ -67,6 +73,7 @@ class MainActivity : Activity() {
         val cargador = WebViewAssetLoader.Builder()
             .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
             .addPathHandler("/musica/", WebViewAssetLoader.PathHandler { ruta -> abrirCancion(ruta) })
+            .addPathHandler("/voz/", WebViewAssetLoader.PathHandler { ruta -> abrirVoz(ruta) })
             .build()
 
         web = WebView(this)
@@ -228,6 +235,12 @@ class MainActivity : Activity() {
         } catch (e: Exception) { null }
     }
 
+    /** Entrega la voz separada de una canción (/voz/<clave>). */
+    private fun abrirVoz(ruta: String): WebResourceResponse? {
+        val u = VozService.buscar(this, ruta.trim('/')) ?: return null
+        return try { WebResourceResponse("audio/mp4", null, contentResolver.openInputStream(u)) } catch (e: Exception) { null }
+    }
+
     /** Lo que la página puede pedirle a la app. */
     inner class Puente {
 
@@ -240,7 +253,7 @@ class MainActivity : Activity() {
             try {
                 contentResolver.query(
                     MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, col.toTypedArray(),
-                    "${MediaStore.Audio.Media.IS_MUSIC} != 0", null, null
+                    "${MediaStore.Audio.Media.IS_MUSIC} != 0" + Biblioteca.SIN_VOCES, null, null
                 )?.use { c ->
                     while (c.moveToNext()) {
                         val id = c.getLong(0)
@@ -253,6 +266,22 @@ class MainActivity : Activity() {
             } catch (e: Exception) {}
             return arr.toString()
         }
+
+        /** 🎤 Solo voz: separar la voz del artista de una canción (en segundo plano). */
+        @JavascriptInterface
+        fun vozSeparar(mid: String, clave: String, titulo: String) {
+            val id = mid.toLongOrNull() ?: return
+            main.post {
+                try { VozService.pedir(this@MainActivity, VozService.Pedido(id, clave, titulo)) }
+                catch (e: Exception) { avisoVoz(JSONObject().put("clave", clave).put("error", "No se pudo iniciar: ${e.message}").toString()) }
+            }
+        }
+
+        @JavascriptInterface
+        fun vozEstado(clave: String): String = VozService.estado(this@MainActivity, clave)
+
+        @JavascriptInterface
+        fun vozCancelar(clave: String) { VozService.cancelarClave(clave) }
 
         @JavascriptInterface
         fun pedirPermiso() { main.post { pedirPermisos() } }

@@ -15,6 +15,8 @@ android {
         targetSdk = 34
         versionCode = numero
         versionName = "1.0.$numero"
+        // el separador de voz trae su motor (ONNX Runtime): solo para celulares de 64 bits (como el Redmi Note 11)
+        ndk { abiFilters += listOf("arm64-v8a") }
     }
 
     signingConfigs {
@@ -53,4 +55,5 @@ dependencies {
     implementation("androidx.media3:media3-exoplayer:1.5.1")
     implementation("androidx.media3:media3-session:1.5.1")
     implementation("androidx.webkit:webkit:1.12.1")
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.20.0")
 }
