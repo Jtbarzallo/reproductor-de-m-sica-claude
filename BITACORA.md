@@ -13,6 +13,24 @@ Antes de cada cambio se revisa esta bitácora y la lista [MEJORAS.md](MEJORAS.md
 
 
 
+
+## 5 dic 2026 (tarde) — 🎸 Rasgueo con guitarra real
+**Pedido por Jorge:** usar muestras reales nota por nota (FreePats, recomendadas por Gemini) para el motor de rasgueo.
+
+**Checklist seguido:** 1) traer las muestras a GitHub (descarga "muestras-guitarra", workflow muestras.yml) ✔ 2) prepararlas (una por nota, recortadas, volumen igual, OGG; 1,6 MB en total) ✔ 3) motor de rasgueo con grabaciones ✔ 4) grabar un rasgueo de prueba con cada sonido y comparar volumen ✔ 5) mejoras + bitácora ✔ 6) GitHub + APK
+
+**Novedades**
+- En 🎸 Acordes → "Escuchar la guitarra", nuevo **"Sonido de la guitarra"**: **🎸 Acero (brillante)** (Seagull de cuerdas de acero, FreePats, nueva por defecto), **🎶 Nylon (cálida)** (guitarra clásica española, FreePats, CC0) y **🎛 Sintética** (la de antes).
+- Cada cuerda usa la grabación de su misma nota (sin estirar el tono; si falta una, la más cercana a máximo 3 semitonos).
+- Como recomendó Gemini: agudos **+3 dB** desde 4 kHz y una **sala de madera muy corta** (12 %).
+- Sirve para todo: rasgueo con la canción, practicar, tocar un dibujo, el mástil y "Solo voz + guitarra".
+- Si las grabaciones no cargan, suena la sintética.
+- Licencias en muestras/LEEME.txt (acero: GPL con excepción para sonidos; nylon: dominio público).
+
+**Respaldo (regla fija):** el sonido elegido va en el respaldo con los ajustes de Acordes.
+
+---
+
 ## 5 dic 2026 (tarde) — 📶 Voces con WiFi
 **Pedido por Jorge:** que las voces se vayan sacando en segundo plano mientras tenga WiFi.
 

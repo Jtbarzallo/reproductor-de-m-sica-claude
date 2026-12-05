@@ -271,7 +271,8 @@
   .acRas .fila2 .val{min-width:70px;text-align:center;font-size:20px;font-weight:800}
   .acRas .fila2 button{font-size:22px;font-weight:800;padding:8px 16px}
   .acRas .grande{width:100%;font-size:19px;font-weight:800;padding:14px;border-radius:14px;margin-top:8px}
-  #acPats{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  #acPats,#acSons{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  #acSons button{font-size:17px;font-weight:700;padding:11px 12px;border-radius:12px}
   #acPats button{font-size:15px;padding:9px 10px;border-radius:12px}
   #acAhora,#acSig,#acAcordes div{cursor:pointer}
   .acToque{font-size:13px;color:#aab0bd;text-align:center;margin-top:2px}
@@ -775,6 +776,8 @@
       <div style="font-size:19px;font-weight:800">🎸 Escuchar la guitarra</div>
       <button class="grande" id="acConCancion">🔈 Rasgueo con la canción: No</button>
       <button class="grande" id="acPractica">🎯 Practicar (solo guitarra, sin la canción)</button>
+      <div class="et" style="font-size:16px;color:#aab0bd;font-weight:700;margin-top:12px">Sonido de la guitarra</div>
+      <div id="acSons"></div>
       <div class="et" style="font-size:16px;color:#aab0bd;font-weight:700;margin-top:12px">Forma de rasguear</div>
       <div id="acPats"></div>
       <div class="fila2"><span class="et">Volumen guitarra</span><button id="acVoM">−</button><span class="val" id="acVoV">80 %</span><button id="acVoP">+</button></div>
@@ -913,7 +916,7 @@ function aplicarEstado(e, conPos, soloLista = false){
     if(e.fotosArtistas && typeof e.fotosArtistas === 'object'){ for(const [k, u] of Object.entries(e.fotosArtistas)) if(u && !fotosArtistas[k]) fotosArtistas[k] = u; guardarFotos(); }
     if(typeof e.mxAuto === 'boolean'){ mxAuto = e.mxAuto; try{ localStorage.setItem('reproductorJAT_mxAuto', mxAuto ? '1' : '0'); }catch(_){} }
     if(e.buscarActualizacion != null){ try{ localStorage.setItem('actAuto', e.buscarActualizacion ? 'si' : 'no'); }catch(_){} }
-    if(e.acordesAjustes && typeof e.acordesAjustes === 'object' && acAj){ const x = e.acordesAjustes; for(const k of ['pat', 'vol', 'con', 'vel', 'letra', 'letTam', 'volCan', 'soloVoz', 'volVoz', 'vozWifi']) if(x[k] != null) acAj[k] = x[k]; if(x.tam) acTam = x.tam; if(x.simp != null) acSimp = !!x.simp; try{ localStorage.setItem('reproductorJAT_acAj', JSON.stringify(acAj)); localStorage.setItem('reproductorJAT_acTam', acTam); localStorage.setItem('reproductorJAT_acSimp', acSimp ? '1' : '0'); }catch(_){} }
+    if(e.acordesAjustes && typeof e.acordesAjustes === 'object' && acAj){ const x = e.acordesAjustes; for(const k of ['pat', 'vol', 'con', 'vel', 'letra', 'letTam', 'volCan', 'soloVoz', 'volVoz', 'vozWifi', 'son']) if(x[k] != null) acAj[k] = x[k]; if(x.tam) acTam = x.tam; if(x.simp != null) acSimp = !!x.simp; try{ localStorage.setItem('reproductorJAT_acAj', JSON.stringify(acAj)); localStorage.setItem('reproductorJAT_acTam', acTam); localStorage.setItem('reproductorJAT_acSimp', acSimp ? '1' : '0'); }catch(_){} }
     if(e.tema && TEMAS[e.tema]){ try{ localStorage.setItem('reproductorJAT_tema', e.tema); }catch(_){} ponerTema(e.tema, false); }
     if(e.letraModo && typeof e.letraModo === 'object'){ Object.assign(letraModo, e.letraModo); try{ localStorage.setItem('reproductorJAT_letraModo', JSON.stringify(letraModo)); }catch(_){} aplicarModoLetra(); }
   }
@@ -4350,11 +4353,11 @@ function acCorregir(i){
 
 /* ---- 🎸 Guitarra que suena: tocar un dibujo, rasgueo con la canción y práctica ---- */
 let acG = null, acCtx = null, acPr = null, acSchedUlt = null, acSchedTimer = 0;
-var acAj = {pat: 'balada', vol: 80, con: false, vel: 75, letra: true, letTam: 100, volCan: 100, soloVoz: false, volVoz: 100, vozWifi: false};
+var acAj = {pat: 'balada', vol: 80, con: false, vel: 75, letra: true, letTam: 100, volCan: 100, soloVoz: false, volVoz: 100, vozWifi: false, son: 'acero'};
 try{ Object.assign(acAj, JSON.parse(localStorage.getItem('reproductorJAT_acAj') || '{}')); }catch(e){}
 function acGuardarAj(){ try{ localStorage.setItem('reproductorJAT_acAj', JSON.stringify(acAj)); }catch(e){} guardarEstado(); }
 function acGuit(){
-  if(!acG){ acCtx = new (window.AudioContext || window.webkitAudioContext)(); acG = AcordesJAT.Guitarra(acCtx); }
+  if(!acG){ acCtx = new (window.AudioContext || window.webkitAudioContext)(); acG = AcordesJAT.Guitarra(acCtx); acG.sonido(acAj.son || 'acero'); }
   if(acCtx.state === 'suspended') acCtx.resume();
   acG.salida.gain.value = acAj.vol / 100;
   return acG;
@@ -4446,6 +4449,18 @@ function acPintarRasgueo(){
   $('acBpV').textContent = conG ? ((a.ajg || 0) > 0 ? '+' : '') + (a.ajg || 0) + ' ms' : acBpm();
   $('acCvV').textContent = acAj.volCan + ' %';
   $('acSug').innerHTML = conG && a.sug && AcordesJAT.PATRONES[a.sug] ? `🥁 Golpes de la canción: ${a.bpm} por minuto · ⭐ sugerida: <b>${esc(AcordesJAT.PATRONES[a.sug].n.split(' (')[0])}</b>` : (a ? '🥁 Midiendo los golpes de la canción…' : '');
+  const ps = $('acSons'); ps.innerHTML = '';
+  for(const [k, v] of Object.entries(AcordesJAT.SONIDOS)){
+    const b = document.createElement('button'); b.textContent = (k === 'acero' ? '🎸 ' : k === 'nylon' ? '🎶 ' : '🎛 ') + v.n; b.classList.toggle('on', (acAj.son || 'acero') === k);
+    b.onclick = async () => {
+      acAj.son = k; acGuardarAj(); acPintarRasgueo();
+      const g = acGuit(); if(k !== 'sintetica') toast('🎸 Cargando sonido ' + v.n.toLowerCase() + '…');
+      const ok = await g.sonido(k);
+      if(!ok) toast('⚠ No se pudo cargar ese sonido; suena la sintética');
+      acMuestraPatron();
+    };
+    ps.append(b);
+  }
   const p = $('acPats'); p.innerHTML = '';
   for(const [k, v] of Object.entries(AcordesJAT.PATRONES)){
     const b = document.createElement('button'); b.textContent = (a && a.sug === k ? '⭐ ' : '') + v.n; b.classList.toggle('on', acAj.pat === k);

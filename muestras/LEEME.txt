@@ -1,0 +1,17 @@
+Muestras de guitarra para el rasgueo de Acordes JAT (Reproductor JAT)
+=====================================================================
+Grabaciones reales nota por nota, recortadas, con volumen igualado y guardadas en OGG
+(se prepararon con pruebas/preparar_muestras.py).
+
+acero/  FSS Steel-String Guitar — FreePats (https://freepats.zenvoid.org/Guitar/steel-acoustic-guitar.html)
+        Licencia: GNU GPL versión 3 o posterior, con la excepción de FreePats para sonidos
+        (ver acero/gpl.txt y acero/readme.txt). Texto de la excepción:
+        "As a special exception, if you create a composition which uses these sounds, and mix these
+        sounds or unaltered portions of these sounds into the composition, these sounds do not by
+        themselves cause the entire composition as a whole to be covered by the GNU General Public
+        License. This exception does not however invalidate any other reasons why the composition
+        might be covered by the GNU General Public License."
+        Los originales completos están en la descarga "muestras-guitarra" de este repositorio.
+
+nylon/  Spanish Classical Guitar — FreePats (https://freepats.zenvoid.org/Guitar/acoustic-guitar.html)
+        Licencia: Creative Commons CC0 1.0 (dominio público). Ver nylon/cc0.txt.

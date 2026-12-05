@@ -46,6 +46,7 @@
 - [x] ⬇ Actualizar desde la app (5 dic): en ⋮ → "Buscar actualización" y en Ajustes → Actualizaciones; busca en GitHub, descarga e instala; aviso solo al abrir (máximo 2 veces al día, se puede apagar; va en el respaldo)
 - [x] Botón verde "🎸 Acordes JAT" arriba en Inicio (5 dic): abre Acordes con la canción que suena o para elegir una
 - [x] 📶 Voces con WiFi (5 dic): separa sola en segundo plano la voz de todas las canciones (favoritas primero), solo con WiFi y batería suficiente; sin WiFi se pausa y sigue sola; interruptor en Acordes (cuadro Solo voz) y en Ajustes, con "van X de Y"; va en el respaldo
+- [x] 🎸 Rasgueo con guitarra real (5 dic): grabaciones nota por nota de FreePats (acero brillante y nylon cálida) en vez del sonido sintético; agudos +3 dB (3–6 kHz) y sala corta 12 %; elegir "Sonido de la guitarra" (Acero / Nylon / Sintética); va en el respaldo
 
 ## Pendientes / ideas
 - [ ] Deslizar hacia abajo para cerrar el reproductor completo
@@ -63,6 +64,7 @@
 - [ ] Acordes: marcar los compases y que el rasgueo arranque justo en el golpe de la canción
 - [ ] Acordes: repetir una parte para practicar; practicar con la canción lenta (sin cambiar el tono)
 - [ ] Acordes: crear tu propia forma de rasguear
+- [ ] Rasgueo: ruidos de cuerda (púa, chirrido al cambiar, palm mute) y guitarra eléctrica limpia
 - [ ] Voces con WiFi: opción "solo mientras carga" si gasta mucha batería
 - [ ] Solo voz: probar con canciones reales en el celular (tiempo y calidad) y, si tarda mucho, un modo más rápido
 - [ ] Solo voz: también "sin voz" (karaoke: solo la música) y practicar con la voz lenta

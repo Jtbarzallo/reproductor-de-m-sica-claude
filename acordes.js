@@ -492,27 +492,72 @@ function cuerdaPulsada(sr, midi, semilla){
   return out;
 }
 
+// Sonidos de guitarra: grabaciones reales nota por nota (FreePats) o la cuerda sintética de respaldo
+const SONIDOS = {
+  acero: {n: 'Acero (brillante)', carpeta: 'muestras/acero/', g: 1.3},
+  nylon: {n: 'Nylon (cálida)', carpeta: 'muestras/nylon/', g: 2.0},
+  sintetica: {n: 'Sintética', carpeta: ''}
+};
+
 function Guitarra(ctx){
   const sr = ctx.sampleRate, cache = new Map();
   const salida = ctx.createGain(); salida.gain.value = 0.8;
+  const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -8; comp.ratio.value = 2.5; comp.attack.value = 0.005;
+  comp.connect(salida); salida.connect(ctx.destination);
+  // cadena de la cuerda sintética (cuerpo de madera + brillo)
   const cuerpo = ctx.createBiquadFilter(); cuerpo.type = 'peaking'; cuerpo.frequency.value = 200; cuerpo.Q.value = 0.8; cuerpo.gain.value = 2.5;
   const brillo = ctx.createBiquadFilter(); brillo.type = 'peaking'; brillo.frequency.value = 2500; brillo.Q.value = 0.7; brillo.gain.value = 2;
-  const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -8; comp.ratio.value = 2.5; comp.attack.value = 0.005;
-  cuerpo.connect(brillo); brillo.connect(comp); comp.connect(salida); salida.connect(ctx.destination);
+  cuerpo.connect(brillo); brillo.connect(comp);
+  // cadena de las grabaciones: agudos +3 dB (3–6 kHz) y una sala de madera muy corta (12 %)
+  const entradaM = ctx.createGain();
+  const agudos = ctx.createBiquadFilter(); agudos.type = 'highshelf'; agudos.frequency.value = 4000; agudos.gain.value = 3;
+  const sala = ctx.createConvolver(), salaG = ctx.createGain(); salaG.gain.value = 0.12;
+  { const L = Math.floor(sr * 0.35), ir = ctx.createBuffer(2, L, sr); let sem = 3;
+    const az = () => (sem = (sem * 16807) % 2147483647) / 2147483647 * 2 - 1;
+    for(let c = 0; c < 2; c++){ const d = ir.getChannelData(c); for(let i = 0; i < L; i++) d[i] = az() * Math.exp(-i / (sr * 0.07)); }
+    sala.buffer = ir; }
+  entradaM.connect(agudos); agudos.connect(comp); agudos.connect(sala); sala.connect(salaG); salaG.connect(comp);
   const sonando = new Array(6).fill(null);
   let semilla = 7; const azar = () => (semilla = (semilla * 16807) % 2147483647) / 2147483647;
+  let tipo = 'sintetica', muestras = null, cargando = null;
+  // carga las grabaciones (una vez por sonido); mientras tanto suena la sintética
+  function sonido(t, base){
+    if(!SONIDOS[t]) t = 'acero';
+    tipo = t;
+    if(t === 'sintetica'){ muestras = null; return Promise.resolve(true); }
+    const mios = cargando && cargando.t === t ? cargando : (cargando = {t, p: (async () => {
+      const url = (base || '') + SONIDOS[t].carpeta;
+      const mapa = await (await fetch(url + 'mapa.json')).json();
+      const m = new Map();
+      await Promise.all(mapa.notas.map(async k => {
+        try{ const b = await (await fetch(url + k + '.ogg')).arrayBuffer(); m.set(k, await ctx.decodeAudioData(b)); }catch(e){}
+      }));
+      if(!m.size) throw new Error('sin muestras');
+      return m;
+    })()});
+    return mios.p.then(m => { if(tipo === t) muestras = m; return true; }).catch(() => { if(tipo === t) muestras = null; cargando = null; return false; });
+  }
   function nota(midi){
     if(cache.has(midi)) return cache.get(midi);
     const d = cuerdaPulsada(sr, midi), buf = ctx.createBuffer(1, d.length, sr);
     buf.getChannelData(0).set(d);
     cache.set(midi, buf); return buf;
   }
+  // la grabación más cercana (sin estirar más de 3 semitonos)
+  function grabacion(midi){
+    if(!muestras) return null;
+    let mejor = null, dist = 99;
+    for(const k of muestras.keys()){ const d = Math.abs(k - midi); if(d < dist || (d === dist && k > midi)){ dist = d; mejor = k; } }
+    return dist <= 3 ? {buf: muestras.get(mejor), vel: Math.pow(2, (midi - mejor) / 12)} : null;
+  }
   function pulsar(cuerda, midi, t, fuerza){
     const prev = sonando[cuerda];
     if(prev){ try{ prev.g.gain.cancelScheduledValues(t); prev.g.gain.setTargetAtTime(0, t, 0.015); prev.s.stop(t + 0.1); }catch(e){} }
     const s = ctx.createBufferSource(), g = ctx.createGain();
-    s.buffer = nota(midi); g.gain.value = fuerza;
-    s.connect(g); g.connect(cuerpo); s.start(t);
+    const gr = grabacion(midi);
+    if(gr){ s.buffer = gr.buf; s.playbackRate.value = gr.vel; g.gain.value = fuerza * (SONIDOS[tipo].g || 1.5); s.connect(g); g.connect(entradaM); }
+    else { s.buffer = nota(midi); g.gain.value = fuerza; s.connect(g); g.connect(cuerpo); }
+    s.start(t);
     sonando[cuerda] = {s, g};
   }
   // nombre (forma que se toca), dir: 'D' abajo, 'U' arriba, 'B' bajo, 'P1'..'P3' una cuerda aguda (punteo); lento = rasgueo despacio
@@ -538,12 +583,12 @@ function Guitarra(ctx){
     pulsar(c, CUERDAS[c] + fo.t[c] + (cej || 0), Math.max(t, ctx.currentTime), (fuerza == null ? 1 : fuerza) * 0.3);
     return true;
   }
-  return {rasguear, cuerda, callar, preparar, salida, ctx};
+  return {rasguear, cuerda, callar, preparar, salida, ctx, sonido, tipo: () => (muestras ? tipo : 'sintetica')};
 }
 
 const LISTA = [];   // todos los acordes que se pueden elegir al corregir
 for(const t of ['', 'm', '7']) for(const r of NOM) LISTA.push(r + t);
 
-raiz.AcordesJAT = {analizarGolpes, compas, cercano, CUERDAS, cuerdaPulsada, Guitarra, PATRONES, analizar, diagrama, forma, transportar, simplificar, mejorCejilla, partes, NOM, LISTA, FORMAS};
+raiz.AcordesJAT = {SONIDOS, analizarGolpes, compas, cercano, CUERDAS, cuerdaPulsada, Guitarra, PATRONES, analizar, diagrama, forma, transportar, simplificar, mejorCejilla, partes, NOM, LISTA, FORMAS};
 if(typeof module !== 'undefined') module.exports = raiz.AcordesJAT;
 })(typeof window !== 'undefined' ? window : globalThis);
