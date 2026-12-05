@@ -54,6 +54,7 @@
 - [x] 🎮 Ritmo JAT en el celular (ritmo.html, sin Unity): 4 carriles (D F J K o toque), barras largas, puntaje, combo y multiplicador; el chart de prueba sale con sonido generado (sin archivos). Probado con un navegador: las 15 notas dieron Perfect
 - [x] 🎵 Ritmo JAT: elegir una canción del celular (botón «Elegir canción»). El juego detecta los golpes con el bajo y el resto del sonido y arma las notas. Probado con un audio de 120 BPM: 45 notas detectadas de 48 golpes
 - [x] 🔊 Balance en Acordes: el rasgueo estaba muy por encima de la canción. Volumen de guitarra por defecto 40 % (antes 80 %), y se baja una sola vez en los celulares que ya tenían el ajuste guardado. Si la canción sigue baja, sube la barra de volumen principal
+- [x] 🎮 Ritmo JAT dentro del Reproductor: botón «🎮 Ritmo» en la pantalla principal, junto a Acordes. El juego se incluye en la app Android; ← Volver regresa al Reproductor
 
 ## Pendientes / ideas
 - [ ] Deslizar hacia abajo para cerrar el reproductor completo

@@ -21,6 +21,16 @@ Antes de cada cambio se revisa esta bitácora y la lista [MEJORAS.md](MEJORAS.md
 
 
 
+
+## 5 dic 2026 (tarde) — Ritmo JAT dentro del Reproductor
+**Reporte de Jorge (por voz):** el juego no aparecía dentro de la app; le habíamos dicho que se abría en el navegador.
+
+**Checklist seguido:** 1) MEJORAS.md ✔ 2) botón «🎮 Ritmo» en la pantalla principal ✔ 3) ritmo.html se incluye en el APK (android.yml) ✔ 4) botón ← Volver durante el juego y al inicio ✔ 5) prueba en navegador: el botón abre el juego y ← Volver regresa sin errores ✔ 6) MEJORAS y bitácora ✔ 7) GitHub ✔ (la app Android se compila sola)
+
+**Respaldo:** el juego no guarda datos todavía.
+
+---
+
 ## 5 dic 2026 (tarde) — Balance canción / rasgueo en Acordes
 **Reporte de Jorge (por voz):** en Acordes, el sonido de la canción está muy bajo frente al rasgueo.
 
