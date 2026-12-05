@@ -232,7 +232,7 @@ class Separador(private val ctx: Context) {
     }
 
     /** Copia la voz a Descargas/ReproductorJAT/Voces (queda aunque se desinstale la app). */
-    fun guardar(p: Pedido, tmp: File) {
+    fun guardar(p: VozService.Pedido, tmp: File) {
         val limpio = p.titulo.replace(Regex("[^\\p{L}\\p{N} ._-]"), " ").replace(Regex("\\s+"), " ").trim().take(60)
         val nombre = "Voz ${p.clave} - $limpio.m4a"
         val uri: Uri
@@ -241,7 +241,7 @@ class Separador(private val ctx: Context) {
             val v = ContentValues().apply {
                 put(MediaStore.Downloads.DISPLAY_NAME, nombre)
                 put(MediaStore.Downloads.MIME_TYPE, "audio/mp4")
-                put(MediaStore.Downloads.RELATIVE_PATH, CARPETA)
+                put(MediaStore.Downloads.RELATIVE_PATH, VozService.CARPETA)
                 put(MediaStore.Downloads.IS_PENDING, 1)
             }
             uri = ctx.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v) ?: throw java.io.IOException("no se pudo crear el archivo")
