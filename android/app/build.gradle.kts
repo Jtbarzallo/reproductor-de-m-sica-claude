@@ -56,5 +56,6 @@ dependencies {
     implementation("androidx.media3:media3-session:1.5.1")
     implementation("androidx.webkit:webkit:1.12.1")
     implementation("androidx.core:core:1.13.1")
+    implementation("androidx.work:work-runtime:2.9.1")
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.20.0")
 }

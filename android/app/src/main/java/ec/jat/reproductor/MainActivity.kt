@@ -47,6 +47,12 @@ class MainActivity : Activity() {
             a.main.post { a.web.evaluateJavascript("window.appOrden && appOrden('$o')", null) }
         }
 
+        /** Avance de 📶 Voces con WiFi. */
+        fun avisoVozWifi(json: String) {
+            val a = actual?.get() ?: return
+            a.main.post { try { a.web.evaluateJavascript("window.vozWifiAviso && vozWifiAviso($json)", null) } catch (e: Exception) {} }
+        }
+
         /** Avance de 🎤 Solo voz (separar la voz) para la pantalla de Acordes. */
         fun avisoVoz(json: String) {
             val a = actual?.get() ?: return
@@ -301,6 +307,15 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun vozCancelar(clave: String) { VozService.cancelarClave(clave) }
+
+        /** 📶 Voces con WiFi: prender/apagar y pasar la lista de canciones (favoritas primero). */
+        @JavascriptInterface
+        fun vozWifi(activo: Boolean, lista: String) {
+            try { VocesWifi.configurar(this@MainActivity, activo, lista) } catch (e: Exception) {}
+        }
+
+        @JavascriptInterface
+        fun vozWifiEstado(): String = try { VocesWifi.estado(this@MainActivity) } catch (e: Exception) { "{}" }
 
         @JavascriptInterface
         fun pedirPermiso() { main.post { pedirPermisos() } }

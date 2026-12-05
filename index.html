@@ -529,6 +529,13 @@
     <button id="bAjustesApp" style="width:100%;margin-top:10px">⚙ Activar en Android Auto y ajustes</button>
   </div>
 
+  <div class="card" id="cardVozWifi" style="display:none">
+    <h3>📶 Voces con WiFi</h3>
+    <div class="nota">Separa sola la voz de todas tus canciones (favoritas primero) para «🎤 Solo voz + guitarra». Solo trabaja con WiFi y con batería suficiente; sin WiFi se pausa y sigue sola cuando vuelve. Las voces quedan en Descargas/ReproductorJAT/Voces.</div>
+    <button class="vozWifiBtn" style="width:100%;margin-top:10px;font-size:18px;font-weight:800">📶 Separar todas con WiFi: No</button>
+    <div class="nota vozWifiTxt" style="margin-top:8px;font-size:17px"></div>
+  </div>
+
   <div class="card" id="cardAct" style="display:none">
     <h3>⬇ Actualizaciones</h3>
     <div class="nota" id="actVer">Versión instalada: —</div>
@@ -761,6 +768,8 @@
       <button class="grande" id="acVozBtn">🎤 Separar la voz de esta canción</button>
       <button class="grande" id="acVozCan" style="display:none;background:#3a2020;color:#ffb4b4;font-size:17px;padding:10px">✕ Cancelar</button>
       <div class="fila2" id="acVozVolFila"><span class="et">Volumen de la voz</span><button id="acVvM">−</button><span class="val" id="acVvV">100 %</span><button id="acVvP">+</button></div>
+      <button class="grande vozWifiBtn" style="font-size:18px">📶 Separar todas con WiFi: No</button>
+      <div class="nota vozWifiTxt"></div>
     </div>
     <div class="acRas">
       <div style="font-size:19px;font-weight:800">🎸 Escuchar la guitarra</div>
@@ -904,7 +913,7 @@ function aplicarEstado(e, conPos, soloLista = false){
     if(e.fotosArtistas && typeof e.fotosArtistas === 'object'){ for(const [k, u] of Object.entries(e.fotosArtistas)) if(u && !fotosArtistas[k]) fotosArtistas[k] = u; guardarFotos(); }
     if(typeof e.mxAuto === 'boolean'){ mxAuto = e.mxAuto; try{ localStorage.setItem('reproductorJAT_mxAuto', mxAuto ? '1' : '0'); }catch(_){} }
     if(e.buscarActualizacion != null){ try{ localStorage.setItem('actAuto', e.buscarActualizacion ? 'si' : 'no'); }catch(_){} }
-    if(e.acordesAjustes && typeof e.acordesAjustes === 'object' && acAj){ const x = e.acordesAjustes; for(const k of ['pat', 'vol', 'con', 'vel', 'letra', 'letTam', 'volCan', 'soloVoz', 'volVoz']) if(x[k] != null) acAj[k] = x[k]; if(x.tam) acTam = x.tam; if(x.simp != null) acSimp = !!x.simp; try{ localStorage.setItem('reproductorJAT_acAj', JSON.stringify(acAj)); localStorage.setItem('reproductorJAT_acTam', acTam); localStorage.setItem('reproductorJAT_acSimp', acSimp ? '1' : '0'); }catch(_){} }
+    if(e.acordesAjustes && typeof e.acordesAjustes === 'object' && acAj){ const x = e.acordesAjustes; for(const k of ['pat', 'vol', 'con', 'vel', 'letra', 'letTam', 'volCan', 'soloVoz', 'volVoz', 'vozWifi']) if(x[k] != null) acAj[k] = x[k]; if(x.tam) acTam = x.tam; if(x.simp != null) acSimp = !!x.simp; try{ localStorage.setItem('reproductorJAT_acAj', JSON.stringify(acAj)); localStorage.setItem('reproductorJAT_acTam', acTam); localStorage.setItem('reproductorJAT_acSimp', acSimp ? '1' : '0'); }catch(_){} }
     if(e.tema && TEMAS[e.tema]){ try{ localStorage.setItem('reproductorJAT_tema', e.tema); }catch(_){} ponerTema(e.tema, false); }
     if(e.letraModo && typeof e.letraModo === 'object'){ Object.assign(letraModo, e.letraModo); try{ localStorage.setItem('reproductorJAT_letraModo', JSON.stringify(letraModo)); }catch(_){} aplicarModoLetra(); }
   }
@@ -2761,7 +2770,7 @@ function sincronizarApp(){
   const total = lista.filter(c => c.deCarpeta).length;
   infoCarpeta(`📱 Música del celular: ${total} canciones` + (nuevas ? ` · ${nuevas} nuevas` : '') + (quitadas ? ` · ${quitadas} ya no están` : '') +
     ` · revisada ${new Date().toLocaleTimeString('es-EC', {hour:'2-digit', minute:'2-digit'})}`);
-  if(nuevas || quitadas){ pintarLista(); guardarEstado(); leerPendientes(); }
+  if(nuevas || quitadas){ pintarLista(); guardarEstado(); leerPendientes(); try{ if(acAj && acAj.vozWifi) vozWifiMandar(); }catch(e){} }
   if(cargaPend && !audio.src){ const p = cargaPend; cargaPend = null; if(lista[p.i]) cargar(p.i, false, p.desde); }
   else if(actual >= 0 && !audio.src) cargar(actual, false, (leerEstado() || {}).posicion || 0);
   else if(actual < 0 && lista.length) cargar(visibles()[0] ?? 0, false);
@@ -4341,7 +4350,7 @@ function acCorregir(i){
 
 /* ---- 🎸 Guitarra que suena: tocar un dibujo, rasgueo con la canción y práctica ---- */
 let acG = null, acCtx = null, acPr = null, acSchedUlt = null, acSchedTimer = 0;
-var acAj = {pat: 'balada', vol: 80, con: false, vel: 75, letra: true, letTam: 100, volCan: 100, soloVoz: false, volVoz: 100};
+var acAj = {pat: 'balada', vol: 80, con: false, vel: 75, letra: true, letTam: 100, volCan: 100, soloVoz: false, volVoz: 100, vozWifi: false};
 try{ Object.assign(acAj, JSON.parse(localStorage.getItem('reproductorJAT_acAj') || '{}')); }catch(e){}
 function acGuardarAj(){ try{ localStorage.setItem('reproductorJAT_acAj', JSON.stringify(acAj)); }catch(e){} guardarEstado(); }
 function acGuit(){
@@ -4549,6 +4558,7 @@ async function acVozCargar(){
   }
 }
 function acVozPintar(){
+  try{ vozWifiPintar(); }catch(e){}
   const btn = $('acVozBtn'), can = $('acVozCan'), nota = $('acVozNota'), bar = $('acVozBarra');
   if(!btn) return;
   can.style.display = 'none'; bar.style.display = 'none';
@@ -4594,6 +4604,31 @@ $('acVozBtn').onclick = () => {
   try{ AndroidJAT.vozSeparar(String(acCanc.mid), acVoz.clave, titulo(acCanc) + (acCanc.artista ? ' - ' + acCanc.artista : '')); }
   catch(e){ acVoz.estado = 'nada'; acVozPintar(); toast('⚠ Esta versión de la app no puede separar la voz. Instala la nueva.'); }
 };
+/* ---- 📶 Voces con WiFi: la app separa sola todas las voces, en segundo plano, solo con WiFi ---- */
+function vozWifiLista(){
+  const l = lista.filter(c => c.mid).map(c => ({mid: String(c.mid), clave: acVozClave(c), titulo: titulo(c) + (c.artista ? ' - ' + c.artista : ''), fav: !!c.fav}));
+  l.sort((a, b) => (b.fav ? 1 : 0) - (a.fav ? 1 : 0));
+  return JSON.stringify(l.map(({mid, clave, titulo}) => ({mid, clave, titulo})));
+}
+function vozWifiMandar(){ if(APP) try{ AndroidJAT.vozWifi(!!acAj.vozWifi, vozWifiLista()); }catch(e){} }
+function vozWifiPintar(o){
+  document.querySelectorAll('.vozWifiBtn').forEach(b => { b.textContent = '📶 Separar todas con WiFi: ' + (acAj.vozWifi ? 'Sí' : 'No'); b.classList.toggle('on', !!acAj.vozWifi); });
+  let t = '';
+  if(!APP) t = 'Funciona en la app del celular.';
+  else if(acAj.vozWifi){
+    if(!o){ try{ o = JSON.parse(AndroidJAT.vozWifiEstado()); }catch(e){ o = {}; } }
+    t = (o.total ? `Van ${o.hechas || 0} de ${o.total} canciones. ` : '') + (o.titulo ? `Ahora: ${o.titulo} — ` : '') + (o.txt || 'Esperando WiFi…');
+  }else t = 'Toca para que separe sola la voz de todas tus canciones mientras haya WiFi.';
+  document.querySelectorAll('.vozWifiTxt').forEach(d => d.textContent = t);
+}
+window.vozWifiAviso = o => vozWifiPintar(o);
+document.querySelectorAll('.vozWifiBtn').forEach(b => b.onclick = () => {
+  if(!APP) return toast('Funciona en la app del celular');
+  acAj.vozWifi = !acAj.vozWifi; acGuardarAj(); vozWifiMandar(); vozWifiPintar();
+  toast(acAj.vozWifi ? '📶 Separará las voces cuando haya WiFi (favoritas primero)' : '📶 Voces con WiFi apagado');
+});
+if(APP){ $('cardVozWifi').style.display = ''; setTimeout(() => { if(acAj.vozWifi) vozWifiMandar(); vozWifiPintar(); }, 3000); }
+
 $('acVozCan').onclick = () => { try{ AndroidJAT.vozCancelar(acVoz.clave); }catch(e){} acVoz.estado = 'nada'; acVozPintar(); toast('Separación cancelada'); };
 $('acVvM').onclick = () => { acAj.volVoz = Math.max(10, (acAj.volVoz || 100) - 10); acGuardarAj(); acVozPintar(); acVolumenCancion(true); };
 $('acVvP').onclick = () => { acAj.volVoz = Math.min(100, (acAj.volVoz || 100) + 10); acGuardarAj(); acVozPintar(); acVolumenCancion(true); };
@@ -4603,7 +4638,7 @@ window.vozAviso = o => {
   const esta = o.clave === acVoz.clave;
   if(o.listo){
     if(esta){ acVoz.estado = 'listo'; acVozCargar(); acVozPintar(); }
-    toast('🎤 Voz separada' + (esta ? ': ya puedes usar «Solo voz + guitarra»' : ''));
+    if(esta || !o.auto) toast('🎤 Voz separada' + (esta ? ': ya puedes usar «Solo voz + guitarra»' : ''));
   }else if(o.error){
     if(esta){ acVoz.estado = 'nada'; acVozPintar(); }
     toast('⚠ No se pudo separar la voz: ' + o.error);

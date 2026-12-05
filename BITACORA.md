@@ -12,6 +12,24 @@ Antes de cada cambio se revisa esta bitácora y la lista [MEJORAS.md](MEJORAS.md
 
 
 
+
+## 5 dic 2026 (tarde) — 📶 Voces con WiFi
+**Pedido por Jorge:** que las voces se vayan sacando en segundo plano mientras tenga WiFi.
+
+**Checklist seguido:** 1) separador reutilizable (Separador.kt) ✔ 2) tarea de fondo con WorkManager (VocesWifi.kt) ✔ 3) interruptor y avance en pantalla ✔ 4) prueba en navegador con la app simulada ✔ 5) mejoras + bitácora ✔ 6) GitHub + APK
+
+**Cómo funciona**
+- Botón **"📶 Separar todas con WiFi: Sí/No"** en el cuadro 🎤 Solo voz de Acordes y en Ajustes → "📶 Voces con WiFi".
+- Separa la voz de todas las canciones del celular, **favoritas primero**, una por una, con notificación de avance.
+- **Solo con WiFi** y con batería no baja (Android lo controla). Si se va el WiFi, para la canción a medias y sigue sola cuando vuelve el WiFi, aunque la app esté cerrada.
+- Salta las canciones que ya tienen voz. Si separas una voz a mano en Acordes, espera a que termine. Si cancelas una canción en Acordes, ya no la intenta.
+- Canciones nuevas que entran al celular se agregan solas a la lista.
+- Muestra "Van X de Y canciones" y cuál está separando.
+
+**Respaldo (regla fija):** las voces quedan en Descargas/ReproductorJAT/Voces; "Voces con WiFi sí/no" va en el respaldo con los ajustes de Acordes.
+
+---
+
 ## 5 dic 2026 (mediodía) — ⬇ Botón de actualizar y botón 🎸 Acordes JAT
 **Pedido por Jorge:** no encontraba botón para actualizar; pidió uno (como en sus otras apps) y un botón en el Reproductor que lleve a Acordes JAT.
 
