@@ -30,6 +30,13 @@
   /* ---- barra de arriba ---- */
   .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:2px;padding:10px 12px 10px 6px;background:var(--bg);border-bottom:1px solid var(--linea)}
   .top h1{flex:1;font-size:21px;margin:0 0 0 10px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #bAcordesJat{background:#22c55e;color:#05210f;border:0;border-radius:22px;padding:9px 14px;font-size:17px;font-weight:800;white-space:nowrap;margin-right:4px}
+  body.enDetalle #bAcordesJat{display:none}
+  .actCaja{padding:6px 22px 14px;font-size:18px;line-height:1.5}
+  .actCaja b{font-size:20px}
+  .actCaja .btnG{width:100%;font-size:20px;font-weight:800;padding:16px;border-radius:14px;margin-top:12px;background:#22c55e;color:#05210f;border:0}
+  .actCaja .barra{height:14px;background:var(--linea);border-radius:7px;overflow:hidden;margin-top:12px}
+  .actCaja .barra i{display:block;height:100%;width:0;background:#22c55e;transition:width .4s}
   .ib{background:transparent;color:var(--txt);border:0;padding:10px;border-radius:50%;display:flex;align-items:center;justify-content:center}
   .ib:active{background:var(--sel)}
   .fab{width:58px;height:58px;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;padding:0;margin-left:6px;box-shadow:0 3px 10px var(--sombra)}
@@ -431,6 +438,7 @@
 <header class="top" id="cab">
   <button class="ib" id="bAtras" title="Atrás"><svg class="i"><use href="#i-back"/></svg></button>
   <h1 id="vTitulo">Mi música</h1>
+  <button id="bAcordesJat" title="Abrir Acordes JAT">🎸 Acordes JAT</button>
   <button class="ib" id="bMenu" title="Más opciones"><svg class="i"><use href="#i-more"/></svg></button>
   <button class="fab" id="bMezclar" title="Reproducir en aleatorio"><svg class="i"><use href="#i-shuffle"/></svg></button>
 </header>
@@ -519,6 +527,13 @@
     <h3>🚗 Android Auto</h3>
     <div class="nota">En el carro tu música aparece por géneros, ritmo, carpetas, artistas y álbumes. Los géneros y ritmos que clasifiques aquí pasan solos al carro.</div>
     <button id="bAjustesApp" style="width:100%;margin-top:10px">⚙ Activar en Android Auto y ajustes</button>
+  </div>
+
+  <div class="card" id="cardAct" style="display:none">
+    <h3>⬇ Actualizaciones</h3>
+    <div class="nota" id="actVer">Versión instalada: —</div>
+    <label style="display:flex;align-items:center;gap:10px;margin-top:10px;font-size:17px"><input type="checkbox" id="actAuto" style="width:24px;height:24px"> Buscar versión nueva al abrir la app</label>
+    <button id="bActualizar" style="width:100%;margin-top:10px;font-size:18px;font-weight:800">⬇ Buscar actualización</button>
   </div>
 
   <div class="card">
@@ -860,7 +875,7 @@ function estado(){
     etiquetas: Object.fromEntries(lista.filter(c => c.titulo || c.artista || c.album || c.letra || c.genero || c.bpm || c.caratula || c.tagManual || c.tono || c.anioOrig || c.acordes).map(c => [c.nombre, {acordes:c.acordes||null, titulo:c.titulo||'', caratula:c.caratula||'', manual:c.tagManual?1:0, carM:c.carManual?1:0, tono:c.tono||'', tonoNom:c.tonoNom||'', artista:c.artista||'', album:c.album||'', anio:c.anio||'', anioOrig:c.anioOrig||'', genero:c.genero||'', bpm:c.bpm||0, pulso:c.pulso||0, letra:c.letra||'', letraSync:c.letraSync||''}])),
     vista, favoritas: lista.filter(c => c.fav).map(c => c.nombre),
     clave: claveGuardada(), actual: lista[actual]?.nombre || null,
-    posicion: audio.currentTime || 0, volumen: audio.volume, aleatorio, repetir, estereo: modoEst, dj: djSeg, eq: eqVals, ocho: ochoSeg, letraModo, tema, mxAuto, fotosArtistas, acordesAjustes: acAj ? Object.assign({}, acAj, {tam: acTam, simp: acSimp}) : undefined };
+    posicion: audio.currentTime || 0, volumen: audio.volume, aleatorio, repetir, estereo: modoEst, dj: djSeg, eq: eqVals, ocho: ochoSeg, letraModo, tema, mxAuto, fotosArtistas, acordesAjustes: acAj ? Object.assign({}, acAj, {tam: acTam, simp: acSimp}) : undefined, buscarActualizacion: (() => { try{ return localStorage.getItem('actAuto') !== 'no'; }catch(e){ return true; } })() };
 }
 const APP = !!window.AndroidJAT;   // dentro de la app Android
 let syncTimer = null;
@@ -888,6 +903,7 @@ function aplicarEstado(e, conPos, soloLista = false){
     if(typeof e.ocho === 'number') poner8D(e.ocho, false);
     if(e.fotosArtistas && typeof e.fotosArtistas === 'object'){ for(const [k, u] of Object.entries(e.fotosArtistas)) if(u && !fotosArtistas[k]) fotosArtistas[k] = u; guardarFotos(); }
     if(typeof e.mxAuto === 'boolean'){ mxAuto = e.mxAuto; try{ localStorage.setItem('reproductorJAT_mxAuto', mxAuto ? '1' : '0'); }catch(_){} }
+    if(e.buscarActualizacion != null){ try{ localStorage.setItem('actAuto', e.buscarActualizacion ? 'si' : 'no'); }catch(_){} }
     if(e.acordesAjustes && typeof e.acordesAjustes === 'object' && acAj){ const x = e.acordesAjustes; for(const k of ['pat', 'vol', 'con', 'vel', 'letra', 'letTam', 'volCan', 'soloVoz', 'volVoz']) if(x[k] != null) acAj[k] = x[k]; if(x.tam) acTam = x.tam; if(x.simp != null) acSimp = !!x.simp; try{ localStorage.setItem('reproductorJAT_acAj', JSON.stringify(acAj)); localStorage.setItem('reproductorJAT_acTam', acTam); localStorage.setItem('reproductorJAT_acSimp', acSimp ? '1' : '0'); }catch(_){} }
     if(e.tema && TEMAS[e.tema]){ try{ localStorage.setItem('reproductorJAT_tema', e.tema); }catch(_){} ponerTema(e.tema, false); }
     if(e.letraModo && typeof e.letraModo === 'object'){ Object.assign(letraModo, e.letraModo); try{ localStorage.setItem('reproductorJAT_letraModo', JSON.stringify(letraModo)); }catch(_){} aplicarModoLetra(); }
@@ -3951,6 +3967,7 @@ $('bMenuP').onclick = () => { if(actual >= 0) menuCancion(actual); };
 
 // ⋮ de arriba
 $('bMenu').onclick = () => abrirHoja('Más opciones', '', [
+  ...(APP ? [{t: '⬇  Buscar actualización', f: () => buscarActualizacion(false)}] : []),
   {t: APP ? '🔄  Buscar canciones nuevas' : '📁  Elegir carpeta de música', f: () => $('bCarpeta').click()},
   {t: '🖼  Buscar carátulas que faltan', f: () => buscarCaratulas(true)},
   {t: '📅  Buscar años (para las décadas)', f: () => buscarAnios(true)},
@@ -4208,6 +4225,66 @@ async function acAbrirCon(i){
 }
 // Ícono "Acordes JAT" del celular: abre esta pantalla y la lista para escoger canción
 function abrirAcordesApp(){ cerrarPantalla(); abrirAcordes(); acElegirCancion(); }
+
+/* ---- Botón verde "🎸 Acordes JAT" arriba: abre Acordes con la canción que suena (o para elegir una) ---- */
+$('bAcordesJat').onclick = () => {
+  if(actual >= 0 && lista[actual]){ cerrarPantalla(); abrirAcordes(); }
+  else abrirAcordesApp();
+};
+
+/* ---- ⬇ Actualizar la app desde GitHub (solo en la app del celular) ---- */
+var actMudo = false, actUlt = null;
+function actCaja(){
+  const caja = document.createElement('div'); caja.className = 'actCaja'; caja.id = 'actCaja';
+  caja.innerHTML = '<div id="actTxt">Buscando versión nueva…</div><div class="barra" id="actBarra" style="display:none"><i></i></div>';
+  return caja;
+}
+function buscarActualizacion(mudo){
+  if(!APP) return toast('Las actualizaciones son para la app del celular');
+  actMudo = mudo;
+  if(!mudo) abrirHoja('⬇ Actualización', 'Reproductor JAT', [actCaja()]);
+  try{ AndroidJAT.buscarActualizacion(); }catch(e){ if(!mudo) $('actTxt').textContent = '⚠ Esta versión no puede buscar actualizaciones.'; }
+}
+window.actAviso = r => {
+  actUlt = r;
+  try{ localStorage.setItem('actRevisado', String(Date.now())); }catch(e){}
+  if(actMudo){
+    if(!r.ok || !r.hay) return;
+    abrirHoja('⬇ Actualización', 'Reproductor JAT', [actCaja()]);
+  }
+  const t = $('actTxt'); if(!t) return;
+  t.textContent = '';
+  if(!r.ok){ t.textContent = '⚠ ' + (r.error || 'No se pudo revisar.'); return; }
+  const l1 = document.createElement('div'); l1.textContent = 'Versión instalada: ' + r.actual;
+  t.append(l1);
+  if(r.hay){
+    const l2 = document.createElement('div'); const b = document.createElement('b'); b.textContent = '🆕 Hay versión nueva: ' + r.nueva; l2.append(b);
+    const bt = document.createElement('button'); bt.className = 'btnG'; bt.textContent = '⬇ Actualizar ahora';
+    bt.onclick = () => { bt.disabled = true; bt.textContent = 'Descargando…'; $('actBarra').style.display = ''; AndroidJAT.instalarActualizacion(r.url); };
+    t.append(l2, bt);
+  }else{
+    const l2 = document.createElement('div'); const b = document.createElement('b'); b.textContent = '✅ Ya tienes la última versión'; l2.append(b); t.append(l2);
+  }
+};
+window.actProgreso = p => {
+  const t = $('actTxt'), bar = $('actBarra'); if(!t) return;
+  const bt = t.querySelector('button');
+  if(p.estado === 'descargando'){ if(bar){ bar.style.display = ''; bar.firstElementChild.style.width = p.pct + '%'; } if(bt) bt.textContent = 'Descargando… ' + p.pct + ' %'; }
+  else if(p.estado === 'instalando'){ if(bar) bar.firstElementChild.style.width = '100%'; if(bt) bt.textContent = 'Toca «Actualizar» en la ventana de Android'; }
+  else if(p.estado === 'permiso'){ if(bt){ bt.disabled = false; bt.textContent = '⬇ Actualizar ahora'; }
+    toast('Activa «Permitir de esta fuente», vuelve y toca Actualizar otra vez'); }
+  else if(p.estado === 'error'){ if(bt){ bt.disabled = false; bt.textContent = '⬇ Reintentar'; } toast('⚠ No se pudo descargar. Revisa el internet.'); }
+};
+if(APP){
+  $('cardAct').style.display = '';
+  try{ $('actVer').textContent = 'Versión instalada: ' + AndroidJAT.versionApp(); }catch(e){}
+  let auto = true; try{ auto = localStorage.getItem('actAuto') !== 'no'; }catch(e){}
+  $('actAuto').checked = auto;
+  $('actAuto').onchange = () => { try{ localStorage.setItem('actAuto', $('actAuto').checked ? 'si' : 'no'); }catch(e){} };
+  $('bActualizar').onclick = () => buscarActualizacion(false);
+  let ult = 0; try{ ult = +localStorage.getItem('actRevisado') || 0; }catch(e){}
+  if(auto && Date.now() - ult > 12 * 3600 * 1000) setTimeout(() => buscarActualizacion(true), 5000);   // al abrir, máximo 2 veces al día
+}
 window.abrirAcordesApp = abrirAcordesApp;
 function acElegirCancion(){
   if(!lista.length) return toast('Primero agrega tu música en Inicio');

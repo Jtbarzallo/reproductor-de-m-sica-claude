@@ -43,6 +43,8 @@
 - [x] 🥁 Golpes (beats) (2 dic): se detectan los golpes de la canción (error ~10 ms en pruebas); el rasgueo cae justo en el golpe y empieza en el compás; los cambios de acorde se acercan al golpe (detección 84→86 %); forma de rasguear ⭐ sugerida; "Ajuste del golpe" ± ms; canciones analizadas antes sacan sus golpes solas
 - [x] 🖐 Toca tú: mástil en la pantalla (2 dic): 6 cuerdas grandes, la app pone el acorde de la canción (o uno fijo), deslizar abajo/arriba = rasgueo (más rápido = más fuerte), tocar una cuerda = punteo; dice "¡A tiempo!", "Adelantado" o "Atrasado"
 - [x] 🎤 Solo voz + guitarra (5 dic): la app separa la voz del artista en el celular (modelo MDX-Net Kim Vocal 2, sin internet salvo bajar el modelo una vez, 67 MB), en segundo plano con notificación de avance y cancelar; la voz queda en Descargas/ReproductorJAT/Voces (.m4a) y no sale en la lista de música; en Acordes, botón "Solo voz + guitarra" que calla la música de fondo, pone la voz al mismo tiempo que la canción y prende el rasgueo; volumen de la voz; ajustes en el respaldo
+- [x] ⬇ Actualizar desde la app (5 dic): en ⋮ → "Buscar actualización" y en Ajustes → Actualizaciones; busca en GitHub, descarga e instala; aviso solo al abrir (máximo 2 veces al día, se puede apagar; va en el respaldo)
+- [x] Botón verde "🎸 Acordes JAT" arriba en Inicio (5 dic): abre Acordes con la canción que suena o para elegir una
 
 ## Pendientes / ideas
 - [ ] Deslizar hacia abajo para cerrar el reproductor completo

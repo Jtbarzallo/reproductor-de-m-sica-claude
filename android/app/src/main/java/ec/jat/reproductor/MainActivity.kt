@@ -267,6 +267,25 @@ class MainActivity : Activity() {
             return arr.toString()
         }
 
+        /** Versión instalada (ej. 1.0.40). */
+        @JavascriptInterface
+        fun versionApp(): String = Actualizador.versionActual(this@MainActivity).first
+
+        /** ⬇ Buscar actualización en GitHub: responde en window.actAviso({...}). */
+        @JavascriptInterface
+        fun buscarActualizacion() {
+            Actualizador.buscar(this@MainActivity) { json -> main.post { web.evaluateJavascript("window.actAviso && actAviso($json)", null) } }
+        }
+
+        @JavascriptInterface
+        fun instalarActualizacion(url: String) {
+            main.post {
+                try {
+                    Actualizador.descargarEInstalar(this@MainActivity, url) { json -> main.post { web.evaluateJavascript("window.actProgreso && actProgreso($json)", null) } }
+                } catch (e: Exception) { web.evaluateJavascript("window.actProgreso && actProgreso({estado:'error',pct:0})", null) }
+            }
+        }
+
         /** 🎤 Solo voz: separar la voz del artista de una canción (en segundo plano). */
         @JavascriptInterface
         fun vozSeparar(mid: String, clave: String, titulo: String) {

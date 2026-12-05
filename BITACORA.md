@@ -11,6 +11,22 @@ Antes de cada cambio se revisa esta bitácora y la lista [MEJORAS.md](MEJORAS.md
 
 
 
+
+## 5 dic 2026 (mediodía) — ⬇ Botón de actualizar y botón 🎸 Acordes JAT
+**Pedido por Jorge:** no encontraba botón para actualizar; pidió uno (como en sus otras apps) y un botón en el Reproductor que lleve a Acordes JAT.
+
+**Checklist seguido:** 1) actualizador en la app ✔ 2) botones ✔ 3) prueba en navegador con la app simulada ✔ 4) mejoras + bitácora ✔ 5) GitHub + APK
+
+**Novedades**
+- **⬇ Buscar actualización**: en ⋮ (Más opciones) y en Ajustes → "Actualizaciones". Muestra la versión instalada y, si hay nueva, botón verde **"Actualizar ahora"**: descarga con avance y abre el instalador de Android. La primera vez Android pide permitir instalar desde el Reproductor.
+- Al abrir la app revisa sola si hay versión nueva (máximo 2 veces al día) y muestra el aviso. Se puede apagar en Ajustes.
+- **Botón verde "🎸 Acordes JAT"** arriba, al lado de ⋮: abre Acordes con la canción que está sonando; si no suena ninguna, para elegir una.
+- Esta versión todavía se instala a mano una vez; desde aquí las siguientes se actualizan con el botón.
+
+**Respaldo (regla fija):** "buscar versión nueva al abrir sí/no" va en el archivo de respaldo.
+
+---
+
 ## 5 dic 2026 — 🎤 Solo voz + guitarra
 **Pedido por Jorge:** que la app quite la melodía (la música) y deje solo la voz del artista, para escuchar cómo suena la guitarra con la voz.
 
