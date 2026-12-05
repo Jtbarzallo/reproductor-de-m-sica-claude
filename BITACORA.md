@@ -19,6 +19,18 @@ Antes de cada cambio se revisa esta bitácora y la lista [MEJORAS.md](MEJORAS.md
 
 
 
+
+## 5 dic 2026 (tarde) — Ritmo JAT: canción del celular
+**Pedido por Jorge (por voz):** empezar con la canción «No te vayas nunca» de José Luis Perales. No tengo acceso a los archivos del celular, así que el juego carga la canción que él elija desde el teléfono.
+
+**Checklist seguido:** 1) MEJORAS.md ✔ 2) botón para elegir un audio del celular ✔ 3) detección de golpes (bajo y resto) para armar las notas ✔ 4) prueba con un audio generado de 120 BPM: 45 de 48 golpes ✔ 5) se corrigió un doble registro de toques ✔ 6) MEJORAS y bitácora ✔ 7) GitHub ✔
+
+**Límites:** la detección es aproximada y no reconoce tonos, así que todas las notas van en los carriles por energía. No se probó con la canción real: hace falta que Jorge la pruebe en su celular. Sin barras largas.
+
+**Respaldo:** no guarda datos todavía.
+
+---
+
 ## 5 dic 2026 (tarde) — 🎮 Ritmo JAT para el celular
 **Pedido por Jorge (por voz):** "hazlo ahora para ver cómo funciona", una versión del juego de ritmo que se pueda usar en el celular sin Unity.
 

@@ -20,7 +20,12 @@
   <h1>🎸 Ritmo JAT</h1>
   <p>Toca cada carril cuando la nota llegue a la línea. Las barras largas se mantienen hasta el final.</p>
   <p>Teclas: <b>D F J K</b> · En el celular: toca el carril.</p>
-  <button id="empezar">▶ Empezar</button>
+  <button id="empezar">▶ Empezar (canción de prueba)</button>
+  <label style="font-size:20px;padding:14px 24px;border-radius:14px;background:#2e9e5b;color:#fff;cursor:pointer">
+    🎵 Elegir canción del celular
+    <input type="file" id="archivo" accept="audio/*" style="display:none">
+  </label>
+  <p id="estado"></p>
 </div>
 <script>
 "use strict";
@@ -39,11 +44,11 @@ const PERFECT = 0.045, GOOD = 0.100, MISS = 0.150, LOOK_AHEAD = 2.0, TRAVEL = 2.
 const canvas = document.getElementById("c"), ctx2d = canvas.getContext("2d");
 const hud = document.getElementById("hud");
 let audio = null, startAt = 0, running = false, finished = false;
+let chart = CHART, cancion = null, fuente = null, lastEnd = 0;
 let notes = [], pointer = [0,0,0,0], score = 0, combo = 0, maxCombo = 0, mult = 1;
 let stats = {Perfect:0, Good:0, Miss:0};
 let pressed = [false,false,false,false], holdAt = [null,null,null,null];
 let flashes = [];
-const lastEnd = Math.max(...CHART.map(n => n[0] + n[2]));
 
 function resize(){
   const dpr = window.devicePixelRatio || 1;
@@ -69,17 +74,83 @@ function programarPulso(){
 function sonarGolpe(lane){ tono(LANE_FREQ[lane], audio.currentTime, 0.25, 0.25); }
 
 // ---- Juego ----
-function iniciar(){
-  audio = new (window.AudioContext || window.webkitAudioContext)();
+async function iniciar(){
+  if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+  if (audio.state === "suspended") await audio.resume();
+  if (fuente){ try { fuente.stop(); } catch(e){} fuente = null; }
   startAt = audio.currentTime + 0.5;
-  notes = CHART.map(([t,lane,dur]) => ({t, lane, dur, estado:"espera", juicio:null}));
+  if (cancion){
+    chart = detectarNotas(cancion);
+    fuente = audio.createBufferSource();
+    fuente.buffer = cancion; fuente.connect(audio.destination); fuente.start(startAt);
+  } else {
+    chart = CHART;
+    programarPulso();
+  }
+  lastEnd = Math.max(0, ...chart.map(n => n[0] + n[2]));
+  notes = chart.map(([t,lane,dur]) => ({t, lane, dur, estado:"espera", juicio:null}));
   pointer = [0,0,0,0]; score = combo = maxCombo = mult = 0; stats = {Perfect:0, Good:0, Miss:0};
   holdAt = [null,null,null,null]; flashes = []; finished = false;
-  programarPulso();
   document.getElementById("inicio").style.display = "none";
   running = true;
   requestAnimationFrame(bucle);
 }
+
+// ---- Canción del celular: detecta golpes (aproximado) y los reparte en carriles ----
+function detectarNotas(buf){
+  const sr = buf.sampleRate, n = buf.length, canales = buf.numberOfChannels;
+  const mono = new Float32Array(n);
+  for (let c = 0; c < canales; c++){ const d = buf.getChannelData(c); for (let i = 0; i < n; i++) mono[i] += d[i] / canales; }
+  // filtro pasa-bajos simple (~200 Hz) para separar el bajo/bombo
+  const a = 1 - Math.exp(-2 * Math.PI * 200 / sr), bajo = new Float32Array(n);
+  let y = 0; for (let i = 0; i < n; i++){ y += a * (mono[i] - y); bajo[i] = y; }
+  const frame = 1024, hop = 512, frames = Math.floor((n - frame) / hop);
+  const env = new Float32Array(frames), envBajo = new Float32Array(frames);
+  for (let f = 0; f < frames; f++){
+    let s = 0, sb = 0; const o = f * hop;
+    for (let i = 0; i < frame; i++){ s += mono[o+i]*mono[o+i]; sb += bajo[o+i]*bajo[o+i]; }
+    env[f] = Math.sqrt(s / frame); envBajo[f] = Math.sqrt(sb / frame);
+  }
+  // energía que sube de un cuadro al siguiente = posible golpe
+  const flujo = new Float32Array(frames), flujoBajo = new Float32Array(frames);
+  for (let f = 1; f < frames; f++){
+    flujo[f] = Math.max(0, env[f] - env[f-1]);
+    flujoBajo[f] = Math.max(0, envBajo[f] - envBajo[f-1]);
+  }
+  // umbral adaptativo y búsqueda de picos
+  const salida = [], ventana = 20, minGap = 0.2;
+  let ultimo = -1, cuenta = 0;
+  for (let f = ventana; f < frames - ventana; f++){
+    const local = flujo.slice(f - ventana, f + ventana).sort((p,q) => p - q)[ventana];
+    const umbral = local * 1.5 + 0.002;
+    if (flujo[f] < umbral || flujo[f] < flujo[f-1] || flujo[f] < flujo[f+1]) continue;
+    const t = f * hop / sr;
+    if (t < 0.3 || (ultimo >= 0 && t - ultimo < minGap)) continue;
+    const esBajo = flujoBajo[f] > 0.6 * flujo[f];
+    const lane = esBajo ? 0 : 1 + (cuenta % 3);     // bajo -> carril 0; resto rota por 1, 2, 3
+    if (!esBajo) cuenta++;
+    salida.push([t, lane, 0]);
+    ultimo = t;
+  }
+  if (salida.length === 0) salida.push([1, 0, 0]);
+  return salida;
+}
+
+document.getElementById("archivo").onchange = async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const estado = document.getElementById("estado");
+  estado.textContent = "Leyendo la canción…";
+  try {
+    if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+    const datos = await file.arrayBuffer();
+    cancion = await audio.decodeAudioData(datos);
+    estado.textContent = "Lista: " + file.name + " (" + Math.round(cancion.duration) + " s).";
+    await iniciar();
+  } catch (err) {
+    estado.textContent = "No pude leer ese archivo. Prueba con otro (mp3, m4a u ogg).";
+  }
+};
 
 function puntos(j){ return (j === "Perfect" ? 100 : 50) * mult; }
 
@@ -136,6 +207,7 @@ function actualizar(t){
 
 function terminar(){
   finished = true; running = false;
+  if (fuente){ try { fuente.stop(); } catch(e){} fuente = null; }
   if (audio) audio.suspend();
   const total = stats.Perfect + stats.Good + stats.Miss;
   hud.innerHTML = "";
@@ -150,7 +222,6 @@ function terminar(){
   ctx2d.fillText("Combo máximo: " + maxCombo + " de " + total, cx, cy + 50);
   ctx2d.font = "22px system-ui";
   ctx2d.fillText("Toca la pantalla para jugar de nuevo", cx, cy + 110);
-  canvas.onpointerdown = () => { canvas.onpointerdown = lanePointer; iniciar(); };
 }
 
 // ---- Dibujo ----
@@ -217,6 +288,7 @@ function carrilDeX(x){
   return (i >= 0 && i < 4) ? i : -1;
 }
 function lanePointer(e){
+  if (finished){ iniciar(); return; }      // al terminar, tocar reinicia
   const lane = carrilDeX(e.clientX);
   if (lane < 0) return;
   e.preventDefault();
@@ -244,7 +316,11 @@ addEventListener("keyup", e => {
   if (i >= 0) soltar(i);
 });
 
-document.getElementById("empezar").onclick = iniciar;
+document.getElementById("empezar").onclick = () => { cancion = null; iniciar(); };
+// El contexto de audio se crea con el toque del botón de archivo (el navegador lo exige)
+document.querySelector("label").addEventListener("click", () => {
+  if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+});
 </script>
 </body>
 </html>
