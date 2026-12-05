@@ -1,0 +1,11 @@
+# Unity
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Ll]ogs/
+*.csproj
+*.sln
+*.user
+# Herramientas locales de verificación
+tools/build/
