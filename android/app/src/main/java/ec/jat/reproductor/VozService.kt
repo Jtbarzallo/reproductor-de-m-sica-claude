@@ -54,6 +54,10 @@ class VozService : Service() {
         private const val CANAL = "voz"
         private const val NOTIF = 77
         const val CARPETA = "Download/ReproductorJAT/Voces/"
+        const val CARPETA_G = "Download/ReproductorJAT/Guitarras/"
+
+        /** Las claves de guitarra son "g" + la clave de la canción (las de voz son 8 letras hexadecimales). */
+        fun esGuitarra(clave: String) = clave.length == 9 && clave[0] == 'g'
 
 
         private val cola = LinkedBlockingQueue<Pedido>()
@@ -84,8 +88,11 @@ class VozService : Service() {
 
         private fun prefs(ctx: Context) = ctx.getSharedPreferences("voces", Context.MODE_PRIVATE)
 
-        /** Archivo de voz ya separado de esa canción (o null). */
+        /** Archivo de voz (o de guitarra, si la clave empieza con g) ya separado de esa canción (o null). */
         fun buscar(ctx: Context, clave: String): Uri? {
+            val g = esGuitarra(clave)
+            val carpeta = if (g) CARPETA_G else CARPETA
+            val patron = if (g) "Guitarra ${clave.substring(1)} %" else "Voz $clave %"
             prefs(ctx).getString(clave, null)?.let { s ->
                 val u = Uri.parse(s)
                 try { ctx.contentResolver.openFileDescriptor(u, "r")?.use { return u } } catch (e: Exception) {}
@@ -98,7 +105,7 @@ class VozService : Service() {
                     ctx.contentResolver.query(
                         base, arrayOf(MediaStore.MediaColumns._ID),
                         "${MediaStore.MediaColumns.RELATIVE_PATH} = ? AND ${MediaStore.MediaColumns.DISPLAY_NAME} LIKE ?",
-                        arrayOf(CARPETA, "Voz $clave %"), null
+                        arrayOf(carpeta, patron), null
                     )?.use { c ->
                         if (c.moveToFirst()) {
                             val u = ContentUris.withAppendedId(base, c.getLong(0))
@@ -152,7 +159,7 @@ class VozService : Service() {
                 separar(p)
                 estados.remove(p.clave)
                 avisar(JSONObject().put("clave", p.clave).put("listo", true))
-                aviso("🎤 Voz lista: ${p.titulo}", "Abre 🎸 Acordes y toca «Solo voz + guitarra»")
+                if (esGuitarra(p.clave)) aviso("🎸 Guitarra lista: ${p.titulo}", "Abre 🎸 Acordes y toca «Solo la guitarra»") else aviso("🎤 Voz lista: ${p.titulo}", "Abre 🎸 Acordes y toca «Solo voz + guitarra»")
             } catch (e: Throwable) {
                 estados.remove(p.clave)
                 if (cancelar == p.clave) continue

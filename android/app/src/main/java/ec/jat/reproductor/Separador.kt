@@ -49,6 +49,15 @@ class Separador(private val ctx: Context) {
         )
         private const val TAM_MODELO = 66759214L
         private const val SHA_MODELO = "ce74ef3b6a6024ce44211a07be9cf8bc6d87728cc852a68ab34eb8e58cde9c8b"
+
+        // 🎸 Guitarra: HT-Demucs de 6 partes (Meta AI, MIT), exportado a ONNX por StemSplitio (136 MB, una sola vez)
+        private val URLS_GUITARRA = listOf(
+            "https://github.com/Jtbarzallo/reproductor-de-m-sica-claude/releases/download/modelo-guitarra/guitarra_htdemucs6s_fp16.onnx",
+            "https://huggingface.co/StemSplitio/htdemucs-6s-onnx/resolve/main/htdemucs_6s_fp16weights.onnx"
+        )
+        private const val TAM_GUITARRA = 136428532L
+        private const val SHA_GUITARRA = "7ce55792e2231c93fbf92de95f5fd5b3a5e6c89f7db690dfd693e8f1dce56869"
+        private const val SEG_G = 343980                    // 7,8 s por pedazo
     }
 
     private var cancelado: () -> Boolean = { false }
@@ -60,12 +69,16 @@ class Separador(private val ctx: Context) {
             if (cancelado()) throw InterruptedException("cancelado")
             avance(v, txt)
         }
-        val modelo = asegurarModelo { f -> paso(0.0, "Bajando el separador de voz (67 MB, solo esta vez): ${(f * 100).toInt()} %") }
+        val modelo = if (VozService.esGuitarra(p.clave)) null
+            else asegurarModelo { f -> paso(0.0, "Bajando el separador de voz (67 MB, solo esta vez): ${(f * 100).toInt()} %") }
+        if (VozService.esGuitarra(p.clave)) asegurarModeloGuitarra { f -> paso(0.0, "Bajando el separador de guitarra (136 MB, solo esta vez): ${(f * 100).toInt()} %") }
 
         paso(0.01, "Leyendo la canción…")
         val crudo = File(ctx.cacheDir, "voz_crudo_${p.clave}.f32")
         val (frames, sr) = decodificar(ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, p.mid), crudo)
         if (frames < 1000) throw Exception("La canción está vacía o no se pudo leer.")
+
+        if (VozService.esGuitarra(p.clave)) { separarGuitarra(p, ::paso, crudo, frames, sr); return }
 
         paso(0.03, "Preparando…")
         val env = OrtEnvironment.getEnvironment()
@@ -73,7 +86,7 @@ class Separador(private val ctx: Context) {
             setIntraOpNumThreads(4)
             setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
         }
-        val ses = env.createSession(modelo.path, op)
+        val ses = env.createSession(modelo!!.path, op)
         val tmp = File(ctx.cacheDir, "voz_salida_${p.clave}.m4a")
         try {
             val raf = RandomAccessFile(crudo, "r")
@@ -125,17 +138,109 @@ class Separador(private val ctx: Context) {
         }
     }
 
-    /** Baja el modelo la primera vez (y revisa que llegó completo). */
-    fun asegurarModelo(prog: (Double) -> Unit): File = synchronized(Separador::class.java) { bajarModelo(prog) }
-
-    private fun bajarModelo(prog: (Double) -> Unit): File {
-        val dir = File(ctx.filesDir, "modelos").apply { mkdirs() }
-        val f = File(dir, "voz_kim2.onnx")
-        if (f.length() == TAM_MODELO) return f
-        var ultimo: Exception? = null
-        for (u in URLS_MODELO) {
+    /**
+     * 🎸 Separa la guitarra (y de paso la voz, si esa canción todavía no la tiene) con HT-Demucs de 6 partes.
+     * Pedazos de 7,8 s que se enciman un cuarto y se suavizan en las uniones (como infer.py de StemSplitio).
+     */
+    private fun separarGuitarra(p: VozService.Pedido, paso: (Double, String) -> Unit, crudo: File, frames: Long, sr: Int) {
+        paso(0.03, "Preparando el separador de guitarra…")
+        val modelo = asegurarModeloGuitarra { }
+        val env = OrtEnvironment.getEnvironment()
+        val op = OrtSession.SessionOptions().apply {
+            setIntraOpNumThreads(4)
+            // sin optimizaciones ni reserva de memoria: así usa ~1,1 GB (optimizado pedía más de 6 GB)
+            setOptimizationLevel(OrtSession.SessionOptions.OptLevel.NO_OPT)
+            setCPUArenaAllocator(false)
+            setMemoryPatternOptimization(false)
+        }
+        val ses = env.createSession(modelo.path, op)
+        val base = p.clave.substring(1)
+        val tambienVoz = VozService.buscar(ctx, base) == null
+        val tmpG = File(ctx.cacheDir, "guit_salida_$base.m4a")
+        val tmpV = File(ctx.cacheDir, "guit_voz_$base.m4a")
+        val raf = RandomAccessFile(crudo, "r")
+        try {
+            val mapa = raf.channel.map(FileChannel.MapMode.READ_ONLY, 0, crudo.length()).order(ByteOrder.LITTLE_ENDIAN).asFloatBuffer()
+            val n = if (sr == MdxVoz.SR) frames else frames * MdxVoz.SR / sr
+            fun muestra(k: Long, c: Int): Float {
+                if (k < 0 || k >= n) return 0f
+                if (sr == MdxVoz.SR) return mapa.get((2 * k + c).toInt())
+                val pos = k.toDouble() * sr / MdxVoz.SR
+                val a = pos.toLong().coerceAtMost(frames - 1); val b = (a + 1).coerceAtMost(frames - 1); val f = (pos - a).toFloat()
+                return mapa.get((2 * a + c).toInt()) * (1 - f) + mapa.get((2 * b + c).toInt()) * f
+            }
+            val N = SEG_G; val ov = N / 4; val paso2 = N - ov
+            val ven = FloatArray(N) { 1f }
+            for (i in 0 until ov) { val f = i.toFloat() / (ov - 1); ven[i] = f; ven[N - 1 - i] = f }
+            val trozos = maxOf(1L, (n + paso2 - 1) / paso2)
+            val x = FloatArray(2 * N); val y = FloatArray(12 * N)
+            val gl = FloatArray(N); val gr = FloatArray(N); val vl = FloatArray(N); val vr = FloatArray(N); val pw = FloatArray(N)
+            val ol = FloatArray(N); val or = FloatArray(N); val ovl = FloatArray(N); val ovr = FloatArray(N)
+            val forma = longArrayOf(1, 2, N.toLong())
+            val entrada = ses.inputNames.first()
+            val encG = Separador.CodificadorAac(tmpG)
+            val encV = if (tambienVoz) Separador.CodificadorAac(tmpV) else null
+            val t0 = System.currentTimeMillis()
             try {
-                val tmp = File(dir, "voz_kim2.onnx.bajando")
+                for (i in 0 until trozos) {
+                    val ini = i * paso2
+                    val largo = minOf(N.toLong(), n - ini).toInt()
+                    for (j in 0 until N) { x[j] = muestra(ini + j, 0); x[N + j] = muestra(ini + j, 1) }
+                    OnnxTensor.createTensor(env, FloatBuffer.wrap(x), forma).use { t ->
+                        ses.run(mapOf(entrada to t)).use { r -> (r[0] as OnnxTensor).floatBuffer.get(y) }
+                    }
+                    // partes: 0 batería, 1 bajo, 2 otro, 3 voz, 4 guitarra, 5 piano → índice ((parte*2)+canal)*N + j
+                    for (j in 0 until largo) {
+                        val w = ven[j]
+                        gl[j] += y[(8) * N + j] * w; gr[j] += y[(9) * N + j] * w
+                        vl[j] += y[(6) * N + j] * w; vr[j] += y[(7) * N + j] * w
+                        pw[j] += w
+                    }
+                    val ultimo = i == trozos - 1
+                    val listo = if (ultimo) largo else paso2
+                    for (j in 0 until listo) {
+                        val d = maxOf(pw[j], 1e-8f)
+                        ol[j] = gl[j] / d; or[j] = gr[j] / d; ovl[j] = vl[j] / d; ovr[j] = vr[j] / d
+                    }
+                    encG.escribir(ol, or, listo)
+                    encV?.escribir(ovl, ovr, listo)
+                    // correr lo que falta (la parte encimada) al inicio para el próximo pedazo
+                    for (arr in arrayOf(gl, gr, vl, vr, pw)) {
+                        System.arraycopy(arr, listo, arr, 0, N - listo)
+                        java.util.Arrays.fill(arr, N - listo, N, 0f)
+                    }
+                    val f = (i + 1).toDouble() / trozos
+                    val pasado = (System.currentTimeMillis() - t0) / 1000.0
+                    val falta = pasado / f * (1 - f)
+                    val txtFalta = if (f >= 1) "" else if (falta < 60) " · falta menos de 1 min" else " · faltan unos ${Math.ceil(falta / 60).toInt()} min"
+                    paso(0.04 + 0.94 * f, "Separando la guitarra: ${(f * 100).toInt()} %$txtFalta")
+                }
+            } finally { encG.cerrar(); encV?.cerrar() }
+            paso(0.99, "Guardando en Descargas/ReproductorJAT/Guitarras…")
+            guardar(p, tmpG)
+            if (tambienVoz && VozService.buscar(ctx, base) == null) {
+                guardar(VozService.Pedido(p.mid, base, p.titulo), tmpV)
+                VozService.avisar(JSONObject().put("clave", base).put("listo", true))
+            }
+        } finally {
+            try { raf.close() } catch (e: Exception) {}
+            try { ses.close() } catch (e: Exception) {}
+            crudo.delete(); tmpG.delete(); tmpV.delete()
+        }
+    }
+
+    /** Baja el modelo la primera vez (y revisa que llegó completo). */
+    fun asegurarModelo(prog: (Double) -> Unit): File = synchronized(Separador::class.java) { bajarModelo(prog, "voz_kim2.onnx", URLS_MODELO, TAM_MODELO, SHA_MODELO) }
+    fun asegurarModeloGuitarra(prog: (Double) -> Unit): File = synchronized(Separador::class.java) { bajarModelo(prog, "guitarra_htdemucs6s.onnx", URLS_GUITARRA, TAM_GUITARRA, SHA_GUITARRA) }
+
+    private fun bajarModelo(prog: (Double) -> Unit, nombre: String, URLS: List<String>, TAM: Long, SHA: String): File {
+        val dir = File(ctx.filesDir, "modelos").apply { mkdirs() }
+        val f = File(dir, nombre)
+        if (f.length() == TAM) return f
+        var ultimo: Exception? = null
+        for (u in URLS) {
+            try {
+                val tmp = File(dir, "$nombre.bajando")
                 val c = URL(u).openConnection() as HttpURLConnection
                 c.connectTimeout = 15000; c.readTimeout = 30000; c.instanceFollowRedirects = true
                 if (c.responseCode != 200) throw java.io.IOException("servidor ${c.responseCode}")
@@ -147,12 +252,12 @@ class Separador(private val ctx: Context) {
                         while (true) {
                             val k = inp.read(b); if (k < 0) break
                             out.write(b, 0, k); md.update(b, 0, k); bajado += k
-                            if (bajado - ult > 1_000_000) { ult = bajado; prog(bajado.toDouble() / TAM_MODELO) }
+                            if (bajado - ult > 1_000_000) { ult = bajado; prog(bajado.toDouble() / TAM) }
                         }
                     }
                 }
                 val sha = md.digest().joinToString("") { "%02x".format(it) }
-                if (bajado != TAM_MODELO || sha != SHA_MODELO) { tmp.delete(); throw java.io.IOException("el archivo llegó incompleto") }
+                if (bajado != TAM || sha != SHA) { tmp.delete(); throw java.io.IOException("el archivo llegó incompleto") }
                 tmp.renameTo(f)
                 return f
             } catch (e: Exception) {
@@ -234,21 +339,22 @@ class Separador(private val ctx: Context) {
     /** Copia la voz a Descargas/ReproductorJAT/Voces (queda aunque se desinstale la app). */
     fun guardar(p: VozService.Pedido, tmp: File) {
         val limpio = p.titulo.replace(Regex("[^\\p{L}\\p{N} ._-]"), " ").replace(Regex("\\s+"), " ").trim().take(60)
-        val nombre = "Voz ${p.clave} - $limpio.m4a"
+        val g = VozService.esGuitarra(p.clave)
+        val nombre = if (g) "Guitarra ${p.clave.substring(1)} - $limpio.m4a" else "Voz ${p.clave} - $limpio.m4a"
         val uri: Uri
         if (Build.VERSION.SDK_INT >= 29) {
             VozService.buscar(ctx, p.clave)?.let { try { ctx.contentResolver.delete(it, null, null) } catch (e: Exception) {} }
             val v = ContentValues().apply {
                 put(MediaStore.Downloads.DISPLAY_NAME, nombre)
                 put(MediaStore.Downloads.MIME_TYPE, "audio/mp4")
-                put(MediaStore.Downloads.RELATIVE_PATH, VozService.CARPETA)
+                put(MediaStore.Downloads.RELATIVE_PATH, if (g) VozService.CARPETA_G else VozService.CARPETA)
                 put(MediaStore.Downloads.IS_PENDING, 1)
             }
             uri = ctx.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v) ?: throw java.io.IOException("no se pudo crear el archivo")
             ctx.contentResolver.openOutputStream(uri, "w")!!.use { o -> tmp.inputStream().use { it.copyTo(o) } }
             ctx.contentResolver.update(uri, ContentValues().apply { put(MediaStore.Downloads.IS_PENDING, 0) }, null, null)
         } else {
-            val dir = File(ctx.getExternalFilesDir(null), "Voces").apply { mkdirs() }
+            val dir = File(ctx.getExternalFilesDir(null), if (g) "Guitarras" else "Voces").apply { mkdirs() }
             val f = File(dir, nombre); tmp.copyTo(f, true); uri = Uri.fromFile(f)
         }
         ctx.getSharedPreferences("voces", Context.MODE_PRIVATE).edit().putString(p.clave, uri.toString()).apply()

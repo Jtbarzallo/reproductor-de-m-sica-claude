@@ -15,6 +15,22 @@ Antes de cada cambio se revisa esta bitácora y la lista [MEJORAS.md](MEJORAS.md
 
 
 
+
+## 5 dic 2026 (tarde) — 🎸 Guitarra original separada
+**Pedido por Jorge (por voz, manejando):** agregar a la app la separación de la guitarra que probamos.
+
+**Checklist seguido:** 1) copia del modelo en GitHub (descarga "modelo-guitarra", workflow modelo-guitarra.yml) ✔ 2) probar el modelo ONNX: con optimizaciones pedía más de 6 GB de memoria; sin optimizaciones usa ~1,1 GB y da lo mismo que Demucs original (13,2 dB en la canción de prueba) ✔ 3) separación por pedazos en la app, comprobada igual que la referencia ✔ 4) botones y prueba en navegador ✔ 5) mejoras + bitácora ✔ 6) GitHub + APK
+
+**Cómo funciona**
+- En 🎸 Acordes, cuadro verde, parte nueva **"🎸 Guitarra original"** → **"Separar la guitarra de esta canción"**. La primera vez baja el modelo (136 MB); después, sin internet. Notificación de avance y ✕ Cancelar.
+- Al terminar: **"🎸 Solo la guitarra original"** y **"🎸🎤 Guitarra original + voz"**, con **volumen de la guitarra**. Mientras suenan, el rasgueo de la app se apaga para oír la guitarra real.
+- Si esa canción todavía no tenía la voz separada, la saca en la misma pasada (sirve para "Solo voz + guitarra").
+- Tarda más que la voz y puede traer un poco de piano u otros sonidos; los apagados con la palma salen mal (prueba del 5 dic).
+
+**Respaldo (regla fija):** cada guitarra queda en **Descargas/ReproductorJAT/Guitarras** (.m4a) y la app la vuelve a encontrar si se reinstala; el modo elegido y el volumen van en el respaldo.
+
+---
+
 ## 5 dic 2026 (tarde) — 🥁 Rock con apagado y Rumba flamenca
 **Pedido por Jorge:** usar las ideas del motor de rasgueos de Gemini (balada, rock y flamenco con dedos, abanico, golpe en tapa y apagado seco).
 

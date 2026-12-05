@@ -48,6 +48,7 @@
 - [x] 📶 Voces con WiFi (5 dic): separa sola en segundo plano la voz de todas las canciones (favoritas primero), solo con WiFi y batería suficiente; sin WiFi se pausa y sigue sola; interruptor en Acordes (cuadro Solo voz) y en Ajustes, con "van X de Y"; va en el respaldo
 - [x] 🎸 Rasgueo con guitarra real (5 dic): grabaciones nota por nota de FreePats (acero brillante y nylon cálida) en vez del sonido sintético; agudos +3 dB (3–6 kHz) y sala corta 12 %; elegir "Sonido de la guitarra" (Acero / Nylon / Sintética); va en el respaldo
 - [x] Rasgueos especiales (5 dic, idea de Gemini): apagado seco ✕, golpe en la tapa, cascada de dedos y abanico; formas nuevas "Rock con apagado" y "Rumba flamenca"
+- [x] 🎸 Guitarra original separada (5 dic): HT-Demucs de 6 partes (MIT) en el celular; botones "Solo la guitarra original" y "Guitarra original + voz"; volumen de la guitarra; si la canción no tenía voz separada, la saca de paso; queda en Descargas/ReproductorJAT/Guitarras
 
 ## Pendientes / ideas
 - [ ] Deslizar hacia abajo para cerrar el reproductor completo
@@ -65,6 +66,8 @@
 - [ ] Acordes: marcar los compases y que el rasgueo arranque justo en el golpe de la canción
 - [ ] Acordes: repetir una parte para practicar; practicar con la canción lenta (sin cambiar el tono)
 - [ ] Acordes: crear tu propia forma de rasguear
+- [ ] 🎼 Reconocer arpegios y escalas de una canción (pedido 5 dic; ejemplo: Hotel California) — siguiente
+- [ ] Guitarra: también con WiFi en segundo plano
 - [ ] Rasgueo: ruidos de cuerda (púa, chirrido al cambiar, palm mute) y guitarra eléctrica limpia
 - [ ] Voces con WiFi: opción "solo mientras carga" si gasta mucha batería
 - [ ] Solo voz: probar con canciones reales en el celular (tiempo y calidad) y, si tarda mucho, un modo más rápido
