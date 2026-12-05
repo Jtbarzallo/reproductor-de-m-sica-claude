@@ -1,0 +1,32 @@
+name: Copia de las muestras de guitarra
+
+# Guarda en este repositorio (descarga "muestras-guitarra") los paquetes de FreePats
+# con grabaciones reales de guitarra nota por nota, para el rasgueo de Acordes JAT.
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - ".github/workflows/muestras.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  copiar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Copiar las muestras
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view muestras-guitarra -R "${{ github.repository }}" >/dev/null 2>&1; then
+            echo "Ya existe"; exit 0
+          fi
+          curl -fsSL -o acero.tar.xz https://freepats.zenvoid.org/Guitar/FSS-SteelStringGuitar/FSS-SteelStringGuitar-SFZ-20200521.tar.xz
+          curl -fsSL -o nylon.7z https://freepats.zenvoid.org/Guitar/SpanishClassicalGuitar/SpanishClassicalGuitar-SFZ+FLAC-20190618.7z
+          curl -fsSL -o licencias.html https://freepats.zenvoid.org/licenses.html || true
+          ls -la
+          gh release create muestras-guitarra acero.tar.xz nylon.7z licencias.html -R "${{ github.repository }}" --latest=false \
+            --title "Muestras de guitarra (FreePats) para Acordes JAT" \
+            --notes "Copia de FreePats: FSS Steel-String Guitar (GPLv3+ con excepción de FreePats) y Spanish Classical Guitar (CC0). Las usa el rasgueo de Acordes JAT. No es una versión de la app."
