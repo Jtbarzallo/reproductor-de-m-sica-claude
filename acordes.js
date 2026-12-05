@@ -317,7 +317,7 @@ function compas(gol, seg){
     for(let k = 0; k < 8; k++) perfil[k] /= mx || 1;
     let mejor = -2;
     for(const [k, p] of Object.entries(PATRONES)){
-      if(p.comp !== 4 || k === 'punteo') continue;
+      if(p.comp !== 4 || k === 'punteo' || p.sinSug) continue;
       const v = new Float64Array(8); for(const [b, , f] of p.g) v[Math.round(b * 2)] = f;
       let nu = 0, na = 0, nb = 0; for(let x = 0; x < 8; x++){ nu += v[x] * perfil[x]; na += v[x] * v[x]; nb += perfil[x] * perfil[x]; }
       const c = nu / Math.sqrt(na * nb || 1) - (k === 'lento' ? 0.1 : 0);
@@ -459,7 +459,11 @@ const PATRONES = {
   pop:     {n: 'Pop (↓ ↓↑ ↓↑)',       comp: 4, g: [[0,'D',1],[1,'D',.8],[1.5,'U',.6],[2,'D',.9],[3,'D',.8],[3.5,'U',.6]]},
   lento:   {n: 'Lento (un ↓ por compás)', comp: 4, g: [[0,'D',1]]},
   punteo:  {n: 'Punteo (nota por nota)', comp: 4, g: [[0,'B',1],[.5,'P3',.8],[1,'P2',.8],[1.5,'P1',.85],[2,'P2',.8],[2.5,'P3',.8],[3,'P2',.8],[3.5,'P1',.8]]},
-  vals:    {n: 'Vals 3/4 (↓ ↓↑ ↓↑)',   comp: 3, g: [[0,'D',1],[1,'D',.7],[1.5,'U',.55],[2,'D',.7],[2.5,'U',.55]]}
+  vals:    {n: 'Vals 3/4 (↓ ↓↑ ↓↑)',   comp: 3, g: [[0,'D',1],[1,'D',.7],[1.5,'U',.55],[2,'D',.7],[2.5,'U',.55]]},
+  // golpes especiales: M = apagado seco (mano sobre las cuerdas), T = golpe en la tapa,
+  // F = abajo con los dedos (cascada), A = abanico (pulgar arriba + dedos abajo)
+  rockap:  {n: 'Rock con apagado (↓ ✕ ↓↑ ↓ ✕ ↓↑)', comp: 4, sinSug: true, g: [[0,'D',.95],[.5,'M',.65],[1,'D',.9],[1.5,'U',.72],[2,'D',.92],[2.5,'M',.65],[3,'D',.88],[3.5,'U',.75]]},
+  rumba:   {n: 'Rumba flamenca (↓ tapa ↑ ↓ ✕ ↑ abanico)', comp: 4, sinSug: true, g: [[0,'F',.95],[.5,'T',.85],[1,'U',.68],[1.5,'F',.82],[2,'M',.75],[2.5,'U',.66],[3,'A',.92]]}
 };
 
 // Una cuerda pulsada (Karplus-Strong mejorado): más brillante, afinada exacto y con su propio color por cuerda
@@ -550,15 +554,36 @@ function Guitarra(ctx){
     for(const k of muestras.keys()){ const d = Math.abs(k - midi); if(d < dist || (d === dist && k > midi)){ dist = d; mejor = k; } }
     return dist <= 3 ? {buf: muestras.get(mejor), vel: Math.pow(2, (midi - mejor) / 12)} : null;
   }
-  function pulsar(cuerda, midi, t, fuerza){
+  function pulsar(cuerda, midi, t, fuerza, apagada){
     const prev = sonando[cuerda];
     if(prev){ try{ prev.g.gain.cancelScheduledValues(t); prev.g.gain.setTargetAtTime(0, t, 0.015); prev.s.stop(t + 0.1); }catch(e){} }
     const s = ctx.createBufferSource(), g = ctx.createGain();
     const gr = grabacion(midi);
-    if(gr){ s.buffer = gr.buf; s.playbackRate.value = gr.vel; g.gain.value = fuerza * (SONIDOS[tipo].g || 1.5); s.connect(g); g.connect(entradaM); }
-    else { s.buffer = nota(midi); g.gain.value = fuerza; s.connect(g); g.connect(cuerpo); }
+    let fin = null;
+    if(apagada){                                   // nota apagada: suena un instante, sin brillo
+      fin = ctx.createBiquadFilter(); fin.type = 'lowpass'; fin.frequency.value = 900; fin.Q.value = 0.5;
+    }
+    if(gr){ s.buffer = gr.buf; s.playbackRate.value = gr.vel; g.gain.value = fuerza * (SONIDOS[tipo].g || 1.5); }
+    else { s.buffer = nota(midi); g.gain.value = fuerza; }
+    s.connect(g);
+    const destino = gr ? entradaM : cuerpo;
+    if(fin){ g.connect(fin); fin.connect(destino); g.gain.setValueAtTime(g.gain.value, t); g.gain.setTargetAtTime(0, t + 0.03, 0.025); }
+    else g.connect(destino);
     s.start(t);
-    sonando[cuerda] = {s, g};
+    if(fin) s.stop(t + 0.2);
+    sonando[cuerda] = apagada ? null : {s, g};
+  }
+  // golpe con la mano en la tapa de la guitarra (madera grave + chasquido)
+  function tapa(t, fuerza){
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'triangle'; o.frequency.setValueAtTime(210, t); o.frequency.exponentialRampToValueAtTime(75, t + 0.045);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(fuerza * 1.6, t + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+    o.connect(g); g.connect(comp); o.start(t); o.stop(t + 0.08);
+    const n = Math.floor(sr * 0.02), b = ctx.createBuffer(1, n, sr), d = b.getChannelData(0);
+    for(let i = 0; i < n; i++) d[i] = (azar() * 2 - 1) * Math.exp(-i / (sr * 0.004));
+    const ns = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), ng = ctx.createGain();
+    ns.buffer = b; bp.type = 'bandpass'; bp.frequency.value = 2200; bp.Q.value = 0.9; ng.gain.value = fuerza * 1.2;
+    ns.connect(bp); bp.connect(ng); ng.connect(comp); ns.start(t);
   }
   // nombre (forma que se toca), dir: 'D' abajo, 'U' arriba, 'B' bajo, 'P1'..'P3' una cuerda aguda (punteo); lento = rasgueo despacio
   function rasguear(nombre, dir, t, fuerza, cej, lento){
@@ -567,6 +592,12 @@ function Guitarra(ctx){
     const usadas = [0, 1, 2, 3, 4, 5].filter(c => fo.t[c] >= 0);
     const toca = (c, cuando, f) => pulsar(c, CUERDAS[c] + fo.t[c] + (cej || 0), cuando, f);
     if(dir === 'B'){ toca(usadas[0], t, fuerza); return; }
+    const barrido = (cuerdas, cuando, paso, f, apagada) => { let dt = 0; for(const c of cuerdas){ pulsar(c, CUERDAS[c] + fo.t[c] + (cej || 0), cuando + dt, f * (0.9 + azar() * 0.2), apagada); dt += paso; } };
+    const agudas = usadas.slice(-4);
+    if(dir === 'M'){ callar(t, 0.01); barrido(usadas.slice(0, 3), t, 0.008, fuerza * 0.7, true); return; }       // apagado seco
+    if(dir === 'T'){ tapa(t, fuerza); return; }                                                                    // golpe en la tapa
+    if(dir === 'F'){ barrido(usadas, t, 0.013, fuerza); barrido(agudas, t + 0.025, 0.01, fuerza * 0.85); return; } // cascada de dedos
+    if(dir === 'A'){ barrido(agudas.slice().reverse(), t, 0.011, fuerza * 0.7); barrido(usadas, t + 0.045, 0.01, fuerza); return; } // abanico
     if(dir[0] === 'P'){ const k = +dir.slice(1) || 1, c = usadas[Math.max(1, usadas.length - k)]; if(c != null) toca(c, t, fuerza * 0.9); return; }
     const orden = dir === 'U' ? usadas.filter(c => c >= 2).reverse() : usadas;
     let dt = 0;
@@ -575,7 +606,7 @@ function Guitarra(ctx){
       dt += lento ? 0.06 : dir === 'U' ? 0.009 : 0.014;
     }
   }
-  function callar(t){ t = t || ctx.currentTime; for(let c = 0; c < 6; c++){ const p = sonando[c]; if(p){ try{ p.g.gain.cancelScheduledValues(t); p.g.gain.setTargetAtTime(0, t, 0.03); p.s.stop(t + 0.3); }catch(e){} sonando[c] = null; } } }
+  function callar(t, rapido){ t = t || ctx.currentTime; const k = rapido || 0.03; for(let c = 0; c < 6; c++){ const p = sonando[c]; if(p){ try{ p.g.gain.cancelScheduledValues(t); p.g.gain.setTargetAtTime(0, t, k); p.s.stop(t + k * 10); }catch(e){} sonando[c] = null; } } }
   function preparar(nombres, cej){ for(const n of nombres){ const fo = forma(n); if(fo) fo.t.forEach((tr, c) => { if(tr >= 0) nota(CUERDAS[c] + tr + (cej || 0)); }); } }
   // una sola cuerda (para tocar tú en el mástil); muda = cuerda que no va en el acorde
   function cuerda(nombre, c, t, fuerza, cej){

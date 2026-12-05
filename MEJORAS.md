@@ -47,6 +47,7 @@
 - [x] Botón verde "🎸 Acordes JAT" arriba en Inicio (5 dic): abre Acordes con la canción que suena o para elegir una
 - [x] 📶 Voces con WiFi (5 dic): separa sola en segundo plano la voz de todas las canciones (favoritas primero), solo con WiFi y batería suficiente; sin WiFi se pausa y sigue sola; interruptor en Acordes (cuadro Solo voz) y en Ajustes, con "van X de Y"; va en el respaldo
 - [x] 🎸 Rasgueo con guitarra real (5 dic): grabaciones nota por nota de FreePats (acero brillante y nylon cálida) en vez del sonido sintético; agudos +3 dB (3–6 kHz) y sala corta 12 %; elegir "Sonido de la guitarra" (Acero / Nylon / Sintética); va en el respaldo
+- [x] Rasgueos especiales (5 dic, idea de Gemini): apagado seco ✕, golpe en la tapa, cascada de dedos y abanico; formas nuevas "Rock con apagado" y "Rumba flamenca"
 
 ## Pendientes / ideas
 - [ ] Deslizar hacia abajo para cerrar el reproductor completo

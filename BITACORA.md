@@ -14,6 +14,22 @@ Antes de cada cambio se revisa esta bitácora y la lista [MEJORAS.md](MEJORAS.md
 
 
 
+
+## 5 dic 2026 (tarde) — 🥁 Rock con apagado y Rumba flamenca
+**Pedido por Jorge:** usar las ideas del motor de rasgueos de Gemini (balada, rock y flamenco con dedos, abanico, golpe en tapa y apagado seco).
+
+**Checklist seguido:** 1) golpes nuevos en el motor de acordes.js ✔ 2) formas nuevas ✔ 3) grabar rasgueos de prueba ✔ 4) prueba de la pantalla ✔ 5) mejoras + bitácora ✔ 6) GitHub + APK
+
+**Novedades**
+- Golpes nuevos: **✕ apagado seco** (la mano calla las cuerdas y suenan cortas y opacas), **golpe en la tapa** (madera grave + chasquido), **abajo con los dedos** (cascada doble) y **abanico** (pulgar arriba y dedos abajo).
+- Formas nuevas en "Forma de rasguear": **Rock con apagado (↓ ✕ ↓↑ ↓ ✕ ↓↑)** y **Rumba flamenca (↓ tapa ↑ ↓ ✕ ↑ abanico)**, con los tiempos del ejemplo de Gemini.
+- Suenan con la guitarra real elegida (acero o nylon). No entran en la "⭐ sugerida" automática.
+- Se aprovechó el motor que ya tenía la app (grabaciones reales, golpes de la canción, cejilla) en vez de la síntesis del ejemplo.
+
+**Respaldo (regla fija):** la forma elegida ya iba en el respaldo con los ajustes de Acordes.
+
+---
+
 ## 5 dic 2026 (tarde) — 🎸 Rasgueo con guitarra real
 **Pedido por Jorge:** usar muestras reales nota por nota (FreePats, recomendadas por Gemini) para el motor de rasgueo.
 
