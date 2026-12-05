@@ -149,7 +149,8 @@ class VozService : Service() {
         while (true) {
             val p = cola.poll()
             if (p == null) {
-                synchronized(cola) { if (cola.isEmpty()) { vivo = false; break } }
+                val vacia = synchronized(cola) { cola.isEmpty().also { if (it) vivo = false } }
+                if (vacia) break
                 continue
             }
             if (!estados.containsKey(p.clave)) continue
