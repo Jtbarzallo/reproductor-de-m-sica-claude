@@ -463,7 +463,10 @@ const PATRONES = {
   // golpes especiales: M = apagado seco (mano sobre las cuerdas), T = golpe en la tapa,
   // F = abajo con los dedos (cascada), A = abanico (pulgar arriba + dedos abajo)
   rockap:  {n: 'Rock con apagado (↓ ✕ ↓↑ ↓ ✕ ↓↑)', comp: 4, sinSug: true, g: [[0,'D',.95],[.5,'M',.65],[1,'D',.9],[1.5,'U',.72],[2,'D',.92],[2.5,'M',.65],[3,'D',.88],[3.5,'U',.75]]},
-  rumba:   {n: 'Rumba flamenca (↓ tapa ↑ ↓ ✕ ↑ abanico)', comp: 4, sinSug: true, g: [[0,'F',.95],[.5,'T',.85],[1,'U',.68],[1.5,'F',.82],[2,'M',.75],[2.5,'U',.66],[3,'A',.92]]}
+  rumba:   {n: 'Rumba flamenca (↓ tapa ↑ ↓ ✕ ↑ abanico)', comp: 4, sinSug: true, g: [[0,'F',.95],[.5,'T',.85],[1,'U',.68],[1.5,'F',.82],[2,'M',.75],[2.5,'U',.66],[3,'A',.92]]},
+  // fingerstyle (punteo con los dedos): dir = lista de cuerdas (0 = la más grave, 5 = la más aguda) que suenan juntas;
+  // el 4.º valor es el retraso en ms entre cuerdas (cada una cae un poco después, como con los dedos)
+  fingerstyle_balada: {n: 'Fingerstyle balada (dedos, cuerda por cuerda)', comp: 4, sinSug: true, g: [[0,[0],.9],[.5,[2],.55],[1,[3,4],.65,14],[1.5,[2],.55],[2,[1],.85],[2.5,[3],.58],[3,[4],.68],[3.5,[2,3],.6,12]]}
 };
 
 // Una cuerda pulsada (Karplus-Strong mejorado): más brillante, afinada exacto y con su propio color por cuerda
@@ -586,12 +589,13 @@ function Guitarra(ctx){
     ns.connect(bp); bp.connect(ng); ng.connect(comp); ns.start(t);
   }
   // nombre (forma que se toca), dir: 'D' abajo, 'U' arriba, 'B' bajo, 'P1'..'P3' una cuerda aguda (punteo); lento = rasgueo despacio
-  function rasguear(nombre, dir, t, fuerza, cej, lento){
+  function rasguear(nombre, dir, t, fuerza, cej, lento, retraso){
     const fo = forma(nombre); if(!fo) return;
     t = Math.max(t, ctx.currentTime); fuerza = (fuerza == null ? 1 : fuerza) * 0.3;
     const usadas = [0, 1, 2, 3, 4, 5].filter(c => fo.t[c] >= 0);
     const toca = (c, cuando, f) => pulsar(c, CUERDAS[c] + fo.t[c] + (cej || 0), cuando, f);
     if(dir === 'B'){ toca(usadas[0], t, fuerza); return; }
+    if(Array.isArray(dir)){ let k = 0; for(const i of dir){ const c = usadas[Math.min(i, usadas.length - 1)]; if(c != null) toca(c, t + k * (retraso || 0), fuerza * (0.95 + azar() * 0.1)); k++; } return; } // fingerstyle: cuerdas con los dedos
     const barrido = (cuerdas, cuando, paso, f, apagada) => { let dt = 0; for(const c of cuerdas){ pulsar(c, CUERDAS[c] + fo.t[c] + (cej || 0), cuando + dt, f * (0.9 + azar() * 0.2), apagada); dt += paso; } };
     const agudas = usadas.slice(-4);
     if(dir === 'M'){ callar(t, 0.01); barrido(usadas.slice(0, 3), t, 0.008, fuerza * 0.7, true); return; }       // apagado seco

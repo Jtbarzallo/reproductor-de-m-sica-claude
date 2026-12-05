@@ -17,6 +17,21 @@ Antes de cada cambio se revisa esta bitácora y la lista [MEJORAS.md](MEJORAS.md
 
 
 
+
+## 5 dic 2026 (tarde) — 🎸 Patrón fingerstyle
+**Pedido por Jorge:** agregar el patrón fingerstyle que propuso Gémini para la balada (ejemplo: "No te vayas nunca").
+
+**Checklist seguido:** 1) revisar MEJORAS.md ✔ 2) ver cómo se toca el rasgueo ✔ 3) agregar el patrón y soportar cuerdas por separado con retraso ✔ 4) prueba en navegador: el patrón suena (sin errores) ✔ 5) MEJORAS + bitácora ✔ 6) GitHub + APK
+
+**Cambios**
+- acordes.js: nuevo patrón `fingerstyle_balada` (8 pasos por compás). Cada paso dice qué cuerdas tocar (0 = la más grave), la fuerza y, si son varias, el retraso entre ellas.
+- acordes.js y index.html: el rasgueo acepta una lista de cuerdas y el retraso (cambio compatible: los patrones de antes no cambian).
+- Pendiente: la duración de cada nota (`dur`) no se usa todavía.
+
+**Respaldo (regla fija):** el patrón está en el código; no guarda datos nuevos.
+
+---
+
 ## 5 dic 2026 (tarde) — 🎼 Arpegios y escalas
 **Pedido por Jorge (por voz):** una parte de la app que reconozca los arpegios y escalas de una canción; ejemplo: Hotel California.
 

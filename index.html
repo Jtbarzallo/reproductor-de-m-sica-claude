@@ -4434,12 +4434,12 @@ function acProgramar(){
     for(let j = Math.max(0, AcordesJAT.cercano(G, acSchedUlt - aj) - 1); j < G.length && G[j] + aj <= hasta; j++){
       const dj = j + 1 < G.length ? G[j + 1] - G[j] : (j ? G[j] - G[j - 1] : golpe);
       const pos = (((j - (a.fase || 0)) % pat.comp) + pat.comp) % pat.comp;
-      for(const [b, dir, f] of pat.g){
+      for(const [b, dir, f, ret] of pat.g){
         if(Math.floor(b) !== pos) continue;
         const ev = G[j] + (b - pos) * dj + aj;
         if(ev <= acSchedUlt || ev > hasta) continue;
         const k = acIndice(a, ev + 0.03); if(k < 0 || a.seg[k][1] === 'N') continue;
-        g.rasguear(acNom(a, a.seg[k][1]), dir, acCtx.currentTime + (ev - t) / vel + 0.03, f, cej);
+        g.rasguear(acNom(a, a.seg[k][1]), dir, acCtx.currentTime + (ev - t) / vel + 0.03, f, cej, false, (ret || 0) / 1000);
       }
     }
     acSchedUlt = hasta; return;
@@ -4450,10 +4450,10 @@ function acProgramar(){
     if(a.seg[i][1] === 'N') continue;
     const n = acNom(a, a.seg[i][1]);
     for(let k = Math.max(0, Math.floor((acSchedUlt - s0) / comp)); s0 + k * comp < Math.min(s1, hasta); k++){
-      for(const [b, dir, f] of pat.g){
+      for(const [b, dir, f, ret] of pat.g){
         const ev = s0 + k * comp + b * golpe;
         if(ev <= acSchedUlt || ev > hasta || ev >= s1 - 0.02) continue;
-        g.rasguear(n, dir, acCtx.currentTime + (ev - t) / vel + 0.03, f, cej);
+        g.rasguear(n, dir, acCtx.currentTime + (ev - t) / vel + 0.03, f, cej, false, (ret || 0) / 1000);
       }
     }
   }
@@ -4498,7 +4498,7 @@ function acMuestraPatron(){
   const i = Math.max(0, acIndice(a, acTiempo())); let n = a.seg[i] ? a.seg[i][1] : 'N';
   if(n === 'N'){ const x = a.seg.find(z => z[1] !== 'N'); n = x ? x[1] : 'N'; } if(n === 'N') return;
   const g = acGuit(), pat = AcordesJAT.PATRONES[acAj.pat], golpe = 60 / acBpm(), t0 = acCtx.currentTime + 0.05;
-  for(const [b, dir, f] of pat.g) g.rasguear(acNom(a, n), dir, t0 + b * golpe, f, acCej(a));
+  for(const [b, dir, f, ret] of pat.g) g.rasguear(acNom(a, n), dir, t0 + b * golpe, f, acCej(a), false, (ret || 0) / 1000);
 }
 $('acConCancion').onclick = () => {
   acAj.con = !acAj.con; acGuardarAj(); acSchedUlt = null; if(acG && !acAj.con) acG.callar();
