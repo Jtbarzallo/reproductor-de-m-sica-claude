@@ -18,6 +18,20 @@ Antes de cada cambio se revisa esta bitácora y la lista [MEJORAS.md](MEJORAS.md
 
 
 
+
+## 5 dic 2026 (tarde) — 🎮 Ritmo JAT para el celular
+**Pedido por Jorge (por voz):** "hazlo ahora para ver cómo funciona", una versión del juego de ritmo que se pueda usar en el celular sin Unity.
+
+**Checklist seguido:** 1) MEJORAS.md ✔ 2) juego en una sola página web (ritmo.html) ✔ 3) prueba con navegador: sin errores y las 15 notas en Perfect al tocarlas a tiempo ✔ 4) MEJORAS y bitácora ✔ 5) GitHub ✔
+
+**Cómo funciona:** carriles D F J K (en el celular, toca la columna). Las barras largas se mantienen hasta el final. Puntaje, combo y multiplicador igual que en el proyecto de Unity. El ritmo sale de un metrónomo generado, sin archivos de audio.
+
+**Límites:** es una página aparte (ritmo.html), no está dentro del Reproductor JAT todavía. Solo tiene la canción de prueba. Falta calibrar la latencia del celular.
+
+**Respaldo:** no guarda datos todavía.
+
+---
+
 ## 5 dic 2026 (tarde) — 🎸 Patrón fingerstyle
 **Pedido por Jorge:** agregar el patrón fingerstyle que propuso Gémini para la balada (ejemplo: "No te vayas nunca").
 

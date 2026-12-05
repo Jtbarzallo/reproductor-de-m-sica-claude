@@ -51,6 +51,7 @@
 - [x] 🎸 Guitarra original separada (5 dic): HT-Demucs de 6 partes (MIT) en el celular; botones "Solo la guitarra original" y "Guitarra original + voz"; volumen de la guitarra; si la canción no tenía voz separada, la saca de paso; queda en Descargas/ReproductorJAT/Guitarras
 - [x] 🎼 Arpegios y escalas (5 dic, ejemplo de Jorge: Hotel California): el celular saca las notas con Basic Pitch (Spotify, Apache 2.0, 230 KB) — de la guitarra separada si existe — y la app reconoce escalas (mayor, menor, pentatónicas, blues, menor armónica), arpegios (según los acordes) y punteos; mástil con dónde tocar cada nota, "Ir a esta parte", "Escuchar despacio"; marca la parte que suena; va en el respaldo con los acordes
 - [x] 🎸 Patrón fingerstyle (dedos, cuerda por cuerda) "Fingerstyle balada": nuevo patrón en la lista de rasgueo; pulsa las cuerdas por separado con un pequeño retraso entre ellas (dedos), en vez de rasguear todas juntas. Propuesto por Gémini a partir de "No te vayas nunca" (5 dic)
+- [x] 🎮 Ritmo JAT en el celular (ritmo.html, sin Unity): 4 carriles (D F J K o toque), barras largas, puntaje, combo y multiplicador; el chart de prueba sale con sonido generado (sin archivos). Probado con un navegador: las 15 notas dieron Perfect
 
 ## Pendientes / ideas
 - [ ] Deslizar hacia abajo para cerrar el reproductor completo
@@ -69,6 +70,7 @@
 - [ ] Acordes: repetir una parte para practicar; practicar con la canción lenta (sin cambiar el tono)
 - [ ] Acordes: crear tu propia forma de rasguear
 - [ ] Guitarra: también con WiFi en segundo plano
+- [ ] Ritmo JAT (celular): elegir canciones reales y calibrar la latencia; cargar charts .chart; integrarlo al Reproductor JAT
 - [ ] Fingerstyle: la duración de cada nota (dur) aún no se usa; la nota suena hasta que su cuerda se vuelve a tocar
 - [ ] Arpegios y escalas: probar con Hotel California real y afinar; mostrar tablatura; practicar el pasaje más lento con la canción
 - [ ] Rasgueo: ruidos de cuerda (púa, chirrido al cambiar, palm mute) y guitarra eléctrica limpia

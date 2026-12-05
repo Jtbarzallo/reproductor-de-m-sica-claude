@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Ritmo JAT</title>
+<style>
+  html,body{margin:0;height:100%;background:#0b1020;color:#e8eefc;font-family:system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none}
+  #c{position:absolute;inset:0;width:100%;height:100%}
+  #hud{position:absolute;top:10px;left:0;right:0;text-align:center;font-size:20px;pointer-events:none;text-shadow:0 1px 4px #000}
+  #inicio{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(11,16,32,.94);text-align:center;padding:20px}
+  #inicio button{font-size:24px;padding:16px 32px;border-radius:14px;border:0;background:#2a7de1;color:#fff}
+  #inicio p{max-width:420px;line-height:1.5;margin:0}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud"></div>
+<div id="inicio">
+  <h1>🎸 Ritmo JAT</h1>
+  <p>Toca cada carril cuando la nota llegue a la línea. Las barras largas se mantienen hasta el final.</p>
+  <p>Teclas: <b>D F J K</b> · En el celular: toca el carril.</p>
+  <button id="empezar">▶ Empezar</button>
+</div>
+<script>
+"use strict";
+// ---- Datos de la canción (mismo chart de demostración: segundos, carril 0..3, duración) ----
+const CHART = [
+  [0.5,0,0],[1.0,1,0],[1.5,2,0],[2.0,3,0],[2.5,0,0.5],[3.0,2,0],[3.5,1,0],[4.0,3,0],
+  [4.5,1,0],[5.0,2,1.0],[6.0,0,0],[6.5,1,0],[7.0,3,0],[7.5,2,0],[8.0,1,0.5]
+];
+const LANE_KEYS = ["d","f","j","k"];
+const LANE_HUE = ["#4caf50","#f44336","#ffeb3b","#2196f3"];
+const LANE_FREQ = [330,392,494,587];
+
+// ---- Reglas de juicio (mismas que el juego de Unity) ----
+const PERFECT = 0.045, GOOD = 0.100, MISS = 0.150, LOOK_AHEAD = 2.0, TRAVEL = 2.0;
+
+const canvas = document.getElementById("c"), ctx2d = canvas.getContext("2d");
+const hud = document.getElementById("hud");
+let audio = null, startAt = 0, running = false, finished = false;
+let notes = [], pointer = [0,0,0,0], score = 0, combo = 0, maxCombo = 0, mult = 1;
+let stats = {Perfect:0, Good:0, Miss:0};
+let pressed = [false,false,false,false], holdAt = [null,null,null,null];
+let flashes = [];
+const lastEnd = Math.max(...CHART.map(n => n[0] + n[2]));
+
+function resize(){
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = innerWidth * dpr; canvas.height = innerHeight * dpr;
+  ctx2d.setTransform(dpr,0,0,dpr,0,0);
+}
+addEventListener("resize", resize); resize();
+
+function songTime(){ return audio ? audio.currentTime - startAt : 0; }
+
+// ---- Sonido: pulso de metrónomo y nota al acertar (Web Audio, sin archivos) ----
+function tono(freq, t, dur, vol){
+  const o = audio.createOscillator(), g = audio.createGain();
+  o.type = "triangle"; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + dur + 0.05);
+}
+function programarPulso(){
+  for (let i = 0; i < 24; i++) tono(880, startAt + i * 0.5, 0.05, 0.05);
+}
+function sonarGolpe(lane){ tono(LANE_FREQ[lane], audio.currentTime, 0.25, 0.25); }
+
+// ---- Juego ----
+function iniciar(){
+  audio = new (window.AudioContext || window.webkitAudioContext)();
+  startAt = audio.currentTime + 0.5;
+  notes = CHART.map(([t,lane,dur]) => ({t, lane, dur, estado:"espera", juicio:null}));
+  pointer = [0,0,0,0]; score = combo = maxCombo = mult = 0; stats = {Perfect:0, Good:0, Miss:0};
+  holdAt = [null,null,null,null]; flashes = []; finished = false;
+  programarPulso();
+  document.getElementById("inicio").style.display = "none";
+  running = true;
+  requestAnimationFrame(bucle);
+}
+
+function puntos(j){ return (j === "Perfect" ? 100 : 50) * mult; }
+
+function registrar(j, lane){
+  stats[j]++;
+  if (j === "Miss"){ combo = 0; }
+  else { score += puntos(j); combo++; }
+  maxCombo = Math.max(maxCombo, combo);
+  mult = combo >= 30 ? 4 : combo >= 20 ? 3 : combo >= 10 ? 2 : 1;
+  flashes.push({lane, texto: j === "Miss" ? "Fallo" : j, t: performance.now()});
+}
+
+function juzgar(delta){
+  const d = Math.abs(delta);
+  if (d <= PERFECT) return "Perfect";
+  if (d <= GOOD) return "Good";
+  return null;
+}
+
+function presionar(lane){
+  if (!running || finished) return;
+  pressed[lane] = true;
+  const t = songTime();
+  // primera nota en espera de este carril
+  const n = notes.find(x => x.lane === lane && x.estado === "espera");
+  if (!n) return;
+  const j = juzgar(t - n.t);
+  if (!j) return;                      // fuera de ventana: no se consume
+  sonarGolpe(lane);
+  if (n.dur > 0){ n.estado = "mantener"; n.juicio = j; holdAt[lane] = n; }
+  else { n.estado = "hecha"; registrar(j, lane); }
+}
+
+function soltar(lane){
+  pressed[lane] = false;
+  const n = holdAt[lane];
+  if (!n) return;
+  holdAt[lane] = null;
+  const fin = n.t + n.dur;
+  const a_tiempo = Math.abs(songTime() - fin) <= GOOD;
+  n.estado = "hecha";
+  registrar(a_tiempo ? n.juicio : "Miss", lane);
+}
+
+function actualizar(t){
+  for (const n of notes){
+    if (n.estado === "espera" && t - n.t > MISS){ n.estado = "hecha"; registrar("Miss", n.lane); }
+    if (n.estado === "mantener" && t >= n.t + n.dur){
+      holdAt[n.lane] = null; n.estado = "hecha"; registrar(n.juicio, n.lane);
+    }
+  }
+  if (t > lastEnd + 2 && !finished) terminar();
+}
+
+function terminar(){
+  finished = true; running = false;
+  if (audio) audio.suspend();
+  const total = stats.Perfect + stats.Good + stats.Miss;
+  hud.innerHTML = "";
+  ctx2d.fillStyle = "rgba(11,16,32,.85)";
+  ctx2d.fillRect(0,0,innerWidth,innerHeight);
+  const cx = innerWidth/2, cy = innerHeight/2;
+  ctx2d.textAlign = "center"; ctx2d.fillStyle = "#fff";
+  ctx2d.font = "bold 40px system-ui"; ctx2d.fillText("Fin de la canción", cx, cy - 90);
+  ctx2d.font = "28px system-ui";
+  ctx2d.fillText("Puntaje: " + score, cx, cy - 30);
+  ctx2d.fillText("Perfect " + stats.Perfect + " · Good " + stats.Good + " · Fallo " + stats.Miss, cx, cy + 10);
+  ctx2d.fillText("Combo máximo: " + maxCombo + " de " + total, cx, cy + 50);
+  ctx2d.font = "22px system-ui";
+  ctx2d.fillText("Toca la pantalla para jugar de nuevo", cx, cy + 110);
+  canvas.onpointerdown = () => { canvas.onpointerdown = lanePointer; iniciar(); };
+}
+
+// ---- Dibujo ----
+function geometria(){
+  const w = innerWidth, h = innerHeight;
+  const ancho = Math.min(w, 560), x0 = (w - ancho) / 2;
+  const carril = ancho / 4, hitY = h * 0.82;
+  return {w, h, x0, carril, hitY};
+}
+
+function dibujar(t){
+  const g = geometria();
+  ctx2d.clearRect(0,0,g.w,g.h);
+  ctx2d.fillStyle = "#0b1020"; ctx2d.fillRect(0,0,g.w,g.h);
+
+  // carriles y línea de golpe
+  for (let i = 0; i < 4; i++){
+    ctx2d.fillStyle = pressed[i] ? "rgba(255,255,255,.12)" : "rgba(255,255,255,.04)";
+    ctx2d.fillRect(g.x0 + i*g.carril, 0, g.carril, g.h);
+  }
+  ctx2d.fillStyle = "#fff"; ctx2d.fillRect(g.x0, g.hitY - 2, g.carril*4, 4);
+
+  const pxPorSeg = (g.hitY) / TRAVEL;
+  for (const n of notes){
+    if (n.estado === "hecha") continue;
+    const dt = n.t - t;
+    if (dt > LOOK_AHEAD) continue;
+    const x = g.x0 + n.lane*g.carril + g.carril*0.1;
+    const ancho = g.carril*0.8;
+    const yCabeza = g.hitY - dt*pxPorSeg;
+    if (n.dur > 0){
+      const yFin = g.hitY - (n.t + n.dur - t)*pxPorSeg;
+      ctx2d.fillStyle = LANE_HUE[n.lane] + "88";
+      ctx2d.fillRect(x + ancho*0.35, yFin, ancho*0.3, yCabeza - yFin);
+    }
+    ctx2d.fillStyle = LANE_HUE[n.lane];
+    ctx2d.fillRect(x, yCabeza - 12, ancho, 24);
+  }
+
+  // destellos de juicio
+  const ahora = performance.now();
+  flashes = flashes.filter(f => ahora - f.t < 500);
+  ctx2d.textAlign = "center"; ctx2d.font = "bold 20px system-ui";
+  for (const f of flashes){
+    ctx2d.globalAlpha = 1 - (ahora - f.t) / 500;
+    ctx2d.fillStyle = "#fff";
+    ctx2d.fillText(f.texto, g.x0 + f.lane*g.carril + g.carril/2, g.hitY - 40);
+  }
+  ctx2d.globalAlpha = 1;
+  hud.textContent = score + " pts · combo " + combo + (mult > 1 ? " · x" + mult : "");
+}
+
+function bucle(){
+  if (!running && !finished) return;
+  const t = songTime();
+  if (running){ actualizar(t); dibujar(t); }
+  if (running) requestAnimationFrame(bucle);
+}
+
+// ---- Entrada: teclado, toque y ratón ----
+function carrilDeX(x){
+  const g = geometria();
+  const i = Math.floor((x - g.x0) / g.carril);
+  return (i >= 0 && i < 4) ? i : -1;
+}
+function lanePointer(e){
+  const lane = carrilDeX(e.clientX);
+  if (lane < 0) return;
+  e.preventDefault();
+  presionar(lane);
+  canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
+  canvas.dataset["p" + e.pointerId] = lane;
+}
+canvas.addEventListener("pointerdown", lanePointer);
+canvas.addEventListener("pointerup", e => {
+  const lane = canvas.dataset["p" + e.pointerId];
+  if (lane !== undefined) soltar(+lane);
+});
+canvas.addEventListener("pointercancel", e => {
+  const lane = canvas.dataset["p" + e.pointerId];
+  if (lane !== undefined) soltar(+lane);
+});
+
+addEventListener("keydown", e => {
+  if (e.repeat) return;
+  const i = LANE_KEYS.indexOf(e.key.toLowerCase());
+  if (i >= 0) presionar(i);
+});
+addEventListener("keyup", e => {
+  const i = LANE_KEYS.indexOf(e.key.toLowerCase());
+  if (i >= 0) soltar(i);
+});
+
+document.getElementById("empezar").onclick = iniciar;
+</script>
+</body>
+</html>
