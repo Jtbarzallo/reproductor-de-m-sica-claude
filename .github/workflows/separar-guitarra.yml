@@ -1,0 +1,38 @@
+name: Prueba separar guitarra (HT-Demucs 6)
+
+# Prueba de Acordes JAT: separa la canción de prueba (prueba/mezcla.flac) en
+# batería, bajo, voz, guitarra, piano y resto, y sube las partes a la descarga "prueba-guitarra".
+on:
+  push:
+    branches: [ prueba-separar-guitarra ]
+
+permissions:
+  contents: write
+
+jobs:
+  separar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Instalar Demucs
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q "numpy<2" torch==2.3.1 torchaudio==2.3.1 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q "numpy<2" demucs==4.0.1 soundfile
+      - name: Separar
+        run: |
+          ffmpeg -loglevel error -i prueba/mezcla.flac mezcla.wav
+          /usr/bin/time -v python -m demucs -n htdemucs_6s -o salida mezcla.wav 2>&1 | tail -25
+          ls -la salida/htdemucs_6s/mezcla
+          mkdir partes
+          for f in salida/htdemucs_6s/mezcla/*.wav; do ffmpeg -loglevel error -i "$f" "partes/$(basename "$f" .wav).flac"; done
+      - name: Subir
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete prueba-guitarra -R "${{ github.repository }}" -y --cleanup-tag 2>/dev/null || true
+          gh release create prueba-guitarra partes/*.flac -R "${{ github.repository }}" --latest=false --target prueba-separar-guitarra \
+            --title "Prueba: separar guitarra (HT-Demucs 6)" --notes "Partes separadas de la canción de prueba de Acordes JAT. No es una versión de la app."
