@@ -1,4 +1,4 @@
-package ec.jat.separador;
+package ec.jat.descargapistas;
 
 import ai.onnxruntime.*;
 import android.app.Activity;
@@ -36,7 +36,7 @@ import java.util.Date;
 import java.util.Locale;
 
 /**
- * Separador JAT: separa una canción del celular en 6 pistas
+ * Descargar Pistas JAT: separa una canción del celular en 6 pistas
  * (batería, bajo, otros, voces, guitarra, piano) con HT-Demucs 6s en ONNX.
  * Procesa por ventanas de ~7,8 s y escribe cada pista a disco para no saturar la memoria.
  */
@@ -72,7 +72,7 @@ public class MainActivity extends Activity {
         botonElegir.setOnClickListener(v -> elegirCancion());
 
         botonSeparar = new Button(this);
-        botonSeparar.setText("2. Separar pistas");
+        botonSeparar.setText("2. Descargar pistas");
         botonSeparar.setTextSize(18);
         botonSeparar.setEnabled(false);
         botonSeparar.setOnClickListener(v -> {
@@ -171,7 +171,7 @@ public class MainActivity extends Activity {
                 log("Promedio por ventana: " + (sumaMs / cuentaVentanas) + " ms");
             }
             log("Listo en " + String.format(Locale.US, "%.1f", (System.currentTimeMillis() - inicio) / 60000.0)
-                    + " min. Pistas en Descargas/ReproductorJAT/Separador/" + carpeta());
+                    + " min. Pistas en Descargas/ReproductorJAT/Pistas/" + carpeta());
         } catch (Throwable t) {
             log("ERROR: " + t);
         } finally {
@@ -314,7 +314,7 @@ public class MainActivity extends Activity {
             ContentValues v = new ContentValues();
             v.put(MediaStore.Downloads.DISPLAY_NAME, pista + ".wav");
             v.put(MediaStore.Downloads.MIME_TYPE, "audio/wav");
-            v.put(MediaStore.Downloads.RELATIVE_PATH, "Download/ReproductorJAT/Separador/" + carpeta());
+            v.put(MediaStore.Downloads.RELATIVE_PATH, "Download/ReproductorJAT/Pistas/" + carpeta());
             v.put(MediaStore.Downloads.IS_PENDING, 1);
             Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
             if (uri == null) throw new IOException("No se pudo crear " + pista + ".wav");
@@ -391,7 +391,7 @@ public class MainActivity extends Activity {
 
     void guardarInforme() {
         try {
-            String nombre = "separador_informe_"
+            String nombre = "descarga_pistas_"
                     + new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date()) + ".txt";
             ContentValues valores = new ContentValues();
             valores.put(MediaStore.Downloads.DISPLAY_NAME, nombre);
