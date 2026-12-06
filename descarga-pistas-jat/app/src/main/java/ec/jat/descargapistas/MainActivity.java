@@ -43,9 +43,9 @@ import java.util.Locale;
 public class MainActivity extends Activity {
 
     static final String MODELO_URL =
-            "https://huggingface.co/adowu/htdemucs-6s-onnx/resolve/main/htdemucs_6s_fp16weights.onnx";
-    static final String MODELO_ARCHIVO = "htdemucs_6s_fp16weights.onnx";
-    static final int VENTANA = 343980; // muestras por ventana a 44,1 kHz (~7,8 s)
+            "https://huggingface.co/Andremi/audioweb-models/resolve/main/demucs_htdemucs_6s_s39_fp16w_ca.onnx";
+    static final String MODELO_ARCHIVO = "demucs_htdemucs_6s_s39_fp16w_ca.onnx";
+    int ventana = 171990; // se ajusta al tamaño de ventana que tenga el modelo (~3,9 s)
     static final int SR = 44100;
     static final String[] PISTAS = {"bateria", "bajo", "otros", "voces", "guitarra", "piano"};
     static final int PEDIR_AUDIO = 1;
@@ -138,7 +138,7 @@ public class MainActivity extends Activity {
         cuentaVentanas = 0;
         try {
             File modelo = new File(getFilesDir(), MODELO_ARCHIVO);
-            if (!modelo.exists() || modelo.length() < 130_000_000L) {
+            if (!modelo.exists() || modelo.length() < 100_000_000L) {
                 descargar(modelo);
             }
             log("Modelo listo: " + (modelo.length() / 1048576L) + " MB");
@@ -150,7 +150,9 @@ public class MainActivity extends Activity {
                 op.setIntraOpNumThreads(4);
                 try (OrtSession ses = env.createSession(modelo.getAbsolutePath(), op)) {
                     String entrada = ses.getInputInfo().keySet().iterator().next();
-                    log("Entrada del modelo: " + entrada);
+                    long[] forma = ((TensorInfo) ses.getInputInfo().get(entrada).getInfo()).getShape();
+                    if (forma.length == 3 && forma[2] > 0) ventana = (int) forma[2];
+                    log("Entrada del modelo: " + entrada + ", ventana de " + ventana + " muestras");
 
                     OutputStream[] salidas = new OutputStream[PISTAS.length];
                     for (int s = 0; s < PISTAS.length; s++) {
@@ -214,8 +216,8 @@ public class MainActivity extends Activity {
         codec.start();
 
         MediaCodec.BufferInfo info = new MediaCodec.BufferInfo();
-        float[] izq = new float[VENTANA];
-        float[] der = new float[VENTANA];
+        float[] izq = new float[ventana];
+        float[] der = new float[ventana];
         short[] fr = new short[8];
         int llenos = 0;
         long total = 0;
@@ -249,9 +251,9 @@ public class MainActivity extends Activity {
                             izq[llenos] = fr[0] / 32768f;
                             der[llenos] = (canales > 1 ? fr[1] : fr[0]) / 32768f;
                             llenos++;
-                            if (llenos == VENTANA) {
-                                procesarVentana(ses, env, entrada, izq, der, VENTANA, salidas);
-                                total += VENTANA;
+                            if (llenos == ventana) {
+                                procesarVentana(ses, env, entrada, izq, der, ventana, salidas);
+                                total += ventana;
                                 llenos = 0;
                             }
                         }
@@ -262,8 +264,8 @@ public class MainActivity extends Activity {
                 }
             }
             if (llenos > 0) {
-                Arrays.fill(izq, llenos, VENTANA, 0f);
-                Arrays.fill(der, llenos, VENTANA, 0f);
+                Arrays.fill(izq, llenos, ventana, 0f);
+                Arrays.fill(der, llenos, ventana, 0f);
                 procesarVentana(ses, env, entrada, izq, der, llenos, salidas);
                 total += llenos;
             }
@@ -277,12 +279,12 @@ public class MainActivity extends Activity {
 
     void procesarVentana(OrtSession ses, OrtEnvironment env, String entrada,
                          float[] izq, float[] der, int validos, OutputStream[] salidas) throws Exception {
-        FloatBuffer fb = FloatBuffer.allocate(2 * VENTANA);
+        FloatBuffer fb = FloatBuffer.allocate(2 * ventana);
         fb.put(izq);
         fb.put(der);
         fb.rewind();
         long t0 = System.currentTimeMillis();
-        try (OnnxTensor tensor = OnnxTensor.createTensor(env, fb, new long[]{1, 2, VENTANA});
+        try (OnnxTensor tensor = OnnxTensor.createTensor(env, fb, new long[]{1, 2, ventana});
              OrtSession.Result res = ses.run(Collections.singletonMap(entrada, tensor))) {
             Object val = res.iterator().next().getValue().getValue();
             if (!(val instanceof float[][][][])) {
@@ -378,7 +380,7 @@ public class MainActivity extends Activity {
                 }
             }
         }
-        if (temporal.length() < 130_000_000L) {
+        if (temporal.length() < 100_000_000L) {
             temporal.delete();
             throw new IOException("Descarga incompleta del modelo");
         }
