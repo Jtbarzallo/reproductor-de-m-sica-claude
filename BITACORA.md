@@ -51,6 +51,14 @@ Antes de cada cambio se revisa esta bitácora y la lista [MEJORAS.md](MEJORAS.md
 - "Tiempo real" de verdad (separar mientras suena) no es posible en el Redmi: Demucs tarda minutos por canción. Se separa y reconoce una vez por canción (en segundo plano) y luego se muestra en vivo.
 
 ---
+## 6 dic 2026 (madrugada, 2) — Mixer DJ: fundido nativo
+**Pedido de Jorge:** aplicar la mejora de transiciones (confía en el criterio de Claude).
+
+**Cambio:** `animarXF` programa la curva de volumen en los dos platos con `setValueCurveAtTime` y el audio la ejecuta solo. Un temporizador de 250 ms solo mueve la barra del crossfader. `aplicarXF` cancela cualquier fundido programado antes de actuar, así que mover el crossfader a mano lo interrumpe.
+
+**Límite de la prueba:** en el navegador de prueba no hay audio activo, así que no pude verificar los volúmenes; solo que la app carga y la animación mueve la barra. Falta probarlo en el teléfono.
+
+**Checklist:** 1) MEJORAS.md ✔ 2) fundido nativo ✔ 3) carga sin errores ✔ 4) subir a GitHub ✔ 5) pendiente: probar el fundido en el teléfono (volumen, interrupción con el crossfader)
 
 ## 6 dic 2026 (madrugada) — Mixer DJ: revisión de biblioteca con los dos platos
 **Diagnóstico de Jorge (v1.0.59):** `sincronizarApp` seguía corriendo (193 ms) con el plato B sonando, porque la condición solo miraba el plato principal. El fundido automático (`animarXF`, cada 40 ms) también aparece en tareas de 50 a 130 ms.

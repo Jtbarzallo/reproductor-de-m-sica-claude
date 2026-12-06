@@ -1682,6 +1682,7 @@ function aplicarXF(x){
   despertarAudio(); if(!gDeck) return;
   if(!mesaManual) tomarControl();
   const t = ctxA.currentTime;
+  gDeck.forEach(n => n.gain.cancelScheduledValues(t));   // corta un fundido automático que esté corriendo
   gDeck[0].gain.setTargetAtTime(Math.cos(x * Math.PI / 2), t, 0.015);
   gDeck[1].gain.setTargetAtTime(Math.sin(x * Math.PI / 2), t, 0.015);
   revisarPrincipal(x);
@@ -1697,15 +1698,26 @@ function revisarPrincipal(x){            // el plato que más suena pasa a ser e
   nuevaCancionEstereo(); mostrarActual(); pintarLista(); guardarEstado();
   if(flotAbierto()) cargarLetra();
 }
-function animarXF(hasta, seg){           // mueve el crossfader solo, poco a poco
+function animarXF(hasta, seg){           // mueve el crossfader solo: el audio lo hace el navegador (sin temporizador)
   clearInterval(xfAnim);
   const desde = +$('xf').value, t0 = Date.now();
-  xfAnim = setInterval(() => {
+  if(gDeck && ctxA){
+    despertarAudio(); if(!mesaManual) tomarControl();
+    const ahora = ctxA.currentTime, pasos = Math.max(2, Math.round(seg * 50));
+    const curvaA = new Float32Array(pasos), curvaB = new Float32Array(pasos);
+    for(let i = 0; i < pasos; i++){
+      const x = desde + (hasta - desde) * (i / (pasos - 1));
+      curvaA[i] = Math.cos(x * Math.PI / 2); curvaB[i] = Math.sin(x * Math.PI / 2);
+    }
+    gDeck[0].gain.cancelScheduledValues(ahora); gDeck[0].gain.setValueAtTime(gDeck[0].gain.value, ahora); gDeck[0].gain.setValueCurveAtTime(curvaA, ahora, seg);
+    gDeck[1].gain.cancelScheduledValues(ahora); gDeck[1].gain.setValueAtTime(gDeck[1].gain.value, ahora); gDeck[1].gain.setValueCurveAtTime(curvaB, ahora, seg);
+  }
+  xfAnim = setInterval(() => {           // solo mueve la barra del crossfader y el plato principal (no toca el audio)
     const p = Math.min(1, (Date.now() - t0) / (seg * 1000));
-    const x = desde + (hasta - desde) * p;
-    $('xf').value = x; aplicarXF(x);
-    if(p >= 1) clearInterval(xfAnim);
-  }, 80);   // cada 80 ms basta para un fundido suave y da tiempo al audio entre pasos
+    $('xf').value = desde + (hasta - desde) * p;
+    revisarPrincipal(desde + (hasta - desde) * p);
+    if(p >= 1){ clearInterval(xfAnim); xfAnim = null; }
+  }, 250);
 }
 async function cargarEnPlato(k, i){
   const c = lista[i]; if(!c) return;
