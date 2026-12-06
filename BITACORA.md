@@ -51,6 +51,15 @@ Antes de cada cambio se revisa esta bitácora y la lista [MEJORAS.md](MEJORAS.md
 - "Tiempo real" de verdad (separar mientras suena) no es posible en el Redmi: Demucs tarda minutos por canción. Se separa y reconoce una vez por canción (en segundo plano) y luego se muestra en vivo.
 
 ---
+## 6 dic 2026 — Separador JAT: prueba de velocidad (app nueva)
+**Pedido de Jorge:** crear una app independiente que separe voces y guitarra con el celular (canciones descargadas en el celular). Primero, medir si el celular puede.
+
+**Qué hace:** descarga una vez el modelo HT-Demucs 6 pistas (~136 MB), lo carga con ONNX Runtime y mide cuánto tarda un segmento de ~7,8 s. Escribe el informe en Descargas/ReproductorJAT (respaldo).
+
+**Límites conocidos:** no separa todavía. No pude verificar desde el entorno de desarrollo que el modelo descargue ni cuáles son sus entradas; la app lo informa al correr. El nombre del archivo del modelo en Hugging Face (htdemucs_6s_fp16weights.onnx) aún no está confirmado; si falla, el error lo dirá.
+
+**Checklist:** 1) MEJORAS.md ✔ 2) proyecto Gradle y código ✔ 3) workflow de compilación ✔ 4) subir a GitHub ✔ 5) pendiente: Jorge instala la app, corre la prueba y manda el informe
+
 ## 6 dic 2026 (madrugada, 4) — Revisión de posibles problemas futuros
 **Pedido de Jorge:** antes de instalar, buscar problemas futuros y corregirlos.
 

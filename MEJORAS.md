@@ -1,6 +1,7 @@
 # Lista de mejoras — Reproductor JAT
 
 ## Hechas
+- [x] 2026-12-06: Separador JAT (app nueva e independiente, carpeta separador-jat/): prueba de velocidad del modelo HT-Demucs 6 pistas en el celular; guarda el informe en Descargas/ReproductorJAT
 - [x] 2026-12-06: revisión de biblioteca con música: como mucho cada 15 min (antes, si sonaba música nunca se revisaba y no aparecían canciones nuevas); botón del mixer con texto corto para que no se corte en pantallas chicas
 - [x] 2026-12-06: Mixer DJ — el cambio de plato principal ocurre al terminar el fundido, no a mitad (el diagnóstico midió hasta 330 ms en ese cambio)
 - [x] 2026-12-06: Mixer DJ — el fundido automático del crossfader lo hace el audio (automatización de la Web Audio API), sin temporizador que mueva el volumen; el temporizador solo mueve la barra
