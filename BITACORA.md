@@ -51,6 +51,15 @@ Antes de cada cambio se revisa esta bitácora y la lista [MEJORAS.md](MEJORAS.md
 - "Tiempo real" de verdad (separar mientras suena) no es posible en el Redmi: Demucs tarda minutos por canción. Se separa y reconoce una vez por canción (en segundo plano) y luego se muestra en vivo.
 
 ---
+## 6 dic 2026 (mañana) — Separador JAT: separación real de pistas
+**Problema:** la prueba anterior se cerraba a la mitad, sin informe. Causa probable: se guardaba la canción entera en memoria como lista de objetos.
+
+**Cambio:** la app ahora separa la canción en 6 pistas (batería, bajo, otros, voces, guitarra, piano). Procesa por ventanas de ~7,8 s, escribe cada pista a disco y al final guarda los WAV en Descargas/ReproductorJAT/Separador/<canción>. Modelo: adowu/htdemucs-6s-onnx (fp16, 136 MB), entrada "mix" [1, 2, 343980].
+
+**Checklist:** 1) MEJORAS.md ✔ 2) código de separación por ventanas ✔ 3) URL del modelo confirmada en la fuente ✔ 4) subir a GitHub (pendiente de compilar) 5) pendiente: Jorge prueba con una canción de 44,1 kHz y manda el informe.
+
+**No verificado:** que la salida del modelo tenga forma [1, 6, 2, 343980]; si no, la app lo dice en pantalla.
+
 ## 6 dic 2026 — Separador JAT: prueba de velocidad (app nueva)
 **Pedido de Jorge:** crear una app independiente que separe voces y guitarra con el celular (canciones descargadas en el celular). Primero, medir si el celular puede.
 
