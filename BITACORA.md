@@ -25,6 +25,13 @@ Antes de cada cambio se revisa esta bitácora y la lista [MEJORAS.md](MEJORAS.md
 
 
 
+## 5 dic 2026 (noche, 8) — Mixer DJ: medir temporizadores
+**Diagnóstico de Jorge (v1.0.57):** muchas tareas largas (100 a 650 ms) con un plato sonando y también al cargar. La onda y el medidor ya no pasan de 20 ms, así que el cálculo que falta está en otro temporizador o evento.
+
+**Cambio:** se envuelve setInterval para anotar cada temporizador que tarde más de 30 ms, con el inicio de su código. Sin cambio de comportamiento.
+
+**Checklist:** 1) MEJORAS.md ✔ 2) envoltura de setInterval al inicio ✔ 3) prueba con temporizador lento detectado ✔ 4) subir a GitHub ✔ 5) pedirle a Jorge un diagnóstico nuevo
+
 ## 5 dic 2026 (noche, 7) — Mixer DJ: el diagnóstico ya no marca tareas largas
 **Diagnóstico de Jorge (v1.0.56):** desaparecieron las "TAREA LARGA de JavaScript", así que el trazo por banda quitó el cálculo pesado. Quedan cuadros lentos de 100 a 550 ms sin tarea de JavaScript: el tiempo se pierde al repintar la pantalla. También aparecieron saltos de posición del SYNC de hasta 0,41 s (plato B).
 

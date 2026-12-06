@@ -850,6 +850,19 @@
 <audio id="audio2" preload="auto"></audio>
 
 <script>
+// Diagnóstico: mide cada temporizador (setInterval) y anota los que tardan más de 30 ms
+(function(){
+  const original = window.setInterval;
+  window.setInterval = function(fn, ms, ...rest){
+    if(typeof fn !== 'function') return original.call(window, fn, ms, ...rest);
+    return original.call(window, function(...args){
+      const t = performance.now();
+      try{ return fn.apply(this, args); }
+      finally{ const d = performance.now() - t; if(d > 30 && window.diag) window.diag('TEMPORIZADOR tardó ' + Math.round(d) + ' ms: ' + fn.toString().slice(0, 70).replace(/\s+/g, ' ')); }
+    }, ms, ...rest);
+  };
+})();
+
 const $ = id => document.getElementById(id);
 const decks = [$('audio'), $('audio2')];
 let audio = decks[0];               // el que suena ahora (en modo DJ se alternan)
@@ -3388,6 +3401,7 @@ function dibujarOnda(cv, k){
 // --- Registro de diagnóstico del mixer (para encontrar las trabas) ---
 const DIAG_MAX = 600, diagLog = [], diagT0 = performance.now();
 let diagUltCuadro = 0, diagUltXf = 0;
+window.diag = function(msg){ diagLog.length >= DIAG_MAX && diagLog.shift(); diagLog.push(((performance.now() - diagT0) / 1000).toFixed(2) + ' s  ' + msg); };
 function diag(msg){
   if(diagLog.length >= DIAG_MAX) diagLog.shift();
   diagLog.push(((performance.now() - diagT0) / 1000).toFixed(2) + ' s  ' + msg);
