@@ -695,6 +695,7 @@
 <div id="mixer">
   <div class="mxCab"><button class="ib" id="mxCerrar" title="Cerrar">✕</button><h2>Mixer DJ</h2>
     <button class="mxZ" id="mxAuto" title="Igualar el tiempo solo al cargar una canción">🔗</button>
+    <button class="mxZ" id="mxDiag" title="Copiar el registro de diagnóstico del mixer">🩺 Copiar diagnóstico</button>
     <button class="mxZ" id="mxZmenos" title="Ver más tiempo">🔍−</button><button class="mxZ" id="mxZmas" title="Acercar">🔍+</button></div>
   <div class="mxInfo" id="mxInfoA"><span class="mxLetra mxA">A</span><div class="por"></div><div class="tx"><div class="mxT"></div><div class="mxAr"></div></div>
     <div class="der"><div class="mxBpm"></div><div><span class="mxTono"></span> <span id="mxTiempoA" class="mxTiempo"></span></div></div></div>
@@ -3382,9 +3383,29 @@ function dibujarOnda(cv, k){
   x.globalAlpha = 1; x.fillStyle = '#2bff5a'; x.fillRect(xP - dpr, 0, 3 * dpr, h);
   x.fillStyle = k ? '#f78166' : '#58a6ff'; x.font = `bold ${16 * dpr}px sans-serif`; x.textAlign = 'left'; x.fillText(LETRA_PLATO[k], 8 * dpr, 20 * dpr);
 }
+// --- Registro de diagnóstico del mixer (para encontrar las trabas) ---
+const DIAG_MAX = 600, diagLog = [], diagT0 = performance.now();
+let diagUltCuadro = 0, diagUltXf = 0;
+function diag(msg){
+  if(diagLog.length >= DIAG_MAX) diagLog.shift();
+  diagLog.push(((performance.now() - diagT0) / 1000).toFixed(2) + ' s  ' + msg);
+}
+function diagEstado(){
+  return decks.map((d, k) => `plato ${LETRA_PLATO[k]}: ${d.paused ? 'pausa' : 'suena'} t=${(d.currentTime || 0).toFixed(2)} vel=${(d.playbackRate || 1).toFixed(3)} vol=${gDeck && gDeck[k] ? gDeck[k].gain.value.toFixed(2) : '?'}`).join(' | ');
+}
+async function copiarDiag(){
+  const txt = 'Diagnóstico Mixer DJ · ' + new Date().toISOString() + '\n' + diagEstado() + '\n' + diagLog.join('\n');
+  try{ await navigator.clipboard.writeText(txt); toast('🩺 Diagnóstico copiado (' + diagLog.length + ' eventos). Pégalo en el chat'); }
+  catch(e){ const t = document.createElement('textarea'); t.value = txt; document.body.append(t); t.select(); try{ document.execCommand('copy'); toast('🩺 Diagnóstico copiado'); }catch(e2){ toast('No se pudo copiar'); } t.remove(); }
+}
+$('mxDiag').onclick = copiarDiag;
+
 function cuadroMixer(){
   if(!mixerAbierto) return;
   requestAnimationFrame(cuadroMixer);
+  const ahora = performance.now();
+  if(diagUltCuadro && ahora - diagUltCuadro > 100) diag('CUADRO LENTO: ' + Math.round(ahora - diagUltCuadro) + ' ms sin dibujar · ' + diagEstado());
+  diagUltCuadro = ahora;
   for(const k of [0, 1]){
     const c = enPlato[k];
     if(c !== mxPintado[k]){
@@ -3433,7 +3454,10 @@ function velocidadSync(k){
 function alinear(k){
   const f = faseObjetivo(k); if(!f) return;
   const t = f.g.f + f.obj * f.g.p, d = decks[k];
-  if(t >= 0 && t < (d.duration || 0) - 1) d.currentTime = t + (d.paused ? 0 : 0.012);
+  if(t >= 0 && t < (d.duration || 0) - 1){
+    diag('SALTO plato ' + LETRA_PLATO[k] + ': de ' + (d.currentTime || 0).toFixed(3) + ' a ' + (t + (d.paused ? 0 : 0.012)).toFixed(3) + ' s (dif ' + (t - (d.currentTime || 0)).toFixed(3) + ' s)');
+    d.currentTime = t + (d.paused ? 0 : 0.012);
+  }
 }
 function hacerSync(k){
   despertarAudio(); if(!mesaManual) tomarControl();
@@ -3614,7 +3638,8 @@ $('mxZmenos').onclick = () => { mxSeg = Math.min(60, mxSeg * 1.5); };
   });
   mxEl(k, '.mxVel').addEventListener('change', () => { mxVelArr[k] = false; });
 });
-$('mxXf').addEventListener('input', e => { mxXfArr = true; clearInterval(xfAnim); xfAnim = null; $('xf').value = e.target.value; aplicarXF(+e.target.value); });
+$('mxXf').addEventListener('input', e => { mxXfArr = true; clearInterval(xfAnim); xfAnim = null; $('xf').value = e.target.value; aplicarXF(+e.target.value);
+  if(performance.now() - diagUltXf > 500){ diagUltXf = performance.now(); diag('crossfader ' + (+e.target.value).toFixed(2) + ' · ' + diagEstado()); } });
 $('mxXf').addEventListener('change', () => { mxXfArr = false; });
 $('mxXfA').onclick = () => { clearInterval(xfAnim); xfAnim = null; animarXF(0, 0.4); };
 $('mxXfC').onclick = () => { clearInterval(xfAnim); xfAnim = null; animarXF(0.5, 0.4); };

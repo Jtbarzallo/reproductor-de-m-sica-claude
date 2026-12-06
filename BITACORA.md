@@ -25,6 +25,13 @@ Antes de cada cambio se revisa esta bitácora y la lista [MEJORAS.md](MEJORAS.md
 
 
 
+## 5 dic 2026 (noche, 2) — Mixer DJ: registro de diagnóstico
+**Pedido de Jorge:** copiar diagnóstico para encontrar la traba (la mejora de la traba anterior no bastó).
+
+**Qué hace:** botón 🩺 en la cabecera del Mixer. Registra con hora: saltos de posición del SYNC (de qué a qué), cuadros de más de 100 ms y el crossfader con el estado de cada plato. Guarda los últimos 600 eventos en memoria (no se guarda en disco ni se envía a ningún lado; solo se copia al portapapeles cuando se pulsa).
+
+**Checklist:** 1) MEJORAS.md ✔ 2) registro y botón en index.html ✔ 3) carga sin errores en navegador de prueba ✔ 4) subir a GitHub ✔ 5) pedirle a Jorge que mezcle, copie y pegue el diagnóstico
+
 ## 5 dic 2026 (noche) — Mixer DJ: audio que se traba
 **Reporte de Jorge (por voz):** el volumen ya quedó bien; el problema es que el audio se traba.
 

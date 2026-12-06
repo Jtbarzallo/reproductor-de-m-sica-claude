@@ -1,6 +1,7 @@
 # Lista de mejoras — Reproductor JAT
 
 ## Hechas
+- [x] 2026-12-05: Mixer DJ — 🩺 Copiar diagnóstico: registra con hora cada salto de posición del SYNC, cada cuadro lento (>100 ms), y el crossfader con el estado de los platos; copia todo al portapapeles para revisar las trabas
 - [x] Modo DJ "de verdad" (13 nov): une los golpes (iguala velocidad sin cambiar el tono y entra en el golpe), termina la mezcla antes de que la canción baje sola, iguala el volumen, y en aleatorio elige la siguiente con velocidad parecida
 - [x] Ecualizador de 5 barras con ajustes listos y tope para que no sature (13 nov); queda guardado y va en el respaldo
 - [x] Clasificación "Mezcla DJ": mezclables / no mezclables y grupos por velocidad (13 nov)
