@@ -1,6 +1,7 @@
 # Lista de mejoras — Reproductor JAT
 
 ## Hechas
+- [x] 2026-12-06: Descargar Pistas JAT (app nueva, carpeta descarga-pistas-jat/, paquete ec.jat.descargapistas): separa la canción en 6 pistas y las guarda en Descargas/ReproductorJAT/Pistas
 - [x] 2026-12-06: Separador JAT (app nueva e independiente, carpeta separador-jat/): separa la canción en 6 pistas con HT-Demucs 6s en el celular; escribe cada pista a disco por ventanas; guarda informe en Descargas/ReproductorJAT
 - [x] 2026-12-06: revisión de biblioteca con música: como mucho cada 15 min (antes, si sonaba música nunca se revisaba y no aparecían canciones nuevas); botón del mixer con texto corto para que no se corte en pantallas chicas
 - [x] 2026-12-06: Mixer DJ — el cambio de plato principal ocurre al terminar el fundido, no a mitad (el diagnóstico midió hasta 330 ms en ese cambio)

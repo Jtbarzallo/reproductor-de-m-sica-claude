@@ -51,6 +51,13 @@ Antes de cada cambio se revisa esta bitácora y la lista [MEJORAS.md](MEJORAS.md
 - "Tiempo real" de verdad (separar mientras suena) no es posible en el Redmi: Demucs tarda minutos por canción. Se separa y reconoce una vez por canción (en segundo plano) y luego se muestra en vivo.
 
 ---
+## 6 dic 2026 (mañana, 2) — Descargar Pistas JAT (app nueva)
+**Pedido de Jorge:** una app nueva solo para descargar las pistas, no para probar el celular.
+
+**Qué hace:** misma separación de 6 pistas que Separador JAT, con otro nombre y otro paquete (ec.jat.descargapistas) para que no choque con la app de prueba. Guarda en Descargas/ReproductorJAT/Pistas/<canción>.
+
+**Checklist:** 1) MEJORAS.md ✔ 2) proyecto nuevo copiado y renombrado ✔ 3) workflow descarga-pistas.yml ✔ 4) subir a GitHub ✔ 5) pendiente: compilar y que Jorge instale y pruebe.
+
 ## 6 dic 2026 (mañana) — Separador JAT: separación real de pistas
 **Problema:** la prueba anterior se cerraba a la mitad, sin informe. Causa probable: se guardaba la canción entera en memoria como lista de objetos.
 
