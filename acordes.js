@@ -733,6 +733,95 @@ function pasajes(on, nT, seg){
   }
   return junto;
 }
+// ---------- 🎸 Técnica en toda la canción: rasgueo / punteo / arpegio (dic 2026) ----------
+// Con los mismos ataques de Basic Pitch. Un rasgueo es un grupo de 3+ notas que empiezan casi juntas
+// (en menos de ~0,1 s); su dirección sale del orden: si las graves suenan primero es ↓ (abajo), si las agudas, ↑.
+// Notas sueltas: arpegio si casi todas son del acorde y saltan entre cuerdas; punteo si van de a pasos (melodía).
+// Salida: {tramos: [[t0, t1, 'rasgueo'|'punteo'|'arpegio'], …], golpes: [[t, 'D'|'U'], …]}
+function eventosTecnica(on, nT, suave){
+  const ev = [];
+  for(let t = 1; t < nT - 1; t++) for(let f = 0; f < 88; f++){
+    const v = on[t * 88 + f];
+    if(v >= 90 && v > on[(t - 1) * 88 + f] && v >= on[(t + 1) * 88 + f]) ev.push([t, f, v]);
+  }
+  const grupos = [];
+  for(const e of ev){ const g = grupos[grupos.length - 1]; if(g && e[0] - g[0][0] <= 9 && e[0] - g[g.length - 1][0] <= 4) g.push(e); else grupos.push([e]); }
+  const notas = [], golpes = [];
+  for(const g of grupos){
+    // una nota sola trae "ecos" (octava, quinta) en el mismo instante; un rasgueo reparte sus notas en varios instantes
+    const fuertes = g.filter(e => e[2] >= 140);
+    if(!fuertes.length) continue;
+    const cuadros = new Set(fuertes.map(e => e[0]));
+    const ancho = fuertes[fuertes.length - 1][0] - fuertes[0][0];
+    const t = tiempoCuadro(g[0][0]);
+    if(suave ? (cuadros.size >= 2 || fuertes.length >= 4) : (cuadros.size >= 3 && ancho >= 3)){
+      // dirección: en cada instante, la nota más grave que entra; si van subiendo de tono es ↓ (de la 6.ª a la 1.ª)
+      const pri = [...cuadros].sort((x, y) => x - y).map(k => Math.min(...fuertes.filter(e => e[0] === k).map(e => e[1])));
+      let sube = 0, baja = 0; for(let k = 1; k < pri.length; k++){ if(pri[k] > pri[k - 1]) sube++; else if(pri[k] < pri[k - 1]) baja++; }
+      // además, el ↓ casi siempre trae las cuerdas graves (6.ª y 5.ª) y el ↑ solo las agudas
+      const grave = Math.min(...fuertes.map(e => e[1])) + 21;
+      const pts = (sube - baja) + (grave <= 47 ? 1.5 : grave >= 52 ? -1.5 : 0);
+      golpes.push([t, pts < 0 ? 'U' : 'D']);
+    } else {
+      let b = fuertes[0]; for(const e of fuertes) if(e[2] > b[2]) b = e;
+      notas.push([tiempoCuadro(b[0]), b[1] + 21]);
+    }
+  }
+  notas.sort((a, b) => a[0] - b[0]);
+  return {notas, golpes};
+}
+function tecnicas(on, nT, seg){
+  seg = seg || [];
+  const {notas, golpes} = eventosTecnica(on, nT), suave = eventosTecnica(on, nT, true);
+  const dur = tiempoCuadro(nT), PASO = 0.25, V = 1.5, et = [];
+  const cuenta = (L, t) => { let k = 0; for(const x of L){ if(x[0] > t + V) break; if(x[0] >= t - V) k++; } return k; };
+  let iN = 0, iG = 0;
+  for(let t = 0; t < dur; t += PASO){
+    while(iN < notas.length && notas[iN][0] < t - V) iN++;
+    while(iG < golpes.length && golpes[iG][0] < t - V) iG++;
+    const ns = []; for(let k = iN; k < notas.length && notas[k][0] <= t + V; k++) ns.push(notas[k]);
+    let nG = 0; for(let k = iG; k < golpes.length && golpes[k][0] <= t + V; k++) nG++;
+    let tipo = '';
+    const gS = cuenta(suave.golpes, t), nS = cuenta(suave.notas, t);
+    if(nG >= 2 && (nG >= ns.length * 0.4 || gS >= nS * 1.5)) tipo = 'rasgueo';
+    else if(ns.length >= 3){
+      let pasos = 0, saltos = 0, enAc = 0, conAc = 0;
+      for(let k = 1; k < ns.length; k++){ const d0 = Math.abs(ns[k][1] - ns[k - 1][1]) % 12, d = Math.min(d0, 12 - d0); if(d >= 1 && d <= 2) pasos++; else if(d >= 3) saltos++; }
+      for(const n of ns){ const to = tonosAcorde(acordeEn(seg, n[0])); if(to){ conAc++; if(to.includes(n[1] % 12)) enAc++; } }
+      const pcs = new Set(ns.map(n => n[1] % 12)).size;
+      const rP = pasos / Math.max(1, ns.length - 1), rS = saltos / Math.max(1, ns.length - 1);
+      const delAc = conAc ? enAc / conAc : (pcs <= 4 ? 0.8 : 0.4);
+      tipo = (rP < 0.45 && rS >= 0.45 && delAc >= 0.65) ? 'arpegio' : 'punteo';
+    }
+    et.push(tipo);
+  }
+  // suavizar: el tipo que más se repite alrededor (±1 s)
+  const W = 4, liso = et.map((_, i) => {
+    const c = {}; for(let k = Math.max(0, i - W); k <= Math.min(et.length - 1, i + W); k++) c[et[k]] = (c[et[k]] || 0) + 1;
+    let m = et[i]; for(const k in c) if(c[k] > (c[m] || 0)) m = k; return m;
+  });
+  let tramos = [];
+  for(let i = 0; i < liso.length; i++){
+    const u = tramos[tramos.length - 1], t0 = i * PASO;
+    if(u && u[2] === liso[i]) u[1] = t0 + PASO; else tramos.push([t0, t0 + PASO, liso[i]]);
+  }
+  // tramos muy cortos (menos de 2 s) se juntan con el vecino
+  for(let pas = 0; pas < 3; pas++){
+    const out = [];
+    for(let i = 0; i < tramos.length; i++){
+      const x = tramos[i];
+      if(x[1] - x[0] < 2 && x[2] && out.length && i < tramos.length - 1 && out[out.length - 1][2] === tramos[i + 1][2]){ out[out.length - 1][1] = tramos[i + 1][1]; i++; continue; }
+      const u = out[out.length - 1];
+      if(u && u[2] === x[2]) u[1] = x[1]; else out.push(x.slice());
+    }
+    tramos = out;
+  }
+  tramos = tramos.filter(x => x[2]).map(x => [Math.round(x[0] * 100) / 100, Math.round(x[1] * 100) / 100, x[2]]);
+  // dentro de las partes de rasgueo se buscan los golpes con una regla más suave (los ↑ tocan menos cuerdas y más rápido)
+  const ras = tramos.filter(x => x[2] === 'rasgueo');
+  const g2 = eventosTecnica(on, nT, true).golpes.filter(g => ras.some(x => g[0] >= x[0] - 0.2 && g[0] <= x[1] + 0.2));
+  return {tramos, golpes: g2.map(g => [Math.round(g[0] * 100) / 100, g[1]])};
+}
 // dónde tocar cada nota en la guitarra (cuerda 0 = 6.ª grave … 5 = 1.ª aguda), cerca de donde va la mano
 function digitar(notas){
   let mano = null; const res = [];
@@ -754,6 +843,6 @@ function nombreNota(m){ return NOTA_ES[((m % 12) + 12) % 12] + (Math.floor(m / 1
 const LISTA = [];   // todos los acordes que se pueden elegir al corregir
 for(const t of ['', 'm', '7']) for(const r of NOM) LISTA.push(r + t);
 
-raiz.AcordesJAT = {pasajes, lineaNotas, digitar, nombreNota, tiempoCuadro, SONIDOS, analizarGolpes, compas, cercano, CUERDAS, cuerdaPulsada, Guitarra, PATRONES, analizar, diagrama, forma, transportar, simplificar, mejorCejilla, partes, NOM, LISTA, FORMAS};
+raiz.AcordesJAT = {pasajes, tecnicas, lineaNotas, digitar, nombreNota, tiempoCuadro, SONIDOS, analizarGolpes, compas, cercano, CUERDAS, cuerdaPulsada, Guitarra, PATRONES, analizar, diagrama, forma, transportar, simplificar, mejorCejilla, partes, NOM, LISTA, FORMAS};
 if(typeof module !== 'undefined') module.exports = raiz.AcordesJAT;
 })(typeof window !== 'undefined' ? window : globalThis);

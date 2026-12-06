@@ -289,6 +289,16 @@
   .acVoz .bar{height:12px;background:#232631;border-radius:6px;margin-top:10px;overflow:hidden;display:none}
   .acVoz .bar i{display:block;height:100%;width:0;background:#22c55e;transition:width .4s}
   .acVoz .nota{font-size:16px;color:#cfe9d9;margin-top:8px;line-height:1.4}
+  #acTec{margin-top:10px;background:#0f1a2a;border:2px solid #24324d;border-radius:18px;padding:10px 12px}
+  #acTecAhora{font-size:30px;font-weight:900;text-align:center;line-height:1.25;min-height:40px}
+  #acTecAhora small{display:block;font-size:17px;font-weight:700;color:#aab0bd}
+  #acTecAhora .fl{display:inline-block;min-width:34px;margin:0 2px;color:#475569;font-size:30px;font-weight:900}
+  #acTecAhora .fl.ya{color:#ffd166}
+  #acTecFranja{position:relative;height:34px;border-radius:10px;overflow:hidden;background:#1e293b;margin-top:8px;cursor:pointer}
+  #acTecFranja i{position:absolute;top:0;bottom:0}
+  #acTecFranja b{position:absolute;top:-2px;bottom:-2px;width:4px;background:#fff;border-radius:2px;box-shadow:0 0 4px #000}
+  #acTecLey{display:flex;justify-content:center;gap:14px;font-size:16px;font-weight:700;margin-top:6px;color:#cbd5e1;flex-wrap:wrap}
+  #acTecLey span::before{content:'';display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:5px;vertical-align:-2px;background:var(--c)}
   .pasaje{background:#151c2b;border:2px solid #24324d;border-radius:14px;padding:12px;margin-top:12px}
   .pasaje.ahora{border-color:#60a5fa;background:#18243a}
   .pasaje .pt{font-size:19px;font-weight:800;line-height:1.3}
@@ -757,6 +767,11 @@
       <div id="acAhora"></div>
       <div id="acDesp"><div class="et">SIGUE</div><div id="acSig"></div><div id="acFalta"></div><div id="acCuenta"><i></i></div></div>
     </div>
+    <div id="acTec" style="display:none">
+      <div id="acTecAhora"></div>
+      <div id="acTecFranja" title="Toca para ir a esa parte"></div>
+      <div id="acTecLey"><span style="--c:#f59e0b">Rasgueo</span><span style="--c:#60a5fa">Arpegio</span><span style="--c:#c084fc">Punteo</span></div>
+    </div>
     <div id="acLetra"><div class="cab"><span>🎤 LETRA CON ACORDES</span><span><button id="acLetM">A−</button> <button id="acLetP">A+</button></span></div><div id="acLetTx"></div></div>
     <input id="acBarra" type="range" min="0" max="0" step="0.1" value="0">
     <div id="acTiempos"><span id="acTA">0:00</span><span id="acTT">0:00</span></div>
@@ -810,8 +825,8 @@
       <div class="acToque">👆 Toca cualquier dibujo de acorde para escuchar cómo suena</div>
     </div>
     <div class="acVoz" id="acPasCaja" style="border-color:#60a5fa;background:#0f1a2a">
-      <div class="tit">🎼 Arpegios y escalas</div>
-      <div class="nota" id="acPasNota">Busca en la canción las partes donde la guitarra toca nota por nota: escalas, arpegios y punteos, y te muestra dónde tocarlas.</div>
+      <div class="tit">🎸 Cómo toca la guitarra: rasgueo, punteo y arpegios</div>
+      <div class="nota" id="acPasNota">Escucha la guitarra y marca en toda la canción dónde rasguea (con ↓↑), dónde puntea y dónde hace arpegios; además te muestra las escalas y dónde tocarlas.</div>
       <div class="bar" id="acPasBarra"><i></i></div>
       <button class="grande" id="acPasBtn">🔍 Reconocer arpegios y escalas</button>
       <div id="acPasLista"></div>
@@ -4637,6 +4652,7 @@ function acVozPreparar(c){
   acVoz.estado = 'nada'; acVoz.p = 0; acVoz.txt = '';
   try{ acGtPreparar(c); }catch(e){}
   try{ acPasPintar(); }catch(e){}
+  try{ acTecPintar(); }catch(e){}
   if(c && APP && c.mid){
     try{
       const e = JSON.parse(AndroidJAT.vozEstado(acVoz.clave));
@@ -4830,7 +4846,7 @@ function acPasPintar(){
   if(!APP){ btn.textContent = '📱 Funciona en la app del celular'; lis.innerHTML = ''; return; }
   if(acPas.trabajando){ btn.textContent = '⏳ Escuchando las notas… ' + Math.round(acPas.p * 100) + ' %'; return; }
   const conG = (() => { try{ return AndroidJAT.hayGuitarra(acVozClave(acCanc)); }catch(e){ return false; } })();
-  btn.textContent = P ? '🔄 Volver a reconocer' : '🔍 Reconocer arpegios y escalas';
+  btn.textContent = P ? '🔄 Volver a reconocer' : '🔍 Reconocer rasgueo, punteo y arpegios';
   nota.textContent = P ? (P.lista.length ? `Encontré ${P.lista.length} parte${P.lista.length > 1 ? 's' : ''} nota por nota` + (P.fuente === 'guitarra' ? ' (en la guitarra separada).' : ' (en la canción completa).') + ' Toca una para ir a esa parte.'
       : 'No encontré partes nota por nota en esta canción (puede ser solo rasgueo).' + (P.fuente !== 'guitarra' ? ' Si separas la guitarra primero, sale más exacto.' : ''))
     : 'Busca las partes donde la guitarra toca nota por nota: escalas, arpegios y punteos, y te muestra dónde tocarlas.' + (conG ? ' Usará la guitarra separada (más exacto).' : ' Sale más exacto si primero separas la guitarra (arriba).');
@@ -4904,11 +4920,72 @@ window.notasAviso = async o => {
     const lis = AcordesJAT.pasajes(on, nT, c.acordes.seg || []);
     lis.forEach(p => { p.t0 = Math.round(p.t0 * 100) / 100; p.t1 = Math.round(p.t1 * 100) / 100; p.notas = p.notas.map(n => [Math.round(n[0] * 100) / 100, n[1]]); });
     c.acordes.pasajes = {v: 1, fuente: o.fuente, lista: lis};
+    acTecCalcular(c, on, nT, o.fuente);
     guardarCancion(c); guardarEstado();
     toast(lis.length ? `🎼 Encontré ${lis.length} parte${lis.length > 1 ? 's' : ''} nota por nota` : '🎼 No encontré partes nota por nota');
   }catch(e){ toast('⚠ No se pudo leer el resultado'); }
-  acPasPintar();
+  acPasPintar(); acTecPintar();
 };
+/* ---- 🎸 Técnica en vivo: rasgueo (↓↑) / arpegio / punteo, con la guitarra separada (Demucs) + notas (Basic Pitch) ---- */
+const TEC = {rasgueo: {c: '#f59e0b', t: '🎸 Rasgueo'}, arpegio: {c: '#60a5fa', t: '🎶 Arpegio'}, punteo: {c: '#c084fc', t: '🎵 Punteo'}};
+function acTecCalcular(c, on, nT, fuente){
+  const r = AcordesJAT.tecnicas(on, nT, c.acordes.seg || []);
+  c.acordes.tecnica = {v: 1, fuente, tramos: r.tramos, golpes: r.golpes};
+}
+// canciones que se reconocieron antes de tener la técnica: se saca del archivo de notas que ya está en el celular
+const acTecEnCurso = new Set();
+async function acTecAsegurar(c){
+  const a = c && c.acordes; if(!APP || !a || !a.pasajes || a.tecnica || acTecEnCurso.has(c.id)) return;
+  acTecEnCurso.add(c.id);
+  try{
+    const r = await fetch('/notas/' + acVozClave(c)); if(!r.ok) return;
+    const buf = await r.arrayBuffer(), nT = new DataView(buf).getInt32(0, true);
+    acTecCalcular(c, new Uint8Array(buf, 4, nT * 88), nT, a.pasajes.fuente);
+    guardarCancion(c); guardarEstado();
+    if(acCanc === c) acTecPintar();
+  }catch(e){} finally { acTecEnCurso.delete(c.id); }
+}
+function acTecPintar(){
+  const caja = $('acTec'), T = acCanc && acCanc.acordes && acCanc.acordes.tecnica;
+  if(!caja) return;
+  if(!T){ caja.style.display = 'none'; acTecAsegurar(acCanc); return; }
+  caja.style.display = '';
+  const dur = (audio.duration && isFinite(audio.duration) && acCanc === lista[actual]) ? audio.duration : (T.tramos.length ? T.tramos[T.tramos.length - 1][1] : 1);
+  const fr = $('acTecFranja'); fr.innerHTML = '';
+  for(const [t0, t1, tipo] of T.tramos){
+    const i = document.createElement('i'); i.style.left = (100 * t0 / dur) + '%'; i.style.width = (100 * (t1 - t0) / dur) + '%'; i.style.background = (TEC[tipo] || {}).c || '#334155';
+    fr.append(i);
+  }
+  fr.append(document.createElement('b'));
+  fr.dataset.dur = dur;
+  acTecVivo(true);
+}
+$('acTecFranja').onclick = ev => {
+  if(!acCanc || (!acPr && acCanc !== lista[actual])) return;
+  const r = ev.currentTarget.getBoundingClientRect(), dur = +ev.currentTarget.dataset.dur || 0;
+  acIr(Math.max(0, Math.min(dur, (ev.clientX - r.left) / r.width * dur)));
+};
+var acTecUlt = '';
+function acTecVivo(forzar){
+  const T = acCanc && acCanc.acordes && acCanc.acordes.tecnica; if(!T) return;
+  const t = acTiempo();
+  const tr = T.tramos.find(x => t >= x[0] && t < x[1]);
+  let html;
+  if(!tr) html = '<span style="color:#64748b">— la guitarra no suena aquí —</span>';
+  else if(tr[2] === 'rasgueo'){
+    // los últimos golpes y los que vienen: ↓ abajo, ↑ arriba (el que acaba de sonar, en amarillo)
+    const G = T.golpes; let k = 0; while(k < G.length && G[k][0] <= t + 0.05) k++;
+    const vis = G.slice(Math.max(0, k - 4), k + 4).filter(g => g[0] >= tr[0] - 0.2 && g[0] <= tr[1] + 0.2);
+    const fl = vis.map(g => `<span class="fl${g[0] <= t + 0.05 ? ' ya' : ''}">${g[1] === 'U' ? '↑' : '↓'}</span>`).join('');
+    html = TEC.rasgueo.t + `<small>${fl || ''}</small>`;
+  } else html = TEC[tr[2]].t + `<small>${tr[2] === 'arpegio' ? 'nota por nota, del acorde' : 'melodía nota por nota'}</small>`;
+  const sig = T.tramos.find(x => x[0] > t + 0.1);
+  if(sig && (!tr || sig[0] - t < 6)) html += `<small>Luego: ${TEC[sig[2]].t} en ${Math.max(1, Math.round(sig[0] - t))} s</small>`;
+  if(forzar || html !== acTecUlt){ $('acTecAhora').innerHTML = html; acTecUlt = html; }
+  const fr = $('acTecFranja'), b = fr.lastElementChild, dur = +fr.dataset.dur || 1;
+  if(b && b.tagName === 'B') b.style.left = `calc(${(100 * t / dur).toFixed(2)}% - 2px)`;
+}
+setInterval(() => { if($('acordesP').classList.contains('ver')) acTecVivo(); }, 120);
 // marca el pasaje que está sonando
 setInterval(() => {
   const P = acCanc && acCanc.acordes && acCanc.acordes.pasajes; if(!P || !$('acordesP').classList.contains('ver')) return;
@@ -4920,7 +4997,9 @@ setInterval(() => {
 window.vozAviso = o => {
   if(!o) return;
   if(o.clave && o.clave === acGt.clave){
-    if(o.listo){ acGt.estado = 'listo'; acGtCargar(); toast('🎸 Guitarra separada: ya puedes usar «Solo la guitarra original»'); }
+    if(o.listo){ acGt.estado = 'listo'; acGtCargar(); toast('🎸 Guitarra separada: ya puedes usar «Solo la guitarra original»');
+      // con la guitarra sola, se reconoce de nuevo el rasgueo, punteo y arpegios (sale más exacto)
+      if(acCanc && 'g' + acVozClave(acCanc) === o.clave && !acPas.trabajando) setTimeout(() => { try{ $('acPasBtn').onclick(); }catch(e){} }, 800); }
     else if(o.error){ acGt.estado = 'nada'; toast('⚠ No se pudo separar la guitarra: ' + o.error); }
     else if(o.cancelado) acGt.estado = 'nada';
     else { acGt.estado = 'trabajando'; acGt.p = o.p || 0; acGt.txt = o.txt || ''; }

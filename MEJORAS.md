@@ -68,6 +68,7 @@
 - [x] 🗺 Ritmo JAT con notas de la guitarra: el juego carga un mapa de notas (botón «🗺 Mapa de notas»). El mapa sale de la guitarra separada con Basic Pitch: se elige un golpe fuerte cada 0.32 s como mínimo, carriles por tono y barras largas. Prueba con la guitarra de la pista de prueba: 123 notas jugables; jugador perfecto 123/123; jugador humano (±40 ms): 77 Perfect, 44 Good, 2 Miss
 - [x] 🎚 Mixer DJ: el audio se trababa al cargar o preparar un plato mientras sonaba la música. Causa: el análisis de la onda renderizaba la canción completa 3 veces y luego recorría todas las muestras en el hilo principal. Ahora se hace en un solo recorrido (resultado igual: correlación 0,98 a 0,99; 13 ms en vez de 98 ms en una pista de 78 s), y se deja respirar al audio antes del análisis de tono
 
+- [x] 🎸 Rasgueo / punteo / arpegio en vivo (6 dic): con la guitarra separada (HT-Demucs) y las notas (Basic Pitch) se marca toda la canción; cartel grande en Acordes con la técnica que suena y las flechas ↓↑ del rasgueo, "Luego: …", franja de colores para ir a cada parte; se reconoce solo al separar la guitarra; en el respaldo. Prueba: ~92 % de acierto en la técnica, ~80 % en ↓↑
 ## Pendientes / ideas
 - [ ] Deslizar hacia abajo para cerrar el reproductor completo
 - [ ] Pasar de canción deslizando la carátula a los lados (como Deezer)
@@ -89,6 +90,7 @@
 - [ ] Ritmo JAT (celular): probar con «No te vayas nunca» (Perales) y ajustar la detección de golpes; calibrar la latencia; cargar charts .chart; integrarlo al Reproductor JAT
 - [ ] Mixer DJ: confirmar en el celular que ya no se traba; si sigue, revisar guardarEstado() en cada movimiento del crossfader y el redibujado de la onda cada cuadro
 - [ ] Fingerstyle: la duración de cada nota (dur) aún no se usa; la nota suena hasta que su cuerda se vuelve a tocar
+- [ ] Rasgueo/punteo/arpegio: probar con canciones reales (Jorge avisa cuáles salen mal) y afinar ↓↑; más tipos (palm mute, rasgueo con dedos, bajo alternado)
 - [ ] Arpegios y escalas: probar con Hotel California real y afinar; mostrar tablatura; practicar el pasaje más lento con la canción
 - [ ] Rasgueo: ruidos de cuerda (púa, chirrido al cambiar, palm mute) y guitarra eléctrica limpia
 - [ ] Voces con WiFi: opción "solo mientras carga" si gasta mucha batería

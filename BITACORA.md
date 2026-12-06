@@ -25,6 +25,33 @@ Antes de cada cambio se revisa esta bitácora y la lista [MEJORAS.md](MEJORAS.md
 
 
 
+## 6 dic 2026 — 🎸 Rasgueo, punteo y arpegios en toda la canción (en vivo)
+**Pedido de Jorge:** procesar la guitarra separada para clasificar en tiempo real rasgueos, punteos y arpegios (con Demucs/Moises, Basic Pitch y el análisis de audio de Spotify).
+
+**Qué se hizo:**
+- `acordes.js` → `tecnicas(on, nT, seg)`: con los ataques de Basic Pitch (los mismos de «Arpegios y escalas») marca cada parte de la canción como rasgueo, arpegio o punteo, y cada golpe del rasgueo como ↓ o ↑.
+  - Rasgueo = grupo de notas que entran casi juntas pero en varios instantes seguidos (una nota sola trae "ecos" de octava/quinta en el mismo instante; por eso antes salía rasgueo en todo).
+  - ↓/↑ = si las notas van entrando de grave a agudo (↓) o al revés (↑), más si el golpe trae las cuerdas graves (↓) o solo las agudas (↑).
+  - Arpegio vs punteo = saltos entre notas del acorde (arpegio) o pasos de 1–2 semitonos (punteo). Las distancias se miden sin importar la octava porque el modelo a veces se equivoca de octava.
+  - Se suaviza con ventanas de ±1,5 s y los tramos de menos de 2 s se juntan con el vecino.
+- Pantalla de Acordes: cuadro nuevo debajo del acorde grande: cartel en vivo («🎸 Rasgueo ↓ ↓ ↑», «🎶 Arpegio», «🎵 Punteo», «Luego: … en N s») y franja de colores de toda la canción (tocarla lleva a esa parte).
+- El botón del cuadro azul ahora dice «🔍 Reconocer rasgueo, punteo y arpegios» y saca las dos cosas (técnica + escalas/arpegios).
+- Al terminar de separar la guitarra (HT-Demucs) se vuelve a reconocer solo, con la guitarra sola.
+- Canciones reconocidas antes: la técnica se saca sola del archivo de notas que ya está en el celular, sin volver a escuchar.
+- **Respaldo (regla fija):** la técnica queda en `acordes.tecnica` de cada canción, que ya va en el archivo de respaldo 💾 junto con los acordes.
+
+**Prueba** (`pruebas/tecnica_prueba.py` + `pruebas/tecnica_medir.js`): guitarra de prueba de ~89 s con grabaciones reales (FreePats acero) — rasgueo balada y rock, arpegios p-i-m-a, punteo pentatónico — pasada por el mismo Basic Pitch (nmp.onnx). 4 pistas (2 limpias, 2 con bajo y ruido colado como una separación imperfecta):
+- Técnica correcta: 94 %, 92 %, 88 %, 93 % del tiempo (promedio ~92 %).
+- Rasgueos hallados: 97–102 de 108; dirección ↓↑ correcta: 78–83 %.
+- Falta probar con canciones reales.
+
+**Lo que no se usó y por qué:**
+- Spotify «Audio Analysis/Audio Features»: Spotify los cerró para apps nuevas el 27 nov 2024 (responden 403).
+- Moises: servicio de pago por internet (hay que subir cada canción). La app ya separa en el celular con HT-Demucs, gratis y sin subir nada.
+- "Tiempo real" de verdad (separar mientras suena) no es posible en el Redmi: Demucs tarda minutos por canción. Se separa y reconoce una vez por canción (en segundo plano) y luego se muestra en vivo.
+
+---
+
 ## 6 dic 2026 (madrugada) — Mixer DJ: revisión de biblioteca con los dos platos
 **Diagnóstico de Jorge (v1.0.59):** `sincronizarApp` seguía corriendo (193 ms) con el plato B sonando, porque la condición solo miraba el plato principal. El fundido automático (`animarXF`, cada 40 ms) también aparece en tareas de 50 a 130 ms.
 
