@@ -5,6 +5,24 @@ Antes de cada cambio se revisa esta bitácora y la lista [MEJORAS.md](MEJORAS.md
 
 ---
 
+## 6 dic 2026 (tarde 2) — Mixer DJ: Android descomprime la canción; el audio no se queda dormido
+**Reporte de Jorge:** diagnóstico v2 del Mixer. Además: "a los pocos segundos se va la voz, desaparece el audio".
+
+**Lo que muestra el diagnóstico v2:** con solo el plato A sonando, cero cortes aunque hay tareas largas de JavaScript cada ~5 s (o sea: las tareas largas solas NO cortan el audio). Los cortes empiezan justo al arrancar el plato B (41,5 s) y duran ~7 s: los dos platos pierden ~30 % de cada segundo a la vez. Desde 49 s, con los dos sonando, ya no hay cortes. → No es tener dos canciones a la vez: es lo que se calcula al cargar B.
+
+**Causa:** al cargar un plato, la página descomprimía la canción ENTERA 3–4 veces (bordes con 2 pedazos + respaldo, onda, tono, velocidad), con decodeAudioData, en el mismo proceso que hace sonar la música.
+
+**Cambios:**
+- `Pcm.kt` (nuevo): Android descomprime cada canción una sola vez, de una en una, en un hilo de prioridad baja, a mono 11 025 Hz 16 bits; guarda las últimas 12 en caché. La página la pide con `AndroidJAT.pcmPedir/pcmEstado` y la lee en `/pcm/<id>`.
+- `audioCalculo(c, sr)` en index.html: onda, tono, velocidad (detectarBPM), acordes, golpes y bordes usan ese audio. Bordes: se recorta igual que antes (30 s del principio, 45 s del final). Si algo falla, vuelve al método anterior.
+- Audio dormido: `onstatechange` solo despertaba el audio si sonaba el plato principal; en el Mixer, con el principal en pausa y el otro sonando, el sonido podía desaparecer. Ahora mira todos los platos.
+
+**Checklist:** 1) MEJORAS.md ✔ 2) diagnóstico leído ✔ 3) Pcm.kt + puente ✔ 4) index.html (sintaxis revisada) ✔ 5) subir y compilar 6) Jorge prueba el Mixer y manda diagnóstico
+
+**Respaldo:** sin datos nuevos (la caché de audio se puede borrar: se vuelve a hacer sola).
+
+---
+
 ## 6 dic 2026 (tarde) — Mixer DJ: colchón de audio y cálculos en pedazos
 **Reporte de Jorge:** diagnóstico del Mixer con solo el plato A sonando y B en pausa.
 

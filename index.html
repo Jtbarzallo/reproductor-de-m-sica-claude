@@ -1099,7 +1099,9 @@ function armarAudio(){
       const gn = g(d === audio ? 1 : 0); f.connect(bajo); bajo.connect(gp); gp.connect(gn); gn.connect(entrada); gd.push(gn); gb.push(bajo); gPlato.push(gp);
     });
     gDeck = gd; gBajo = gb; ctxA = c;
-    c.onstatechange = () => { if(c.state !== 'running' && !audio.paused) c.resume().catch(() => {}); };
+    // si Android "duerme" el audio, se despierta si suena CUALQUIER plato (antes solo miraba el principal: en el Mixer, con
+    // el principal en pausa y el otro sonando, el sonido desaparecía)
+    c.onstatechange = () => { if(c.state !== 'running' && decks.some(d => !d.paused)) c.resume().catch(() => {}); };
     aplicarEstereo(true); aplicar8D(true); aplicarEQ(true);
   }catch(e){
     audioRoto = (e && e.message) || 'error';
@@ -1364,6 +1366,41 @@ document.querySelectorAll('#djChips button').forEach(b => b.onclick = () => {
   ponerDJ(+b.dataset.s);
 });
 async function decodificar(blob){ return await new OfflineAudioContext(1, 1, 44100).decodeAudioData(await blob.arrayBuffer()); }
+// Audio de una canción para los cálculos (onda, bordes, tono, velocidad, acordes).
+// En la app, Android la descomprime UNA vez, en segundo plano y con prioridad baja (Pcm.kt), a mono 11 025 Hz.
+// Antes la página la descomprimía entera 3–4 veces en el mismo proceso que suena: al cargar un plato la música se cortaba.
+const pcmCache = new Map();
+function audioCalculo(c, sr){
+  const normal = async () => new OfflineAudioContext(1, 1, sr).decodeAudioData(await (await archivoDe(c)).arrayBuffer());
+  let nativo = false; try{ nativo = !!(APP && c.mid && AndroidJAT.pcmPedir); }catch(e){}
+  if(!nativo) return normal();
+  const id = String(c.mid);
+  if(pcmCache.has(id)) return pcmCache.get(id);
+  const pr = (async () => {
+    AndroidJAT.pcmPedir(id);
+    for(let i = 0; ; i++){
+      const e = AndroidJAT.pcmEstado(id);
+      if(e === 'listo') break;
+      if(e === 'error' || (e === 'nada' && i > 3) || i > 1500) throw new Error('pcm');
+      await espera(i < 20 ? 150 : 400);
+    }
+    const r = await fetch('/pcm/' + id); if(!r.ok) throw new Error('pcm');
+    const i16 = new Int16Array(await r.arrayBuffer()), f = new Float32Array(i16.length);
+    let t = performance.now();
+    for(let i = 0; i < i16.length; i += 32768){
+      const fin = Math.min(i16.length, i + 32768);
+      for(let j = i; j < fin; j++) f[j] = i16[j] / 32768;
+      if(performance.now() - t > 8){ await cederPaso(); t = performance.now(); }
+    }
+    const buf = new AudioBuffer({length: Math.max(1, f.length), numberOfChannels: 1, sampleRate: 11025});
+    buf.copyToChannel(f, 0);
+    return buf;
+  })();
+  const seguro = pr.catch(() => { pcmCache.delete(id); return normal(); });
+  pcmCache.set(id, seguro);
+  while(pcmCache.size > 3) pcmCache.delete(pcmCache.keys().next().value);
+  return seguro;
+}
 function ventanasRMS(buf, ms = 50){
   const d = buf.getChannelData(0), d2 = buf.numberOfChannels > 1 ? buf.getChannelData(1) : null;
   const paso = Math.floor(buf.sampleRate * ms / 1000), out = [];
@@ -1450,7 +1487,15 @@ function prepararBordes(c){
       if(!dur || !isFinite(dur)) return;
       const cortable = /mp3|mpeg|ogg|opus|wav|flac/i.test(b.type + ' ' + c.nombre) && dur > 70;
       let cab, cola;
-      if(cortable){
+      try{
+        if(APP && c.mid && AndroidJAT.pcmPedir){
+          const todo = await audioCalculo(c, 44100), sr = todo.sampleRate;
+          // igual que antes: el principio (30 s) y el final (45 s) por separado
+          const pedazo = (a, z) => { a = Math.max(0, a); z = Math.min(todo.length, z); const x = new AudioBuffer({length: Math.max(1, z - a), numberOfChannels: 1, sampleRate: sr}); x.copyToChannel(todo.getChannelData(0).subarray(a, z), 0); return x; };
+          if(cortable){ cab = pedazo(0, 30 * sr); cola = pedazo(todo.length - 45 * sr, todo.length); } else cab = cola = todo;
+        }
+      }catch(e){ cab = cola = undefined; }
+      if(!cab && cortable){
         try{ cab = await decodificar(b.slice(0, Math.ceil(b.size * 30 / dur))); }catch(e){}
         try{ cola = await decodificar(b.slice(Math.floor(b.size * (1 - 45 / dur)))); }catch(e){}
       }
@@ -2414,12 +2459,13 @@ async function generoMB(artista){
 }
 // Ritmo: se analiza un pedazo de ~30 s del medio de la canción buscando los golpes del bajo/batería
 async function detectarBPM(c){
-  const b = await archivoDe(c);
-  const dur = await duracionDe(b);
   let buf = null;
+  try{ if(APP && c.mid && AndroidJAT.pcmPedir) buf = await audioCalculo(c, 22050); }catch(e){ buf = null; }
+  const b = buf ? null : await archivoDe(c);
+  const dur = buf ? buf.duration : await duracionDe(b);
   // se decodifica sin abrir otra salida de sonido (antes creaba un AudioContext real, que en el celular puede cortar la música)
   const ctx = new OfflineAudioContext(1, 1, 22050);
-  if(dur > 60 && /mp3|mpeg|ogg|opus|wav|flac/i.test(b.type + ' ' + c.nombre)){
+  if(!buf && dur > 60 && /mp3|mpeg|ogg|opus|wav|flac/i.test(b.type + ' ' + c.nombre)){
     const ini = Math.floor(b.size * 0.35), fin = Math.min(b.size, ini + Math.ceil(b.size * 32 / dur));
     try{ buf = await ctx.decodeAudioData(await b.slice(ini, fin).arrayBuffer()); }catch(e){ buf = null; }
   }
@@ -2459,8 +2505,7 @@ async function detectarBPM(c){
 let clasificando = false;
 // Tono de una canción sin calcular su onda (más liviano)
 async function tonoDe(c){
-  const b = await archivoDe(c);
-  const buf = await new OfflineAudioContext(1, 1, 11025).decodeAudioData(await b.arrayBuffer());
+  const buf = await audioCalculo(c, 11025);
   return detectarTono(buf);
 }
 // Mide sola, en segundo plano y de una en una, la velocidad (bpm) y el tono de las canciones que falten
@@ -3306,8 +3351,8 @@ function analizarOnda(c){
   const pr = (async () => {
     let res = null;
     try{
-      const SR = 11025, b = await archivoDe(c);
-      const buf = await new OfflineAudioContext(1, 1, SR).decodeAudioData(await b.arrayBuffer());
+      const SR = 11025;
+      const buf = await audioCalculo(c, SR);
       const len = buf.length, paso = Math.round(SR / ONDA_FPS), N = Math.floor(len / paso);
       // Energía de graves, medios y agudos en UN solo recorrido de la canción (antes eran 3 renderizados
       // completos + bucles, que trababan el audio al cargar un plato mientras sonaba la música)
@@ -4229,8 +4274,7 @@ function detectarAcordes(c, forzar){
   if(c.acordes && c.acordes.seg && !forzar) return Promise.resolve(c.acordes);
   if(acEnCurso.has(c.id)) return acEnCurso.get(c.id);
   const pr = (async () => {
-    const b = await archivoDe(c);
-    const buf = await new OfflineAudioContext(1, 1, 11025).decodeAudioData(await b.arrayBuffer());
+    const buf = await audioCalculo(c, 11025);
     let d = buf.getChannelData(0);
     if(buf.numberOfChannels > 1){                    // izquierda + derecha juntas
       const r = buf.getChannelData(1), m = new Float32Array(d.length);
@@ -5087,8 +5131,7 @@ async function acAsegurarGolpes(c){
   const a = c && c.acordes; if(!a || a.golpes || a.sinGolpes || acGolpesEnCurso.has(c.id)) return;
   acGolpesEnCurso.add(c.id);
   try{
-    const b = await archivoDe(c);
-    const buf = await new OfflineAudioContext(1, 1, 11025).decodeAudioData(await b.arrayBuffer());
+    const buf = await audioCalculo(c, 11025);
     let d = buf.getChannelData(0);
     if(buf.numberOfChannels > 1){ const r = buf.getChannelData(1), m = new Float32Array(d.length); for(let i = 0; i < d.length; i++) m[i] = (d[i] + r[i]) * 0.5; d = m; }
     const gol = await AcordesJAT.analizarGolpes(d, buf.sampleRate);

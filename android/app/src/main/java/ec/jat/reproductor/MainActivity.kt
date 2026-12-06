@@ -88,6 +88,12 @@ class MainActivity : Activity() {
             .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
             .addPathHandler("/musica/", WebViewAssetLoader.PathHandler { ruta -> abrirCancion(ruta) })
             .addPathHandler("/voz/", WebViewAssetLoader.PathHandler { ruta -> abrirVoz(ruta) })
+            // audio ya descomprimido por Android (Pcm.kt) para los cálculos de la página
+            .addPathHandler("/pcm/", WebViewAssetLoader.PathHandler { ruta ->
+                val id = ruta.trim('/').toLongOrNull()
+                val f = if (id != null) Pcm.archivo(this, id) else null
+                if (f != null && f.exists()) WebResourceResponse("application/octet-stream", null, f.inputStream()) else null
+            })
             .addPathHandler("/notas/", WebViewAssetLoader.PathHandler { ruta ->
                 val f = Notas.archivo(this, ruta.trim('/'))
                 if (f.exists()) WebResourceResponse("application/octet-stream", null, f.inputStream()) else null
@@ -336,6 +342,14 @@ class MainActivity : Activity() {
         fun vozWifi(activo: Boolean, lista: String) {
             try { VocesWifi.configurar(this@MainActivity, activo && SEPARAR_AQUI, lista) } catch (e: Exception) {}
         }
+
+        /** Pide a Android que descomprima la canción para los cálculos (en segundo plano, prioridad baja). */
+        @JavascriptInterface
+        fun pcmPedir(mid: String) { mid.toLongOrNull()?.let { Pcm.pedir(this@MainActivity, it) } }
+
+        /** "listo" | "trabajando" | "error" | "nada" */
+        @JavascriptInterface
+        fun pcmEstado(mid: String): String = mid.toLongOrNull()?.let { Pcm.estado(this@MainActivity, it) } ?: "error"
 
         /** ¿La separación corre dentro del Reproductor? (false: la hace la app aparte) */
         @JavascriptInterface
