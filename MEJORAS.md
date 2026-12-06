@@ -1,6 +1,7 @@
 # Lista de mejoras — Reproductor JAT
 
 ## Hechas
+- [x] 2026-12-06: Mixer DJ — el cambio de plato principal ocurre al terminar el fundido, no a mitad (el diagnóstico midió hasta 330 ms en ese cambio)
 - [x] 2026-12-06: Mixer DJ — el fundido automático del crossfader lo hace el audio (automatización de la Web Audio API), sin temporizador que mueva el volumen; el temporizador solo mueve la barra
 - [x] 2026-12-06: Mixer DJ — la revisión de la biblioteca no corre si suena cualquiera de los dos platos (antes solo miraba el principal); el fundido del crossfader avanza cada 80 ms (antes 40 ms)
 - [x] 2026-12-05: Mixer DJ — la revisión de la música del celular (cada minuto) no corre mientras el mixer está abierto o suena música; el diagnóstico la midió en 88 y 464 ms

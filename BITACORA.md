@@ -51,6 +51,13 @@ Antes de cada cambio se revisa esta bitácora y la lista [MEJORAS.md](MEJORAS.md
 - "Tiempo real" de verdad (separar mientras suena) no es posible en el Redmi: Demucs tarda minutos por canción. Se separa y reconoce una vez por canción (en segundo plano) y luego se muestra en vivo.
 
 ---
+## 6 dic 2026 (madrugada, 3) — Mixer DJ: cambio de principal al final del fundido
+**Diagnóstico de Jorge (v1.0.62):** el temporizador nuevo del fundido tardó hasta 328 ms justo cuando cambió el plato principal; cambiarlo a mitad del fundido era costoso.
+
+**Cambio:** el plato principal se cambia solo al terminar el fundido. El temporizador solo mueve la barra.
+
+**Checklist:** 1) MEJORAS.md ✔ 2) cambio en animarXF ✔ 3) carga y fundido sin errores en navegador de prueba ✔ 4) subir a GitHub ✔ 5) pendiente: probar en el teléfono y revisar las tareas largas sin identificar
+
 ## 6 dic 2026 (madrugada, 2) — Mixer DJ: fundido nativo
 **Pedido de Jorge:** aplicar la mejora de transiciones (confía en el criterio de Claude).
 

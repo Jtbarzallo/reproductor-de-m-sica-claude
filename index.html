@@ -1712,11 +1712,10 @@ function animarXF(hasta, seg){           // mueve el crossfader solo: el audio l
     gDeck[0].gain.cancelScheduledValues(ahora); gDeck[0].gain.setValueAtTime(gDeck[0].gain.value, ahora); gDeck[0].gain.setValueCurveAtTime(curvaA, ahora, seg);
     gDeck[1].gain.cancelScheduledValues(ahora); gDeck[1].gain.setValueAtTime(gDeck[1].gain.value, ahora); gDeck[1].gain.setValueCurveAtTime(curvaB, ahora, seg);
   }
-  xfAnim = setInterval(() => {           // solo mueve la barra del crossfader y el plato principal (no toca el audio)
+  xfAnim = setInterval(() => {           // solo mueve la barra del crossfader (no toca el audio)
     const p = Math.min(1, (Date.now() - t0) / (seg * 1000));
     $('xf').value = desde + (hasta - desde) * p;
-    revisarPrincipal(desde + (hasta - desde) * p);
-    if(p >= 1){ clearInterval(xfAnim); xfAnim = null; }
+    if(p >= 1){ clearInterval(xfAnim); xfAnim = null; revisarPrincipal(hasta); }   // el plato principal cambia solo al final (cambiarlo a mitad del fundido traba)
   }, 250);
 }
 async function cargarEnPlato(k, i){
