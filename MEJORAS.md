@@ -1,6 +1,7 @@
 # Lista de mejoras — Reproductor JAT
 
 ## Hechas
+- [x] 2026-12-05: Mixer DJ — la onda se dibuja con resolución máxima 1,5 (antes hasta 3 en celulares de alta densidad): menos píxeles que repintar en cada cuadro
 - [x] 2026-12-05: Mixer DJ — la onda se dibuja con un solo trazo por banda en vez de una barra por cada columna (el diagnóstico mostró 70 a 160 ms por dibujo en la onda A)
 - [x] 2026-12-05: Mixer DJ — el diagnóstico registra cada tarea de JavaScript que dura más de 50 ms (para separar si la traba es de cálculo o de dibujo en pantalla)
 - [x] 2026-12-05: Mixer DJ — el diagnóstico anota cuánto tarda la onda y el medidor estéreo cada vez que pasan de 20 ms (para encontrar lo que traba)

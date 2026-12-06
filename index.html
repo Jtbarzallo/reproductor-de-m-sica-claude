@@ -3336,7 +3336,7 @@ function pintarCompat(){
   cp.append(s1, s2);
 }
 function tamCanvas(cv){
-  const r = cv.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+  const r = cv.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 1.5);   // tope: menos píxeles que repintar en cada cuadro (la onda se ve igual)
   const w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
   if(cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; }
   return {w, h, dpr};

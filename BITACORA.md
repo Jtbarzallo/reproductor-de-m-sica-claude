@@ -25,6 +25,15 @@ Antes de cada cambio se revisa esta bitácora y la lista [MEJORAS.md](MEJORAS.md
 
 
 
+## 5 dic 2026 (noche, 7) — Mixer DJ: el diagnóstico ya no marca tareas largas
+**Diagnóstico de Jorge (v1.0.56):** desaparecieron las "TAREA LARGA de JavaScript", así que el trazo por banda quitó el cálculo pesado. Quedan cuadros lentos de 100 a 550 ms sin tarea de JavaScript: el tiempo se pierde al repintar la pantalla. También aparecieron saltos de posición del SYNC de hasta 0,41 s (plato B).
+
+**Cambio:** la onda se dibuja con resolución máxima 1,5 para repintar menos píxeles.
+
+**Pendiente:** revisar los saltos del SYNC (alinear con más suavidad) si Jorge confirma que se escuchan.
+
+**Checklist:** 1) MEJORAS.md ✔ 2) tope de resolución en tamCanvas ✔ 3) carga sin errores en navegador de prueba ✔ 4) subir a GitHub ✔ 5) pedirle a Jorge un nuevo diagnóstico
+
 ## 5 dic 2026 (noche, 6) — Mixer DJ: dibujo de la onda más rápido
 **Diagnóstico de Jorge (v1.0.55):** aparecieron tareas de JavaScript de 50 a 200 ms, en pares, y "dibujar onda A tardó" 70 a 160 ms. El dibujo de la onda era la parte medible más pesada.
 
