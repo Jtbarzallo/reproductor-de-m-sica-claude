@@ -89,7 +89,7 @@ public class MainActivity extends Activity {
         desplazar.addView(columna);
         setContentView(desplazar);
 
-        log("Elige una canción del celular. La primera vez descarga ~136 MB del modelo: mejor con WiFi y el celular cargando.");
+        log("Elige una canción del celular. La primera vez descarga ~54 MB del modelo: mejor con WiFi y el celular cargando.");
     }
 
     void elegirCancion() {
@@ -138,7 +138,7 @@ public class MainActivity extends Activity {
         cuentaVentanas = 0;
         try {
             File modelo = new File(getFilesDir(), MODELO_ARCHIVO);
-            if (!modelo.exists() || modelo.length() < 100_000_000L) {
+            if (!modelo.exists() || modelo.length() < 40_000_000L) {
                 descargar(modelo);
             }
             log("Modelo listo: " + (modelo.length() / 1048576L) + " MB");
@@ -380,7 +380,7 @@ public class MainActivity extends Activity {
                 }
             }
         }
-        if (temporal.length() < 100_000_000L) {
+        if (total > 0 ? temporal.length() != total : temporal.length() < 40_000_000L) {
             temporal.delete();
             throw new IOException("Descarga incompleta del modelo");
         }
