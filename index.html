@@ -1690,7 +1690,7 @@ function animarXF(hasta, seg){           // mueve el crossfader solo, poco a poc
     const x = desde + (hasta - desde) * p;
     $('xf').value = x; aplicarXF(x);
     if(p >= 1) clearInterval(xfAnim);
-  }, 40);
+  }, 80);   // cada 80 ms basta para un fundido suave y da tiempo al audio entre pasos
 }
 async function cargarEnPlato(k, i){
   const c = lista[i]; if(!c) return;
@@ -2836,7 +2836,7 @@ function iniciarApp(){
   $('bAjustesApp').onclick = () => { try{ AndroidJAT.abrirAjustes(); }catch(e){} };
   sincronizarApp();
   // revisa la música del celular cada minuto, pero no mientras suena o se mezcla (leer toda la biblioteca traba el audio); se revisa en la siguiente vuelta
-setInterval(() => { if(document.visibilityState === 'visible' && !mixerAbierto && audio.paused) sincronizarApp(); }, 60000);
+setInterval(() => { if(document.visibilityState === 'visible' && !mixerAbierto && decks.every(d => d.paused)) sincronizarApp(); }, 60000);
   document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') sincronizarApp(); });
   // botones de la notificación del celular
   window.revisarPendiente = revisarPendiente;

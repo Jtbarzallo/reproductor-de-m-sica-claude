@@ -25,6 +25,13 @@ Antes de cada cambio se revisa esta bitácora y la lista [MEJORAS.md](MEJORAS.md
 
 
 
+## 6 dic 2026 (madrugada) — Mixer DJ: revisión de biblioteca con los dos platos
+**Diagnóstico de Jorge (v1.0.59):** `sincronizarApp` seguía corriendo (193 ms) con el plato B sonando, porque la condición solo miraba el plato principal. El fundido automático (`animarXF`, cada 40 ms) también aparece en tareas de 50 a 130 ms.
+
+**Cambio:** la revisión de biblioteca se salta si cualquiera de los dos platos suena; el fundido avanza cada 80 ms.
+
+**Checklist:** 1) MEJORAS.md ✔ 2) condición con los dos platos ✔ 3) fundido a 80 ms ✔ 4) carga sin errores en navegador de prueba ✔ 5) subir a GitHub ✔ 6) pendiente: las tareas largas que siguen sin temporizador
+
 ## 5 dic 2026 (noche, 9) — Mixer DJ: revisión de biblioteca fuera del mixer
 **Diagnóstico de Jorge (v1.0.58):** el temporizador `sincronizarApp` tardó 88 ms y 464 ms (lee toda la música del celular cada minuto). Las demás tareas largas (50 a 250 ms, cada 0,3 a 1 s) no tienen temporizador responsable y siguen sin identificarse.
 

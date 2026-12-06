@@ -1,6 +1,7 @@
 # Lista de mejoras — Reproductor JAT
 
 ## Hechas
+- [x] 2026-12-06: Mixer DJ — la revisión de la biblioteca no corre si suena cualquiera de los dos platos (antes solo miraba el principal); el fundido del crossfader avanza cada 80 ms (antes 40 ms)
 - [x] 2026-12-05: Mixer DJ — la revisión de la música del celular (cada minuto) no corre mientras el mixer está abierto o suena música; el diagnóstico la midió en 88 y 464 ms
 - [x] 2026-12-05: Mixer DJ — el diagnóstico anota qué temporizador tarda más de 30 ms (y su código), para encontrar la tarea larga que queda
 - [x] 2026-12-05: Mixer DJ — la onda se dibuja con resolución máxima 1,5 (antes hasta 3 en celulares de alta densidad): menos píxeles que repintar en cada cuadro
