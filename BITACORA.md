@@ -25,6 +25,13 @@ Antes de cada cambio se revisa esta bitácora y la lista [MEJORAS.md](MEJORAS.md
 
 
 
+## 5 dic 2026 (noche, 4) — Mixer DJ: medir qué traba
+**Diagnóstico de Jorge (v1.0.53):** siguen los "CUADRO LENTO" de 115 a 465 ms, con un solo plato sonando. Bajar la onda a 20 cuadros/s no bastó: la traba viene de otro trabajo en el hilo principal.
+
+**Cambio:** el diagnóstico anota cuánto tardan la onda y el medidor estéreo cuando pasan de 20 ms. Sin cambio de comportamiento.
+
+**Checklist:** 1) MEJORAS.md ✔ 2) medición en dibujar onda y medidor ✔ 3) carga sin errores en navegador de prueba ✔ 4) subir a GitHub ✔ 5) pedirle a Jorge un nuevo diagnóstico
+
 ## 5 dic 2026 (noche, 3) — Mixer DJ: traba causada por dibujar la onda
 **Diagnóstico de Jorge:** solo aparecieron "CUADRO LENTO" (105 a 412 ms) con un plato sonando; ningún salto del SYNC ni movimiento del crossfader. Causa: `dibujarOnda` se ejecutaba en los 60 cuadros por segundo de los dos platos, en el hilo principal.
 

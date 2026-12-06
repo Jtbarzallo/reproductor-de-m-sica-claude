@@ -1145,7 +1145,7 @@ function leerMedidor(){
 let corrSuave = null;
 setInterval(() => {
   if(document.visibilityState !== 'visible') return;
-  const m = (!audio.paused || probando) ? leerMedidor() : null;
+  const m = (!audio.paused || probando) ? diagTiempo('medidor estéreo', leerMedidor) : null;
   const barra = v => Math.min(100, Math.round(Math.sqrt(v) * 160)) + '%';
   $('mL').style.width = m ? barra(m.izq) : '0'; $('mR').style.width = m ? barra(m.der) : '0';
   if(m && m.corr !== null && !probando){
@@ -3390,6 +3390,11 @@ function diag(msg){
   if(diagLog.length >= DIAG_MAX) diagLog.shift();
   diagLog.push(((performance.now() - diagT0) / 1000).toFixed(2) + ' s  ' + msg);
 }
+function diagTiempo(nombre, fn){                 // mide cuánto tarda algo y lo anota si es largo (>20 ms)
+  const t = performance.now(), r = fn(), ms = performance.now() - t;
+  if(ms > 20) diag(nombre + ' tardó ' + Math.round(ms) + ' ms');
+  return r;
+}
 function diagEstado(){
   return decks.map((d, k) => `plato ${LETRA_PLATO[k]}: ${d.paused ? 'pausa' : 'suena'} t=${(d.currentTime || 0).toFixed(2)} vel=${(d.playbackRate || 1).toFixed(3)} vol=${gDeck && gDeck[k] ? gDeck[k].gain.value.toFixed(2) : '?'}`).join(' | ');
 }
@@ -3412,7 +3417,7 @@ function cuadroMixer(){
       mxPintado[k] = c; mxLoops[k] = null; syncLock[k] = false; pintarBotonesPlato(k); pintarInfoPlato(k);
       if(c){ prepararBordes(c).then(() => pintarInfoPlato(k)); analizarOnda(c).then(() => { pintarInfoPlato(0); pintarInfoPlato(1); }); autoIgualar(k, c); }
     }
-    if(mxCuadro % 3 === 0) dibujarOnda($('mxOnda' + LETRA_PLATO[k]), k);   // ~20 cuadros/s: la onda no necesita 60 para verse bien y así no traba el audio
+    if(mxCuadro % 3 === 0) diagTiempo('dibujar onda ' + LETRA_PLATO[k], () => dibujarOnda($('mxOnda' + LETRA_PLATO[k]), k));   // ~20 cuadros/s: la onda no necesita 60 para verse bien y así no traba el audio
   }
   if(++mxCuadro % 8 === 0){
     for(const k of [0, 1]){
