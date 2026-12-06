@@ -46,24 +46,7 @@ class MainActivity : Activity() {
             val a = actual?.get() ?: return
             a.main.post { a.web.evaluateJavascript("window.appOrden && appOrden('$o')", null) }
         }
-
-        /** Avance de 📶 Voces con WiFi. */
-        fun avisoVozWifi(json: String) {
-            val a = actual?.get() ?: return
-            a.main.post { try { a.web.evaluateJavascript("window.vozWifiAviso && vozWifiAviso($json)", null) } catch (e: Exception) {} }
-        }
-
-        /** Avance de 🎤 Solo voz (separar la voz) para la pantalla de Acordes. */
-        fun avisoVoz(json: String) {
-            val a = actual?.get() ?: return
-            a.main.post { try { a.web.evaluateJavascript("window.vozAviso && vozAviso($json)", null) } catch (e: Exception) {} }
-        }
     }
-
-    /** false = la separación de voces/guitarra NO corre en el Reproductor (la hace "Separador de Pistas JAT").
-     *  El código queda guardado; para volver a usarla aquí, cambiar a true. */
-    val SEPARAR_AQUI = false
-    val PAQUETE_SEPARADOR = "ec.jat.separadorpistas"
 
     val main = Handler(Looper.getMainLooper())
     lateinit var web: WebView
@@ -80,24 +63,10 @@ class MainActivity : Activity() {
         @Suppress("DEPRECATION")
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         WebService.crearCanal(this)
-        // La separación de pistas pasó a la app aparte "Separador de Pistas JAT":
-        // se apaga cualquier separación con WiFi que hubiera quedado programada (para que el Mixer no se trabe)
-        if (!SEPARAR_AQUI) try { VocesWifi.configurar(this, false, null) } catch (e: Exception) {}
 
         val cargador = WebViewAssetLoader.Builder()
             .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
             .addPathHandler("/musica/", WebViewAssetLoader.PathHandler { ruta -> abrirCancion(ruta) })
-            .addPathHandler("/voz/", WebViewAssetLoader.PathHandler { ruta -> abrirVoz(ruta) })
-            // audio ya descomprimido por Android (Pcm.kt) para los cálculos de la página
-            .addPathHandler("/pcm/", WebViewAssetLoader.PathHandler { ruta ->
-                val id = ruta.trim('/').toLongOrNull()
-                val f = if (id != null) Pcm.archivo(this, id) else null
-                if (f != null && f.exists()) WebResourceResponse("application/octet-stream", null, f.inputStream()) else null
-            })
-            .addPathHandler("/notas/", WebViewAssetLoader.PathHandler { ruta ->
-                val f = Notas.archivo(this, ruta.trim('/'))
-                if (f.exists()) WebResourceResponse("application/octet-stream", null, f.inputStream()) else null
-            })
             .build()
 
         web = WebView(this)
@@ -142,7 +111,7 @@ class MainActivity : Activity() {
         }
         web.addJavascriptInterface(Puente(), "AndroidJAT")
         setContentView(web)
-        web.loadUrl("https://appassets.androidplatform.net/assets/web/index.html" + if (esAcordes(intent)) "#acordes" else "")
+        web.loadUrl("https://appassets.androidplatform.net/assets/web/index.html")
         pedirPermisos()
         recibir(intent)
     }
@@ -153,12 +122,8 @@ class MainActivity : Activity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        if (esAcordes(intent)) web.evaluateJavascript("window.abrirAcordesApp && abrirAcordesApp()", null)
         recibir(intent)
     }
-
-    /** ¿Se abrió con el ícono "Acordes JAT"? */
-    private fun esAcordes(i: Intent?) = i?.component?.className?.endsWith("AcordesJAT") == true
 
     private fun recibir(i: Intent?) {
         if (i?.action != Intent.ACTION_VIEW) return
@@ -259,12 +224,6 @@ class MainActivity : Activity() {
         } catch (e: Exception) { null }
     }
 
-    /** Entrega la voz separada de una canción (/voz/<clave>). */
-    private fun abrirVoz(ruta: String): WebResourceResponse? {
-        val u = VozService.buscar(this, ruta.trim('/')) ?: return null
-        return try { WebResourceResponse("audio/mp4", null, contentResolver.openInputStream(u)) } catch (e: Exception) { null }
-    }
-
     /** Lo que la página puede pedirle a la app. */
     inner class Puente {
 
@@ -277,7 +236,7 @@ class MainActivity : Activity() {
             try {
                 contentResolver.query(
                     MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, col.toTypedArray(),
-                    "${MediaStore.Audio.Media.IS_MUSIC} != 0" + Biblioteca.SIN_VOCES, null, null
+                    "${MediaStore.Audio.Media.IS_MUSIC} != 0", null, null
                 )?.use { c ->
                     while (c.moveToNext()) {
                         val id = c.getLong(0)
@@ -290,81 +249,6 @@ class MainActivity : Activity() {
             } catch (e: Exception) {}
             return arr.toString()
         }
-
-        /** Versión instalada (ej. 1.0.40). */
-        @JavascriptInterface
-        fun versionApp(): String = Actualizador.versionActual(this@MainActivity).first
-
-        /** ⬇ Buscar actualización en GitHub: responde en window.actAviso({...}). */
-        @JavascriptInterface
-        fun buscarActualizacion() {
-            Actualizador.buscar(this@MainActivity) { json -> main.post { web.evaluateJavascript("window.actAviso && actAviso($json)", null) } }
-        }
-
-        @JavascriptInterface
-        fun instalarActualizacion(url: String) {
-            main.post {
-                try {
-                    Actualizador.descargarEInstalar(this@MainActivity, url) { json -> main.post { web.evaluateJavascript("window.actProgreso && actProgreso($json)", null) } }
-                } catch (e: Exception) { web.evaluateJavascript("window.actProgreso && actProgreso({estado:'error',pct:0})", null) }
-            }
-        }
-
-        /** 🎤 Solo voz: separar la voz del artista de una canción (en segundo plano). */
-        @JavascriptInterface
-        fun vozSeparar(mid: String, clave: String, titulo: String) {
-            if (!SEPARAR_AQUI) { abrirSeparador(); return }
-            val id = mid.toLongOrNull() ?: return
-            main.post {
-                try { VozService.pedir(this@MainActivity, VozService.Pedido(id, clave, titulo)) }
-                catch (e: Exception) { avisoVoz(JSONObject().put("clave", clave).put("error", "No se pudo iniciar: ${e.message}").toString()) }
-            }
-        }
-
-        /** 🎼 Arpegios y escalas: sacar las notas de la canción (o de su guitarra separada). Avisa en window.notasAviso. */
-        @JavascriptInterface
-        fun notasAnalizar(mid: String, clave: String) {
-            val id = mid.toLongOrNull() ?: return
-            Notas.analizar(this@MainActivity, id, clave) { json -> main.post { web.evaluateJavascript("window.notasAviso && notasAviso($json)", null) } }
-        }
-
-        @JavascriptInterface
-        fun hayGuitarra(clave: String): Boolean = VozService.buscar(this@MainActivity, "g$clave") != null
-
-        @JavascriptInterface
-        fun vozEstado(clave: String): String = VozService.estado(this@MainActivity, clave)
-
-        @JavascriptInterface
-        fun vozCancelar(clave: String) { VozService.cancelarClave(clave) }
-
-        /** 📶 Voces con WiFi: prender/apagar y pasar la lista de canciones (favoritas primero). */
-        @JavascriptInterface
-        fun vozWifi(activo: Boolean, lista: String) {
-            try { VocesWifi.configurar(this@MainActivity, activo && SEPARAR_AQUI, lista) } catch (e: Exception) {}
-        }
-
-        /** Pide a Android que descomprima la canción para los cálculos (en segundo plano, prioridad baja). */
-        @JavascriptInterface
-        fun pcmPedir(mid: String) { mid.toLongOrNull()?.let { Pcm.pedir(this@MainActivity, it) } }
-
-        /** "listo" | "trabajando" | "error" | "nada" */
-        @JavascriptInterface
-        fun pcmEstado(mid: String): String = mid.toLongOrNull()?.let { Pcm.estado(this@MainActivity, it) } ?: "error"
-
-        /** ¿La separación corre dentro del Reproductor? (false: la hace la app aparte) */
-        @JavascriptInterface
-        fun separarAqui(): Boolean = SEPARAR_AQUI
-
-        /** Abre la app "Separador de Pistas JAT". Devuelve false si no está instalada. */
-        @JavascriptInterface
-        fun abrirSeparador(): Boolean {
-            val i = packageManager.getLaunchIntentForPackage(PAQUETE_SEPARADOR) ?: return false
-            main.post { try { startActivity(i) } catch (e: Exception) {} }
-            return true
-        }
-
-        @JavascriptInterface
-        fun vozWifiEstado(): String = try { VocesWifi.estado(this@MainActivity) } catch (e: Exception) { "{}" }
 
         @JavascriptInterface
         fun pedirPermiso() { main.post { pedirPermisos() } }

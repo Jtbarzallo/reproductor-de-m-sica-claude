@@ -5,6 +5,29 @@ Antes de cada cambio se revisa esta bitácora y la lista [MEJORAS.md](MEJORAS.md
 
 ---
 
+## 6 dic 2026 (noche) — VUELTA a la versión del 30 nov (reproductor + Mixer, nada más)
+**Pedido de Jorge:** "Quita todos los otros programas que no son de música: acordes, el juego, todos esos que no pertenecen al programa original. Primero fue el reproductor y después se añadió el mixer. Nada más." Y luego: "Vuelve al programa que funcionaba, antes de aumentarle las otras cosas."
+
+**Diagnóstico v2 que mandó (con la versión 1.0.67):** los cortes siguen cuando suenan los dos platos y se mueve el crossfader (se pierde ~30 % de cada segundo por tramos), aun con la descompresión en Android.
+
+**Cambio:** todo el programa (index.html, android/, workflow) vuelve exactamente al commit `aff217e` (30 nov 2026, "Firma JanOceans en tarjeta blanca"): reproductor, Mixer DJ de dos platos, Android Auto, décadas, firma. Sale TODO lo agregado desde el 1 dic:
+- Acordes JAT (pantalla, rasgueo, letra con acordes, mástil, técnica en vivo, ícono "Acordes JAT"), acordes.js, muestras de guitarra, modelo de notas (Notas.kt, nmp.onnx).
+- Ritmo JAT (juego, ritmo.html, proyecto Unity, herramientas).
+- Separación de voz/guitarra (Separador, MdxVoz, VozService, VocesWifi) — ahora vive en la app «Separador de Pistas JAT».
+- Copias de Separador JAT y Descargar Pistas JAT dentro del repo, y sus compilaciones (los modelos ya publicados en Releases se quedan: los usa el Separador).
+- También salen los arreglos del Mixer de hoy (diagnóstico 🩺, colchón de audio, Pcm.kt) y el botón ⬇ Actualizar (llegó el 5 dic): con esta versión, las APK nuevas se instalan con el enlace de Releases.
+Todo queda en el historial de GitHub si algún día se quiere recuperar algo.
+
+**Compatibilidad:** misma base de datos (reproductorJAT v2), misma llave de firma y versionCode = número de compilación (sube): se instala encima y conserva música, favoritas y ajustes.
+
+**Prueba:** la página abre en Chrome sin errores; el Mixer existe y Acordes ya no.
+
+**Checklist:** 1) MEJORAS.md ✔ 2) commit correcto encontrado (último antes de Acordes) ✔ 3) base de datos compatible ✔ 4) página sin errores ✔ 5) subir y compilar 6) Jorge instala con el enlace y prueba el Mixer
+
+**Respaldo:** sin cambios en los datos (el Respaldo de esa versión sigue igual).
+
+---
+
 ## 6 dic 2026 (tarde 2) — Mixer DJ: Android descomprime la canción; el audio no se queda dormido
 **Reporte de Jorge:** diagnóstico v2 del Mixer. Además: "a los pocos segundos se va la voz, desaparece el audio".
 

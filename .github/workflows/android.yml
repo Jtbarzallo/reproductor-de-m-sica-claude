@@ -7,9 +7,7 @@ on:
       - "android/**"
       - ".github/workflows/android.yml"
       - "index.html"
-      - "ritmo.html"
       - "jsmediatags.min.js"
-      - "acordes.js"
       - "chromaprint/**"
   workflow_dispatch:
 
@@ -34,9 +32,8 @@ jobs:
       - name: Copiar el reproductor dentro de la app
         run: |
           mkdir -p app/src/main/assets/web
-          cp ../index.html ../ritmo.html ../jsmediatags.min.js ../acordes.js app/src/main/assets/web/
+          cp ../index.html ../jsmediatags.min.js app/src/main/assets/web/
           cp -r ../chromaprint app/src/main/assets/web/
-          cp -r ../muestras app/src/main/assets/web/
       - name: Compilar
         run: |
           set -o pipefail

@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
@@ -9,20 +8,15 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
 
     <!-- para abrir el selector de sonido del sistema (elegir parlante o audífonos Bluetooth) -->
     <queries>
         <package android:name="com.android.systemui" />
-        <!-- app aparte que separa voces y pistas -->
-        <package android:name="ec.jat.separadorpistas" />
         <intent><action android:name="com.android.settings.panel.action.MEDIA_OUTPUT" /></intent>
     </queries>
 
     <application
         android:allowBackup="true"
-        android:largeHeap="true"
         android:icon="@mipmap/ic_launcher"
         android:label="Reproductor JAT"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
@@ -52,19 +46,6 @@
             </intent-filter>
         </activity>
 
-        <!-- Segundo ícono en el celular: "Acordes JAT" abre directo la pantalla de acordes -->
-        <activity-alias
-            android:name=".AcordesJAT"
-            android:targetActivity=".MainActivity"
-            android:label="Acordes JAT"
-            android:icon="@mipmap/ic_acordes"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity-alias>
-
         <activity
             android:name=".AjustesActivity"
             android:exported="false"
@@ -75,12 +56,6 @@
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
 
-        <!-- 🎤 Solo voz: separa la voz del artista en segundo plano -->
-        <service
-            android:name=".VozService"
-            android:exported="false"
-            android:foregroundServiceType="dataSync" />
-
         <service
             android:name=".PlaybackService"
             android:exported="true"
@@ -90,20 +65,5 @@
                 <action android:name="android.media.browse.MediaBrowserService" />
             </intent-filter>
         </service>
-        <!-- Para abrir el instalador de la actualización descargada -->
-        <provider
-            android:name="androidx.core.content.FileProvider"
-            android:authorities="${applicationId}.archivos"
-            android:exported="false"
-            android:grantUriPermissions="true">
-            <meta-data
-                android:name="android.support.FILE_PROVIDER_PATHS"
-                android:resource="@xml/rutas" />
-        </provider>
-        <!-- 📶 Voces con WiFi (WorkManager trabajando en primer plano) -->
-        <service
-            android:name="androidx.work.impl.foreground.SystemForegroundService"
-            android:foregroundServiceType="dataSync"
-            tools:node="merge" />
     </application>
 </manifest>

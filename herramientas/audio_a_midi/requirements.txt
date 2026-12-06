@@ -1,4 +1,0 @@
-basic-pitch
-pretty_midi
-soundfile
-numpy

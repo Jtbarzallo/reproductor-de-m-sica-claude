@@ -61,11 +61,6 @@ object Biblioteca {
     )
     const val RECIENTES = "recientes"
 
-    /** Las voces separadas (🎤 Solo voz) se guardan en Descargas/ReproductorJAT/Voces: no son canciones de la lista. */
-    val SIN_VOCES: String = if (Build.VERSION.SDK_INT >= 29)
-        " AND (${MediaStore.Audio.Media.RELATIVE_PATH} IS NULL OR ${MediaStore.Audio.Media.RELATIVE_PATH} NOT LIKE 'Download/ReproductorJAT/%')"
-    else " AND ${MediaStore.Audio.Media.DATA} NOT LIKE '%/Download/ReproductorJAT/%'"
-
     fun canciones(ctx: Context): List<Cancion> {
         val c = cache
         if (c != null && !sucia) return c
@@ -104,7 +99,7 @@ object Biblioteca {
         try {
             ctx.contentResolver.query(
                 base, col.toTypedArray(),
-                "${MediaStore.Audio.Media.IS_MUSIC} != 0" + SIN_VOCES, null,
+                "${MediaStore.Audio.Media.IS_MUSIC} != 0", null,
                 "${MediaStore.Audio.Media.TITLE} COLLATE NOCASE ASC"
             )?.use { cur ->
                 fun s(nombre: String): String {

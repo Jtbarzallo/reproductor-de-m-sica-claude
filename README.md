@@ -7,7 +7,6 @@ Reproductor de música sencillo en una sola página HTML.
 - Pantalla estilo app de música: menú de abajo (Inicio, Explorar, Favoritos, Búsqueda), lista con portadas, mini reproductor oscuro abajo y reproductor a pantalla completa
 - Colores: azul marino o rojo (Ajustes → Color de la app)
 - Favoritas con ❤ y búsqueda por título, artista, álbum o género
-- 🎸 **Acordes (también como app aparte "Acordes JAT")**: saca los acordes escuchando la canción (sin internet) y los muestra para tocar guitarra: dibujo grande del acorde que suena, el que sigue con cuenta regresiva, todos los acordes de la canción, transportar, cejilla automática, simplificar, corregir a mano; van en el respaldo. **Guitarra que suena**: tocar un dibujo lo rasguea, al corregir se escucha cada acorde, rasgueo junto con la canción (6 formas de rasguear, volumen y golpes por minuto) y modo Practicar (solo guitarra, más lento)
 - Carátulas automáticas: las canciones sin portada la buscan solas en internet (iTunes, Deezer, MusicBrainz); también salen en Android Auto
 
 - Reproducir/pausar, anterior/siguiente, barra de tiempo y volumen
