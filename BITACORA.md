@@ -23,6 +23,20 @@ Antes de cada cambio se revisa esta bitácora y la lista [MEJORAS.md](MEJORAS.md
 
 
 
+
+## 5 dic 2026 (noche) — Ritmo JAT con notas de la guitarra
+**Pedido por Jorge (por voz):** rehacer el juego con las notas de la guitarra, usando «No te vayas nunca», y probarlo internamente.
+
+**Lo que NO se pudo:** la canción «No te vayas nunca» no está en el entorno y no se puede acceder al celular. La prueba usó la guitarra separada de la pista de prueba que armamos (no es la canción de Perales).
+
+**Checklist seguido:** 1) MEJORAS.md ✔ 2) guitarra separada de la pista de prueba ✔ 3) detección de notas con Basic Pitch sobre la guitarra: 743 notas ✔ 4) mapa jugable: 123 notas, 1,6 por segundo, carriles 18/37/18/50, 12 barras largas ✔ 5) el juego carga el mapa (botón nuevo) ✔ 6) prueba: perfecto 123/123; humano ±40 ms: 77 Perfect, 44 Good, 2 Miss, sin errores ✔ 7) MEJORAS y bitácora ✔ 8) GitHub ✔
+
+**Pendiente:** generar el mapa de «No te vayas nunca» (hace falta el mp3). Dentro de la app en el celular todavía no se genera el mapa.
+
+**Respaldo:** el mapa es un archivo .json; no hay datos del usuario que guardar todavía.
+
+---
+
 ## 5 dic 2026 (noche) — Herramienta audio → MIDI con Basic Pitch
 **Pedido (imagen con la especificación):** script en Python que cargue audio, haga la inferencia con Basic Pitch, exporte a MIDI, con manejo de errores y procesamiento por bloques para archivos largos.
 
