@@ -3366,12 +3366,14 @@ function dibujarOnda(cv, k){
   else {
     const esc = (h / 2 - 4 * dpr) / 255, paso = Math.max(1, Math.round(dpr));
     for(const [b, col] of [['l', '#2f7bff'], ['m', '#ff9b21'], ['h', '#ffffff']]){
-      x.fillStyle = col; const a = o[b];
+      // todas las barras de una banda en un solo trazo (antes: un fillRect por cada barra, muy lento en el celular)
+      const ruta = new Path2D(), a = o[b];
       for(let px = 0; px < w; px += paso){
         const i = Math.floor((t + (px - xP) / pps) * ONDA_FPS);
         if(i < 0 || i >= o.n) continue;
-        const v = a[i] * esc; if(v >= 0.5) x.fillRect(px, mid - v, paso, v * 2);
+        const v = a[i] * esc; if(v >= 0.5) ruta.rect(px, mid - v, paso, v * 2);
       }
+      x.fillStyle = col; x.fill(ruta);
     }
   }
   const lp = mxLoops[k];

@@ -1,6 +1,7 @@
 # Lista de mejoras — Reproductor JAT
 
 ## Hechas
+- [x] 2026-12-05: Mixer DJ — la onda se dibuja con un solo trazo por banda en vez de una barra por cada columna (el diagnóstico mostró 70 a 160 ms por dibujo en la onda A)
 - [x] 2026-12-05: Mixer DJ — el diagnóstico registra cada tarea de JavaScript que dura más de 50 ms (para separar si la traba es de cálculo o de dibujo en pantalla)
 - [x] 2026-12-05: Mixer DJ — el diagnóstico anota cuánto tarda la onda y el medidor estéreo cada vez que pasan de 20 ms (para encontrar lo que traba)
 - [x] 2026-12-05: Mixer DJ — la onda se dibuja ~20 veces por segundo (antes 60) para que no trabe el audio; el diagnóstico mostró cuadros de 100 a 400 ms con un solo plato sonando

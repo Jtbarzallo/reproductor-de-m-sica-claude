@@ -25,6 +25,15 @@ Antes de cada cambio se revisa esta bitácora y la lista [MEJORAS.md](MEJORAS.md
 
 
 
+## 5 dic 2026 (noche, 6) — Mixer DJ: dibujo de la onda más rápido
+**Diagnóstico de Jorge (v1.0.55):** aparecieron tareas de JavaScript de 50 a 200 ms, en pares, y "dibujar onda A tardó" 70 a 160 ms. El dibujo de la onda era la parte medible más pesada.
+
+**Cambio:** la onda se dibuja con un trazo por banda (Path2D) en lugar de un fillRect por cada columna. En una prueba de escritorio bajó de unos 1,5 ms a 0,2 ms por cuadro (la medición en el celular puede variar).
+
+**Pendiente:** queda otra tarea de JavaScript de 60 a 100 ms que todavía no identifico.
+
+**Checklist:** 1) MEJORAS.md ✔ 2) cambio en dibujarOnda ✔ 3) prueba de velocidad y carga sin errores ✔ 4) subir a GitHub ✔ 5) pedirle a Jorge que pruebe y mande otro diagnóstico
+
 ## 5 dic 2026 (noche, 5) — Mixer DJ: onda y medidor descartados
 **Diagnóstico de Jorge (v1.0.54):** siguen los cuadros lentos (hasta 1,3 s). No aparece ninguna medición de onda ni de medidor por encima de 20 ms, así que no son ellos.
 
