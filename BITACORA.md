@@ -51,6 +51,19 @@ Antes de cada cambio se revisa esta bitácora y la lista [MEJORAS.md](MEJORAS.md
 - "Tiempo real" de verdad (separar mientras suena) no es posible en el Redmi: Demucs tarda minutos por canción. Se separa y reconoce una vez por canción (en segundo plano) y luego se muestra en vivo.
 
 ---
+## 6 dic 2026 (madrugada, 4) — Revisión de posibles problemas futuros
+**Pedido de Jorge:** antes de instalar, buscar problemas futuros y corregirlos.
+
+**Encontrados y corregidos:**
+1. La revisión de biblioteca se saltaba siempre que sonara música: las canciones nuevas no aparecían mientras se escuchaba. Ahora corre como mucho cada 15 min aunque suene música.
+2. El botón del mixer decía "🩺 Copiar diagnóstico" y podía cortarse en pantallas chicas. Ahora dice "🩺 Diagnóstico".
+
+**Revisados y sin cambio:** copia al portapapeles (tiene respaldo con execCommand); los datos del diagnóstico no se guardan ni se envían; la curva de volumen se cancela al mover el crossfader a mano.
+
+**Riesgos que quedan (anotados):** la onda se ve algo menos nítida en celulares de alta densidad (resolución tope 1,5); las tareas largas sin identificar.
+
+**Checklist:** 1) MEJORAS.md ✔ 2) cambios en sincronización y botón ✔ 3) carga sin errores en navegador de prueba ✔ 4) subir a GitHub ✔ 5) pendiente: probar en el teléfono
+
 ## 6 dic 2026 (madrugada, 3) — Mixer DJ: cambio de principal al final del fundido
 **Diagnóstico de Jorge (v1.0.62):** el temporizador nuevo del fundido tardó hasta 328 ms justo cuando cambió el plato principal; cambiarlo a mitad del fundido era costoso.
 
