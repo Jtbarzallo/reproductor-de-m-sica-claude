@@ -3390,6 +3390,8 @@ function diag(msg){
   if(diagLog.length >= DIAG_MAX) diagLog.shift();
   diagLog.push(((performance.now() - diagT0) / 1000).toFixed(2) + ' s  ' + msg);
 }
+// El navegador avisa de cada tarea de JavaScript que dura más de 50 ms (si no aparece nada, la traba es de dibujo/pantalla)
+try{ new PerformanceObserver(l => l.getEntries().forEach(e => diag('TAREA LARGA de JavaScript: ' + Math.round(e.duration) + ' ms'))).observe({entryTypes: ['longtask']}); }catch(e){}
 function diagTiempo(nombre, fn){                 // mide cuánto tarda algo y lo anota si es largo (>20 ms)
   const t = performance.now(), r = fn(), ms = performance.now() - t;
   if(ms > 20) diag(nombre + ' tardó ' + Math.round(ms) + ' ms');

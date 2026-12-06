@@ -25,6 +25,13 @@ Antes de cada cambio se revisa esta bitácora y la lista [MEJORAS.md](MEJORAS.md
 
 
 
+## 5 dic 2026 (noche, 5) — Mixer DJ: onda y medidor descartados
+**Diagnóstico de Jorge (v1.0.54):** siguen los cuadros lentos (hasta 1,3 s). No aparece ninguna medición de onda ni de medidor por encima de 20 ms, así que no son ellos.
+
+**Cambio:** el diagnóstico registra las tareas de JavaScript de más de 50 ms (API Long Tasks del navegador). Si no aparecen, la traba es de dibujo en pantalla y no de cálculo.
+
+**Checklist:** 1) MEJORAS.md ✔ 2) observador de tareas largas ✔ 3) carga sin errores en navegador de prueba ✔ 4) subir a GitHub ✔ 5) pedirle a Jorge un nuevo diagnóstico
+
 ## 5 dic 2026 (noche, 4) — Mixer DJ: medir qué traba
 **Diagnóstico de Jorge (v1.0.53):** siguen los "CUADRO LENTO" de 115 a 465 ms, con un solo plato sonando. Bajar la onda a 20 cuadros/s no bastó: la traba viene de otro trabajo en el hilo principal.
 

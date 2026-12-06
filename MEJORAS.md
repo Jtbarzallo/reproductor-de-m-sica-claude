@@ -1,6 +1,7 @@
 # Lista de mejoras — Reproductor JAT
 
 ## Hechas
+- [x] 2026-12-05: Mixer DJ — el diagnóstico registra cada tarea de JavaScript que dura más de 50 ms (para separar si la traba es de cálculo o de dibujo en pantalla)
 - [x] 2026-12-05: Mixer DJ — el diagnóstico anota cuánto tarda la onda y el medidor estéreo cada vez que pasan de 20 ms (para encontrar lo que traba)
 - [x] 2026-12-05: Mixer DJ — la onda se dibuja ~20 veces por segundo (antes 60) para que no trabe el audio; el diagnóstico mostró cuadros de 100 a 400 ms con un solo plato sonando
 - [x] 2026-12-05: Mixer DJ — 🩺 Copiar diagnóstico: registra con hora cada salto de posición del SYNC, cada cuadro lento (>100 ms), y el crossfader con el estado de los platos; copia todo al portapapeles para revisar las trabas
