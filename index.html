@@ -4639,6 +4639,12 @@ $('acCvP').onclick = () => { acAj.volCan = Math.min(100, acAj.volCan + 10); acGu
         y la pone en lugar de la canción, al mismo tiempo, junto con el rasgueo ---- */
 var vozEl = new Audio(); vozEl.preload = 'auto';
 var acVoz = {clave: '', estado: 'nada', p: 0, txt: '', url: '', urlClave: ''}, acVozSeek = 0;
+// La separación de pistas se hace en la app aparte «Separador de Pistas JAT» (así el Mixer no se traba).
+function separarAqui(){ try{ return !!AndroidJAT.separarAqui(); }catch(e){ return false; } }
+function irAlSeparador(){
+  let ok = false; try{ ok = AndroidJAT.abrirSeparador(); }catch(e){}
+  if(!ok) toast('Instala la app «Separador de Pistas JAT» para separar voces y guitarra');
+}
 function acVozClave(c){
   const t = String((c && (c.ruta || c.nombre)) || '');
   let h = 0x811c9dc5;
@@ -4723,6 +4729,9 @@ function acVozPintar(){
     btn.classList.toggle('on', !!acAj.soloVoz);
     nota.textContent = acAj.soloVoz ? 'Suena solo la voz del artista y la guitarra. Tócalo otra vez para volver a la canción completa.'
       : 'La voz de esta canción ya está separada. Tócalo para escuchar solo la voz con la guitarra.';
+  }else if(!separarAqui()){
+    btn.textContent = '🎤 Separar la voz en «Separador de Pistas JAT»';
+    nota.textContent = 'La separación se hace en la app aparte, para que la música no se corte. Cuando la voz esté lista, aparece aquí sola.';
   }else{
     btn.textContent = '🎤 Separar la voz de esta canción';
     nota.textContent = 'Quita la música de fondo y deja solo la voz del artista. Se hace una vez por canción, en el celular (tarda varios minutos; la primera vez baja 67 MB). Queda guardada en Descargas/ReproductorJAT/Voces.';
@@ -4739,6 +4748,7 @@ $('acVozBtn').onclick = () => {
     return;
   }
   if(acVoz.estado === 'trabajando') return;
+  if(!separarAqui()) return irAlSeparador();
   acVoz.estado = 'trabajando'; acVoz.p = 0; acVoz.txt = 'Empezando…'; acVozPintar();
   try{ AndroidJAT.vozSeparar(String(acCanc.mid), acVoz.clave, titulo(acCanc) + (acCanc.artista ? ' - ' + acCanc.artista : '')); }
   catch(e){ acVoz.estado = 'nada'; acVozPintar(); toast('⚠ Esta versión de la app no puede separar la voz. Instala la nueva.'); }
@@ -4766,7 +4776,8 @@ document.querySelectorAll('.vozWifiBtn').forEach(b => b.onclick = () => {
   acAj.vozWifi = !acAj.vozWifi; acGuardarAj(); vozWifiMandar(); vozWifiPintar();
   toast(acAj.vozWifi ? '📶 Separará las voces cuando haya WiFi (favoritas primero)' : '📶 Voces con WiFi apagado');
 });
-if(APP){ $('cardVozWifi').style.display = ''; setTimeout(() => { if(acAj.vozWifi) vozWifiMandar(); vozWifiPintar(); }, 3000); }
+if(APP && separarAqui()){ $('cardVozWifi').style.display = ''; setTimeout(() => { if(acAj.vozWifi) vozWifiMandar(); vozWifiPintar(); }, 3000); }
+else { if(acAj && acAj.vozWifi){ acAj.vozWifi = false; try{ acGuardarAj(); }catch(e){} } document.querySelectorAll('.vozWifiBtn, .vozWifiTxt').forEach(b => b.style.display = 'none'); }
 
 $('acVozCan').onclick = () => { try{ AndroidJAT.vozCancelar(acVoz.clave); }catch(e){} acVoz.estado = 'nada'; acVozPintar(); toast('Separación cancelada'); };
 $('acVvM').onclick = () => { acAj.volVoz = Math.max(10, (acAj.volVoz || 100) - 10); acGuardarAj(); acVozPintar(); acVolumenCancion(true); };
@@ -4824,6 +4835,9 @@ function acGtPintar(){
     bv.classList.toggle('on', acAj.modoG === 'guitvoz');
     nota.textContent = acAj.modoG ? 'Suena la guitarra que grabó el artista' + (acAj.modoG === 'guitvoz' ? ' con su voz.' : ', sola.') + ' Puede traer un poco de piano u otros sonidos.'
       : 'La guitarra de esta canción ya está separada.';
+  }else if(!separarAqui()){
+    btn.textContent = '🎸 Separar la guitarra en «Separador de Pistas JAT»';
+    nota.textContent = 'La separación se hace en la app aparte, para que la música no se corte. Cuando la guitarra esté lista, aparece aquí sola.';
   }else{
     btn.textContent = '🎸 Separar la guitarra de esta canción';
     nota.textContent = 'Saca la guitarra que suena en la canción, para escuchar cómo la toca el artista. Una vez por canción, en el celular (tarda varios minutos; la primera vez baja 136 MB). Queda en Descargas/ReproductorJAT/Guitarras.';
@@ -4839,6 +4853,7 @@ $('acGtBtn').onclick = () => {
   if(!APP || !acCanc) return;
   if(acGt.estado === 'listo') return acGtModo('guitarra');
   if(acGt.estado === 'trabajando') return;
+  if(!separarAqui()) return irAlSeparador();
   acGt.estado = 'trabajando'; acGt.p = 0; acGt.txt = 'Empezando…'; acGtPintar();
   try{ AndroidJAT.vozSeparar(String(acCanc.mid), acGt.clave, titulo(acCanc) + (acCanc.artista ? ' - ' + acCanc.artista : '')); }
   catch(e){ acGt.estado = 'nada'; acGtPintar(); toast('⚠ Esta versión de la app no puede separar la guitarra. Instala la nueva.'); }

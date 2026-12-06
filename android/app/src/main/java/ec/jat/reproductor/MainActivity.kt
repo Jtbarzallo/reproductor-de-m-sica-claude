@@ -60,6 +60,11 @@ class MainActivity : Activity() {
         }
     }
 
+    /** false = la separación de voces/guitarra NO corre en el Reproductor (la hace "Separador de Pistas JAT").
+     *  El código queda guardado; para volver a usarla aquí, cambiar a true. */
+    val SEPARAR_AQUI = false
+    val PAQUETE_SEPARADOR = "ec.jat.separadorpistas"
+
     val main = Handler(Looper.getMainLooper())
     lateinit var web: WebView
     private var elegirArchivo: ValueCallback<Array<Uri>>? = null
@@ -75,6 +80,9 @@ class MainActivity : Activity() {
         @Suppress("DEPRECATION")
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         WebService.crearCanal(this)
+        // La separación de pistas pasó a la app aparte "Separador de Pistas JAT":
+        // se apaga cualquier separación con WiFi que hubiera quedado programada (para que el Mixer no se trabe)
+        if (!SEPARAR_AQUI) try { VocesWifi.configurar(this, false, null) } catch (e: Exception) {}
 
         val cargador = WebViewAssetLoader.Builder()
             .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
@@ -299,6 +307,7 @@ class MainActivity : Activity() {
         /** 🎤 Solo voz: separar la voz del artista de una canción (en segundo plano). */
         @JavascriptInterface
         fun vozSeparar(mid: String, clave: String, titulo: String) {
+            if (!SEPARAR_AQUI) { abrirSeparador(); return }
             val id = mid.toLongOrNull() ?: return
             main.post {
                 try { VozService.pedir(this@MainActivity, VozService.Pedido(id, clave, titulo)) }
@@ -325,7 +334,19 @@ class MainActivity : Activity() {
         /** 📶 Voces con WiFi: prender/apagar y pasar la lista de canciones (favoritas primero). */
         @JavascriptInterface
         fun vozWifi(activo: Boolean, lista: String) {
-            try { VocesWifi.configurar(this@MainActivity, activo, lista) } catch (e: Exception) {}
+            try { VocesWifi.configurar(this@MainActivity, activo && SEPARAR_AQUI, lista) } catch (e: Exception) {}
+        }
+
+        /** ¿La separación corre dentro del Reproductor? (false: la hace la app aparte) */
+        @JavascriptInterface
+        fun separarAqui(): Boolean = SEPARAR_AQUI
+
+        /** Abre la app "Separador de Pistas JAT". Devuelve false si no está instalada. */
+        @JavascriptInterface
+        fun abrirSeparador(): Boolean {
+            val i = packageManager.getLaunchIntentForPackage(PAQUETE_SEPARADOR) ?: return false
+            main.post { try { startActivity(i) } catch (e: Exception) {} }
+            return true
         }
 
         @JavascriptInterface

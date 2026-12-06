@@ -5,6 +5,23 @@ Antes de cada cambio se revisa esta bitácora y la lista [MEJORAS.md](MEJORAS.md
 
 ---
 
+## 6 dic 2026 (mediodía) — Separación apagada dentro del Reproductor
+**Reporte de Jorge:** el Mixer mezclaba bien al principio; empezó a cortarse cuando comenzó a separar voces, guitarra, etc. Pidió pasar la separación a una app aparte y dejarla en el Reproductor pero apagada.
+
+**Causa probable:** la separación (ONNX con 4 hilos) corre en el mismo proceso que la música; con "📶 Voces con WiFi" sigue separando canción tras canción en segundo plano y deja sin procesador al audio del WebView.
+
+**Cambio:**
+- `SEPARAR_AQUI = false` en MainActivity: `vozSeparar` ya no separa (abre la app aparte); `vozWifi` siempre apaga; al abrir la app se cancela cualquier separación con WiFi programada.
+- En Acordes, los botones de voz y guitarra (cuando aún no están separadas) dicen «Separar … en Separador de Pistas JAT» y abren esa app (paquete `ec.jat.separadorpistas`). Si no está instalada, avisa.
+- "📶 Voces con WiFi" se esconde (en Acordes y en Ajustes) y se pone en No.
+- Lo ya separado sigue funcionando igual: se busca en Descargas/ReproductorJAT/Voces y /Guitarras.
+
+**Checklist:** 1) MEJORAS.md ✔ 2) cambios en MainActivity, manifiesto e index.html ✔ 3) sintaxis JavaScript revisada ✔ 4) subir a GitHub ✔ 5) pendiente: Jorge prueba el Mixer con la versión nueva; crear la app aparte
+
+**Respaldo:** sin datos nuevos.
+
+---
+
 
 
 

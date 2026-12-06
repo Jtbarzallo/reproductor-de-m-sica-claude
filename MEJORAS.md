@@ -1,6 +1,7 @@
 # Lista de mejoras — Reproductor JAT
 
 ## Hechas
+- [x] 2026-12-06: Mixer DJ — la separación de voces/guitarra queda APAGADA dentro del Reproductor (pedido de Jorge: el Mixer se cortaba desde que empezó a separar pistas; la separación usaba 4 núcleos en la misma app). El código se conserva (SEPARAR_AQUI = false en MainActivity). "Voces con WiFi" se apaga y se esconde; los botones de Acordes abren la app aparte «Separador de Pistas JAT» (paquete ec.jat.separadorpistas, repo separador_pistas). Las voces y guitarras que esa app guarde en Descargas/ReproductorJAT/Voces y /Guitarras aparecen solas
 - [x] 2026-12-06: Descargar Pistas JAT (app nueva, carpeta descarga-pistas-jat/, paquete ec.jat.descargapistas): separa la canción en 6 pistas y las guarda en Descargas/ReproductorJAT/Pistas
 - [x] 2026-12-06: Separador JAT (app nueva e independiente, carpeta separador-jat/): separa la canción en 6 pistas con HT-Demucs 6s en el celular; escribe cada pista a disco por ventanas; guarda informe en Descargas/ReproductorJAT
 - [x] 2026-12-06: revisión de biblioteca con música: como mucho cada 15 min (antes, si sonaba música nunca se revisaba y no aparecían canciones nuevas); botón del mixer con texto corto para que no se corte en pantallas chicas
@@ -74,7 +75,8 @@
 - [x] 🎚 Mixer DJ: el audio se trababa al cargar o preparar un plato mientras sonaba la música. Causa: el análisis de la onda renderizaba la canción completa 3 veces y luego recorría todas las muestras en el hilo principal. Ahora se hace en un solo recorrido (resultado igual: correlación 0,98 a 0,99; 13 ms en vez de 98 ms en una pista de 78 s), y se deja respirar al audio antes del análisis de tono
 
 - [x] 🎸 Rasgueo / punteo / arpegio en vivo (6 dic): con la guitarra separada (HT-Demucs) y las notas (Basic Pitch) se marca toda la canción; cartel grande en Acordes con la técnica que suena y las flechas ↓↑ del rasgueo, "Luego: …", franja de colores para ir a cada parte; se reconoce solo al separar la guitarra; en el respaldo. Prueba: ~92 % de acierto en la técnica, ~80 % en ↓↑
-## Pendientes / ideas
+## Pendientes
+- [ ] Crear la app aparte «Separador de Pistas JAT» (repo separador_pistas) que guarde voces y guitarras con el mismo nombre que lee el Reproductor ("Voz <clave> - …", clave = FNV-1a de carpeta/archivo) / ideas
 - [ ] Deslizar hacia abajo para cerrar el reproductor completo
 - [ ] Pasar de canción deslizando la carátula a los lados (como Deezer)
 - [ ] Guardar también los datos editados dentro del archivo de música (escribir el TAG en el MP3)
