@@ -43,9 +43,9 @@ import java.util.Locale;
 public class MainActivity extends Activity {
 
     static final String MODELO_URL =
-            "https://huggingface.co/Andremi/audioweb-models/resolve/main/demucs_htdemucs_6s_s39_fp16w_ca.onnx";
-    static final String MODELO_ARCHIVO = "demucs_htdemucs_6s_s39_fp16w_ca.onnx";
-    int ventana = 171990; // se ajusta al tamaño de ventana que tenga el modelo (~3,9 s)
+            "https://huggingface.co/adowu/htdemucs-6s-onnx/resolve/main/htdemucs_6s_fp16weights.onnx";
+    static final String MODELO_ARCHIVO = "htdemucs_6s_fp16weights.onnx";
+    int ventana = 343980; // se ajusta al tamaño de ventana que tenga el modelo (~7,8 s)
     static final int SR = 44100;
     static final String[] PISTAS = {"bateria", "bajo", "otros", "voces", "guitarra", "piano"};
     static final int PEDIR_AUDIO = 1;
@@ -89,7 +89,7 @@ public class MainActivity extends Activity {
         desplazar.addView(columna);
         setContentView(desplazar);
 
-        log("Elige una canción del celular. La primera vez descarga ~54 MB del modelo: mejor con WiFi y el celular cargando.");
+        log("Elige una canción del celular. La primera vez descarga ~130 MB del modelo: mejor con WiFi y el celular cargando.");
     }
 
     void elegirCancion() {
@@ -138,7 +138,7 @@ public class MainActivity extends Activity {
         cuentaVentanas = 0;
         try {
             File modelo = new File(getFilesDir(), MODELO_ARCHIVO);
-            if (!modelo.exists() || modelo.length() < 40_000_000L) {
+            if (!modelo.exists() || modelo.length() < 100_000_000L) {
                 descargar(modelo);
             }
             log("Modelo listo: " + (modelo.length() / 1048576L) + " MB");
@@ -380,7 +380,7 @@ public class MainActivity extends Activity {
                 }
             }
         }
-        if (total > 0 ? temporal.length() != total : temporal.length() < 40_000_000L) {
+        if (total > 0 ? temporal.length() != total : temporal.length() < 100_000_000L) {
             temporal.delete();
             throw new IOException("Descarga incompleta del modelo");
         }
