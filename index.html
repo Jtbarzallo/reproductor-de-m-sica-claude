@@ -1018,7 +1018,10 @@ function armarAudio(){
   if(ctxA || audioRoto) return;
   let c = null; const fuentes = [];
   try{
-    c = new (window.AudioContext || window.webkitAudioContext)(); ctxBase = c;
+    // 'playback' = colchón de audio más grande: si el celular se ocupa un momento (análisis, dibujo), la música no se corta
+    try{ c = new (window.AudioContext || window.webkitAudioContext)({latencyHint: 'playback'}); }
+    catch(e){ c = new (window.AudioContext || window.webkitAudioContext)(); }
+    ctxBase = c;
     const g = v => { const n = c.createGain(); n.gain.value = v; return n; };
     // Todo se arma primero; las canciones se conectan al final (si algo falla, el sonido no se pierde)
     const entrada = g(1); entrada.channelCountMode = 'explicit'; entrada.channelCount = 2; entrada.channelInterpretation = 'speakers'; // mono → a los 2 lados
@@ -1401,6 +1404,7 @@ async function rejilla(buf, desde, hasta, offset, pista){
     const v = ac[lag] * w; if(v > mejor){ mejor = v; lag0 = lag; }
   }
   if(!lag0) return null;
+  await cederPaso();
   // 2) periodo y fase exactos: peine de golpes que mejor encaja (±1,2 % alrededor)
   const val = x => { const i = Math.round(x); return Math.max(on[i - 1] || 0, on[i] || 0, on[i + 1] || 0); };
   let mejorP = lag0, mejorF = 0, mejorS = -1;
@@ -1410,6 +1414,7 @@ async function rejilla(buf, desde, hasta, offset, pista){
       if(t > mejorS){ mejorS = t; mejorP = P; mejorF = f; }
     }
   }
+  await cederPaso();
   // 3) ajuste fino: se ubica cada golpe real cerca de la rejilla y se traza la mejor recta (periodo exacto)
   {
     let sw = 0, sk = 0, st = 0, skk = 0, skt = 0, k = 0;
@@ -1474,6 +1479,7 @@ function prepararBordes(c){
       c.nivFin = +cuerpo.toFixed(4);
       // golpes: al principio (después del silencio) y antes de la salida
       const pista = c.bpm || 0;
+      await cederPaso();
       c.rIni = await rejilla(cab, ini, ini + 20, 0, pista);
       c.rFin = await rejilla(cola, (sal - offCola) - 22, sal - offCola, offCola, pista);
       c.ini = ini; c.fin = fin; c.sal = sal; c.djv = DJV;
@@ -2411,14 +2417,13 @@ async function detectarBPM(c){
   const b = await archivoDe(c);
   const dur = await duracionDe(b);
   let buf = null;
-  const ctx = new (window.AudioContext || window.webkitAudioContext)();
-  try{
-    if(dur > 60 && /mp3|mpeg|ogg|opus|wav|flac/i.test(b.type + ' ' + c.nombre)){
-      const ini = Math.floor(b.size * 0.35), fin = Math.min(b.size, ini + Math.ceil(b.size * 32 / dur));
-      try{ buf = await ctx.decodeAudioData(await b.slice(ini, fin).arrayBuffer()); }catch(e){ buf = null; }
-    }
-    if(!buf) buf = await ctx.decodeAudioData(await b.arrayBuffer());
-  } finally { try{ ctx.close(); }catch(e){} }
+  // se decodifica sin abrir otra salida de sonido (antes creaba un AudioContext real, que en el celular puede cortar la música)
+  const ctx = new OfflineAudioContext(1, 1, 22050);
+  if(dur > 60 && /mp3|mpeg|ogg|opus|wav|flac/i.test(b.type + ' ' + c.nombre)){
+    const ini = Math.floor(b.size * 0.35), fin = Math.min(b.size, ini + Math.ceil(b.size * 32 / dur));
+    try{ buf = await ctx.decodeAudioData(await b.slice(ini, fin).arrayBuffer()); }catch(e){ buf = null; }
+  }
+  if(!buf) buf = await ctx.decodeAudioData(await b.arrayBuffer());
   const sr = buf.sampleRate, largo = Math.min(buf.length, sr * 30);
   const off = new OfflineAudioContext(1, largo, sr);
   const src = off.createBufferSource(); src.buffer = buf;
@@ -3249,7 +3254,9 @@ function fft(re, im){
 const NOTAS = ['Do','Do♯','Re','Mi♭','Mi','Fa','Fa♯','Sol','La♭','La','Si♭','Si'];
 const CAM_MAY = ['8B','3B','10B','5B','12B','7B','2B','9B','4B','11B','6B','1B'];
 const CAM_MEN = ['5A','12A','7A','2A','9A','4A','11A','6A','1A','8A','3A','10A'];
-function detectarTono(buf){
+// se hace en pedazos (cede el paso cada ~8 ms) para que la música no se corte mientras se calcula
+function cederPaso(){ return new Promise(r => setTimeout(r, 0)); }
+async function detectarTono(buf){
   const d = buf.getChannelData(0), sr = buf.sampleRate, N = 8192;
   const win = new Float64Array(N); for(let i = 0; i < N; i++) win[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (N - 1));
   const croma = new Float64Array(12), re = new Float64Array(N), im = new Float64Array(N);
@@ -3259,7 +3266,9 @@ function detectarTono(buf){
   const kMin = Math.ceil(55 * N / sr), kMax = Math.min(N / 2 - 1, Math.floor(1760 * N / sr));
   const pcDe = new Int8Array(N / 2);
   for(let k = kMin; k <= kMax; k++){ const m = Math.round(12 * Math.log2(k * sr / N / 440)) + 69; pcDe[k] = ((m % 12) + 12) % 12; }
+  let tPaso = performance.now();
   for(let s = ini; s < fin; s += hop){
+    if(performance.now() - tPaso > 8){ await cederPaso(); tPaso = performance.now(); }
     for(let i = 0; i < N; i++){ re[i] = d[s + i] * win[i]; im[i] = 0; }
     fft(re, im);
     const fr = new Float64Array(12);
@@ -3305,7 +3314,9 @@ function analizarOnda(c){
       const datos = buf.getChannelData(0), N2 = N, bandas = {l: new Float32Array(N2), m: new Float32Array(N2), h: new Float32Array(N2)};
       const aL = 1 - Math.exp(-2 * Math.PI * 200 / SR), aM = 1 - Math.exp(-2 * Math.PI * 2500 / SR);
       let p1 = 0, p2 = 0, p3 = 0, p4 = 0, p5 = 0, p6 = 0, sl = 0, sm = 0, sh = 0;
+      let tPaso = performance.now();
       for(let i = 0; i < N2; i++){
+        if((i & 63) === 0 && performance.now() - tPaso > 8){ await cederPaso(); tPaso = performance.now(); }   // en pedazos: no traba la música
         for(let j2 = 0; j2 < paso; j2++){
           const x = datos[i * paso + j2];
           p1 += aL * (x - p1); p2 += aL * (p1 - p2);            // graves: pasa-bajos 200 Hz x2
@@ -3326,7 +3337,7 @@ function analizarOnda(c){
         for(let i = 0; i < N; i++) u[i] = Math.min(255, Math.round(255 * peso[k] * a[i] / ref));
         res[k] = u;
       }
-      if(!c.tono){ const t = detectarTono(buf); if(t){ c.tono = t.cam; c.tonoNom = t.nom; guardarCancion(c); guardarEstado(); } }
+      if(!c.tono){ const t = await detectarTono(buf); if(t){ c.tono = t.cam; c.tonoNom = t.nom; guardarCancion(c); guardarEstado(); } }
       ondas.set(c.id, res);
       if(ondas.size > 6) ondas.delete(ondas.keys().next().value);     // se guardan pocas en memoria
     }catch(e){ res = null; }
@@ -3446,11 +3457,25 @@ function diagTiempo(nombre, fn){                 // mide cuánto tarda algo y lo
   if(ms > 20) diag(nombre + ' tardó ' + Math.round(ms) + ' ms');
   return r;
 }
+// ¿La música avanzó lo que debía? Si se atrasa, hubo un CORTE real de audio (no solo de dibujo)
+const diagAudio = [null, null];
+function diagRevisarAudio(ahora){
+  decks.forEach((d, k) => {
+    const p = diagAudio[k], t = d.currentTime || 0, r = d.playbackRate || 1;
+    if(d.paused || d.seeking || mxLoops[k]){ diagAudio[k] = null; return; }
+    if(!p){ diagAudio[k] = {w: ahora, t, r}; return; }
+    const dw = (ahora - p.w) / 1000; if(dw < 1) return;
+    const perdido = dw * p.r - (t - p.t);
+    if(perdido > 0.15 && perdido < 3 && Math.abs(r - p.r) < 0.02) diag('CORTE DE AUDIO plato ' + LETRA_PLATO[k] + ': en ' + dw.toFixed(1) + ' s la canción avanzó ' + (t - p.t).toFixed(2) + ' s (se perdieron ' + Math.round(perdido * 1000) + ' ms)');
+    diagAudio[k] = {w: ahora, t, r};
+  });
+}
 function diagEstado(){
   return decks.map((d, k) => `plato ${LETRA_PLATO[k]}: ${d.paused ? 'pausa' : 'suena'} t=${(d.currentTime || 0).toFixed(2)} vel=${(d.playbackRate || 1).toFixed(3)} vol=${gDeck && gDeck[k] ? gDeck[k].gain.value.toFixed(2) : '?'}`).join(' | ');
 }
 async function copiarDiag(){
-  const txt = 'Diagnóstico Mixer DJ · ' + new Date().toISOString() + '\n' + diagEstado() + '\n' + diagLog.join('\n');
+  const lat = ctxA ? ` · colchón de audio ${Math.round(((ctxA.baseLatency || 0) + (ctxA.outputLatency || 0)) * 1000)} ms` : '';
+  const txt = 'Diagnóstico Mixer DJ v2 · ' + new Date().toISOString() + lat + '\n' + diagEstado() + '\n' + diagLog.join('\n');
   try{ await navigator.clipboard.writeText(txt); toast('🩺 Diagnóstico copiado (' + diagLog.length + ' eventos). Pégalo en el chat'); }
   catch(e){ const t = document.createElement('textarea'); t.value = txt; document.body.append(t); t.select(); try{ document.execCommand('copy'); toast('🩺 Diagnóstico copiado'); }catch(e2){ toast('No se pudo copiar'); } t.remove(); }
 }
@@ -3462,6 +3487,7 @@ function cuadroMixer(){
   const ahora = performance.now();
   if(diagUltCuadro && ahora - diagUltCuadro > 100) diag('CUADRO LENTO: ' + Math.round(ahora - diagUltCuadro) + ' ms sin dibujar · ' + diagEstado());
   diagUltCuadro = ahora;
+  diagRevisarAudio(ahora);
   for(const k of [0, 1]){
     const c = enPlato[k];
     if(c !== mxPintado[k]){
@@ -3623,7 +3649,7 @@ let mxXfArr = false;
 function abrirMixer(){
   if(actual < 0) return toast('Primero elige una canción');
   despertarAudio();
-  mixerAbierto = true; mxPintado = [undefined, undefined];
+  mixerAbierto = true; mxPintado = [undefined, undefined]; diagAudio[0] = diagAudio[1] = null;
   if(!mesaAbierta){ abrirMesa(true); mxAbrioMesa = true; } else mxAbrioMesa = false;
   const kP = decks.indexOf(audio), kO = 1 - kP;
   if(!enPlato[kP] && audio.src) enPlato[kP] = lista[actual];
@@ -3763,7 +3789,7 @@ $('bSalida').onclick = menuSalida;
 $('bMixer').onclick = abrirMixer;
 $('sonandoEn').onclick = menuSalida;
 if(APP){
-  setInterval(() => { if($('pantalla').classList.contains('ver') && !document.hidden) pintarSalida(); }, 4000);
+  setInterval(() => { if($('pantalla').classList.contains('ver') && !document.hidden && !mixerAbierto) pintarSalida(); }, 4000);
   document.addEventListener('visibilitychange', () => { if(!document.hidden) pintarSalida(); });
 }
 
@@ -4517,6 +4543,9 @@ function acProgramar(){
   if(!activo){ if(acSchedUlt != null && acG) acG.callar(); acSchedUlt = null; return; }
   const g = acGuit(), t = acTiempo(), vel = acPr ? acPr.vel : (audio.playbackRate || 1);
   const hasta = t + 0.3 * vel;
+  // la canción sale con un colchón de audio más grande (no se corta): el rasgueo se atrasa lo mismo para seguir junto
+  const lat = cx => cx ? (cx.baseLatency || 0) + (cx.outputLatency || 0) : 0;
+  const atraso = (!acPr && ctxA && !acVozActiva() && !acGtActiva()) ? Math.max(0, Math.min(0.5, lat(ctxA) - lat(acCtx))) : 0;
   if(acSchedUlt == null || t < acSchedUlt - 0.5 || t > acSchedUlt + 1) acSchedUlt = t;
   const pat = AcordesJAT.PATRONES[acAj.pat] || AcordesJAT.PATRONES.balada, golpe = 60 / acBpm(), comp = pat.comp * golpe, cej = acCej(a);
   const G = a.golpes;
@@ -4531,7 +4560,7 @@ function acProgramar(){
         const ev = G[j] + (b - pos) * dj + aj;
         if(ev <= acSchedUlt || ev > hasta) continue;
         const k = acIndice(a, ev + 0.03); if(k < 0 || a.seg[k][1] === 'N') continue;
-        g.rasguear(acNom(a, a.seg[k][1]), dir, acCtx.currentTime + (ev - t) / vel + 0.03, f, cej, false, (ret || 0) / 1000);
+        g.rasguear(acNom(a, a.seg[k][1]), dir, acCtx.currentTime + (ev - t) / vel + 0.03 + atraso, f, cej, false, (ret || 0) / 1000);
       }
     }
     acSchedUlt = hasta; return;
@@ -4545,7 +4574,7 @@ function acProgramar(){
       for(const [b, dir, f, ret] of pat.g){
         const ev = s0 + k * comp + b * golpe;
         if(ev <= acSchedUlt || ev > hasta || ev >= s1 - 0.02) continue;
-        g.rasguear(n, dir, acCtx.currentTime + (ev - t) / vel + 0.03, f, cej, false, (ret || 0) / 1000);
+        g.rasguear(n, dir, acCtx.currentTime + (ev - t) / vel + 0.03 + atraso, f, cej, false, (ret || 0) / 1000);
       }
     }
   }

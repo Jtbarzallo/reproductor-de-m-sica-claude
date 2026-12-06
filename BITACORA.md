@@ -5,6 +5,25 @@ Antes de cada cambio se revisa esta bitácora y la lista [MEJORAS.md](MEJORAS.md
 
 ---
 
+## 6 dic 2026 (tarde) — Mixer DJ: colchón de audio y cálculos en pedazos
+**Reporte de Jorge:** diagnóstico del Mixer con solo el plato A sonando y B en pausa.
+
+**Lo que mostró el diagnóstico:** entre 52,3 s y 57,5 s (5,2 s de reloj) la canción avanzó solo de 31,57 a 34,63 (3,1 s): el audio de verdad se cortó, no solo el dibujo. Al abrir el mixer hubo tareas de 355 a 621 ms (el plato B se carga solo y se le calcula la onda y el tono de una sola vez) y luego cuadros de 100 a 430 ms. Funciones mínimas (acProgramar, "Sonando en") tardaron 80 ms: el celular estaba ocupado en general.
+
+**Cambios:**
+- La música sale por un AudioContext con `latencyHint: 'playback'` (colchón grande): si el celular se ocupa un momento, el sonido sigue. Antes usaba el colchón mínimo ("interactive"), que se vacía con cualquier traba.
+- La onda (graves/medios/agudos) y el tono del plato se calculan en pedazos de ~8 ms, dejando pasar al audio entre pedazo y pedazo. El cálculo de golpes (rejilla) también cede el paso entre sus partes.
+- detectarBPM ya no crea un AudioContext real (abría otra salida de sonido en el celular); decodifica con OfflineAudioContext.
+- "Sonando en" (pregunta a Android por Bluetooth cada 4 s) no corre con el mixer abierto.
+- Acordes: el rasgueo se atrasa lo mismo que el colchón para seguir junto con la canción (no cuando suena solo voz/guitarra separada).
+- Diagnóstico v2: muestra el tamaño del colchón y anota "CORTE DE AUDIO plato X" cuando la canción avanza menos que el reloj (cortes reales).
+
+**Checklist:** 1) MEJORAS.md ✔ 2) cambios en index.html ✔ 3) sintaxis revisada y prueba del tono en navegador (La mayor ✔) ✔ 4) subir a GitHub ✔ 5) pendiente: Jorge actualiza, prueba el Mixer y manda el diagnóstico v2
+
+**Respaldo:** sin datos nuevos.
+
+---
+
 ## 6 dic 2026 (mediodía) — Separación apagada dentro del Reproductor
 **Reporte de Jorge:** el Mixer mezclaba bien al principio; empezó a cortarse cuando comenzó a separar voces, guitarra, etc. Pidió pasar la separación a una app aparte y dejarla en el Reproductor pero apagada.
 

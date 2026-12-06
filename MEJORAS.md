@@ -1,6 +1,7 @@
 # Lista de mejoras — Reproductor JAT
 
 ## Hechas
+- [x] 2026-12-06: Mixer DJ — cortes con un solo plato sonando (el diagnóstico mostró que la canción avanzó 3,1 s en 5,2 s): la música sale con colchón de audio grande (AudioContext latencyHint 'playback'); la onda y el tono del plato que se carga se calculan en pedazos de 8 ms; la medición de BPM ya no abre otra salida de sonido (AudioContext real); "Sonando en" no se consulta con el mixer abierto; el rasgueo de Acordes se atrasa lo mismo que el colchón; el diagnóstico (v2) anota CORTE DE AUDIO real y el tamaño del colchón
 - [x] 2026-12-06: Mixer DJ — la separación de voces/guitarra queda APAGADA dentro del Reproductor (pedido de Jorge: el Mixer se cortaba desde que empezó a separar pistas; la separación usaba 4 núcleos en la misma app). El código se conserva (SEPARAR_AQUI = false en MainActivity). "Voces con WiFi" se apaga y se esconde; los botones de Acordes abren la app aparte «Separador de Pistas JAT» (paquete ec.jat.separadorpistas, repo separador_pistas). Las voces y guitarras que esa app guarde en Descargas/ReproductorJAT/Voces y /Guitarras aparecen solas
 - [x] 2026-12-06: Descargar Pistas JAT (app nueva, carpeta descarga-pistas-jat/, paquete ec.jat.descargapistas): separa la canción en 6 pistas y las guarda en Descargas/ReproductorJAT/Pistas
 - [x] 2026-12-06: Separador JAT (app nueva e independiente, carpeta separador-jat/): separa la canción en 6 pistas con HT-Demucs 6s en el celular; escribe cada pista a disco por ventanas; guarda informe en Descargas/ReproductorJAT
@@ -95,7 +96,7 @@
 - [ ] Guitarra: también con WiFi en segundo plano
 - [ ] Ritmo JAT: generar el mapa de «No te vayas nunca» (pendiente: el mp3 de la canción; no está en el entorno). Luego, generar el mapa dentro de la app en el celular
 - [ ] Ritmo JAT (celular): probar con «No te vayas nunca» (Perales) y ajustar la detección de golpes; calibrar la latencia; cargar charts .chart; integrarlo al Reproductor JAT
-- [ ] Mixer DJ: confirmar en el celular que ya no se traba; si sigue, revisar guardarEstado() en cada movimiento del crossfader y el redibujado de la onda cada cuadro
+- [ ] Mixer DJ (6 dic, v2): confirmar con el diagnóstico v2 que ya no sale "CORTE DE AUDIO"; si sale, mirar si coincide con la app Separador corriendo al mismo tiempo. Antes: si sigue, revisar guardarEstado() en cada movimiento del crossfader y el redibujado de la onda cada cuadro
 - [ ] Fingerstyle: la duración de cada nota (dur) aún no se usa; la nota suena hasta que su cuerda se vuelve a tocar
 - [ ] Rasgueo/punteo/arpegio: probar con canciones reales (Jorge avisa cuáles salen mal) y afinar ↓↑; más tipos (palm mute, rasgueo con dedos, bajo alternado)
 - [ ] Arpegios y escalas: probar con Hotel California real y afinar; mostrar tablatura; practicar el pasaje más lento con la canción
