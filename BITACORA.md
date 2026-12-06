@@ -25,6 +25,13 @@ Antes de cada cambio se revisa esta bitácora y la lista [MEJORAS.md](MEJORAS.md
 
 
 
+## 5 dic 2026 (noche, 3) — Mixer DJ: traba causada por dibujar la onda
+**Diagnóstico de Jorge:** solo aparecieron "CUADRO LENTO" (105 a 412 ms) con un plato sonando; ningún salto del SYNC ni movimiento del crossfader. Causa: `dibujarOnda` se ejecutaba en los 60 cuadros por segundo de los dos platos, en el hilo principal.
+
+**Cambio:** la onda se dibuja cada 3 cuadros (~20/s). Los demás cálculos siguen igual.
+
+**Checklist:** 1) MEJORAS.md ✔ 2) cambio en cuadroMixer ✔ 3) carga sin errores en navegador de prueba ✔ 4) subir a GitHub ✔ 5) pedirle a Jorge que pruebe y, si sigue, pegue otro diagnóstico
+
 ## 5 dic 2026 (noche, 2) — Mixer DJ: registro de diagnóstico
 **Pedido de Jorge:** copiar diagnóstico para encontrar la traba (la mejora de la traba anterior no bastó).
 

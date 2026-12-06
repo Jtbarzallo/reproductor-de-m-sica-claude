@@ -3412,7 +3412,7 @@ function cuadroMixer(){
       mxPintado[k] = c; mxLoops[k] = null; syncLock[k] = false; pintarBotonesPlato(k); pintarInfoPlato(k);
       if(c){ prepararBordes(c).then(() => pintarInfoPlato(k)); analizarOnda(c).then(() => { pintarInfoPlato(0); pintarInfoPlato(1); }); autoIgualar(k, c); }
     }
-    dibujarOnda($('mxOnda' + LETRA_PLATO[k]), k);
+    if(mxCuadro % 3 === 0) dibujarOnda($('mxOnda' + LETRA_PLATO[k]), k);   // ~20 cuadros/s: la onda no necesita 60 para verse bien y así no traba el audio
   }
   if(++mxCuadro % 8 === 0){
     for(const k of [0, 1]){
