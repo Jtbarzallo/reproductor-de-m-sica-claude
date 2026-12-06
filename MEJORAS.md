@@ -55,6 +55,7 @@
 - [x] 🎵 Ritmo JAT: elegir una canción del celular (botón «Elegir canción»). El juego detecta los golpes con el bajo y el resto del sonido y arma las notas. Probado con un audio de 120 BPM: 45 notas detectadas de 48 golpes
 - [x] 🔊 Balance en Acordes: el rasgueo estaba muy por encima de la canción. Volumen de guitarra por defecto 40 % (antes 80 %), y se baja una sola vez en los celulares que ya tenían el ajuste guardado. Si la canción sigue baja, sube la barra de volumen principal
 - [x] 🎮 Ritmo JAT dentro del Reproductor: botón «🎮 Ritmo» en la pantalla principal, junto a Acordes. El juego se incluye en la app Android; ← Volver regresa al Reproductor
+- [x] 🎼 Herramienta audio → MIDI con Basic Pitch (herramientas/audio_a_midi): carga el audio (con ffmpeg como respaldo), corre la inferencia, procesa por bloques con solape para archivos largos y exporta a MIDI. Probada la lógica de bloques con un predictor de prueba; la inferencia real de Basic Pitch no se pudo instalar en el entorno
 
 ## Pendientes / ideas
 - [ ] Deslizar hacia abajo para cerrar el reproductor completo

@@ -22,6 +22,18 @@ Antes de cada cambio se revisa esta bitácora y la lista [MEJORAS.md](MEJORAS.md
 
 
 
+
+## 5 dic 2026 (noche) — Herramienta audio → MIDI con Basic Pitch
+**Pedido (imagen con la especificación):** script en Python que cargue audio, haga la inferencia con Basic Pitch, exporte a MIDI, con manejo de errores y procesamiento por bloques para archivos largos.
+
+**Checklist seguido:** 1) MEJORAS.md ✔ 2) script con carga, inferencia, MIDI y errores ✔ 3) procesamiento por bloques con solape sin notas duplicadas ✔ 4) prueba con predictor de prueba: 0 duplicadas, 0 faltantes en 4 combinaciones de bloque y solape; MIDI leído de vuelta; errores de archivo ✔ 5) MEJORAS y bitácora ✔ 6) GitHub ✔
+
+**Límite:** no se pudo instalar basic-pitch en el entorno (falla al compilar numpy en Python 3.13), así que la llamada real a `predict()` no se probó. Hay que correrla una vez en una computadora con `pip install -r requirements.txt`.
+
+**Respaldo:** no guarda datos del usuario; el MIDI se escribe donde se indique.
+
+---
+
 ## 5 dic 2026 (tarde) — Ritmo JAT dentro del Reproductor
 **Reporte de Jorge (por voz):** el juego no aparecía dentro de la app; le habíamos dicho que se abría en el navegador.
 
