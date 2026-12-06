@@ -57,6 +57,7 @@
 - [x] 🎮 Ritmo JAT dentro del Reproductor: botón «🎮 Ritmo» en la pantalla principal, junto a Acordes. El juego se incluye en la app Android; ← Volver regresa al Reproductor
 - [x] 🎼 Herramienta audio → MIDI con Basic Pitch (herramientas/audio_a_midi): carga el audio (con ffmpeg como respaldo), corre la inferencia, procesa por bloques con solape para archivos largos y exporta a MIDI. Probada la lógica de bloques con un predictor de prueba; la inferencia real de Basic Pitch no se pudo instalar en el entorno
 - [x] 🗺 Ritmo JAT con notas de la guitarra: el juego carga un mapa de notas (botón «🗺 Mapa de notas»). El mapa sale de la guitarra separada con Basic Pitch: se elige un golpe fuerte cada 0.32 s como mínimo, carriles por tono y barras largas. Prueba con la guitarra de la pista de prueba: 123 notas jugables; jugador perfecto 123/123; jugador humano (±40 ms): 77 Perfect, 44 Good, 2 Miss
+- [x] 🎚 Mixer DJ: el audio se trababa al cargar o preparar un plato mientras sonaba la música. Causa: el análisis de la onda renderizaba la canción completa 3 veces y luego recorría todas las muestras en el hilo principal. Ahora se hace en un solo recorrido (resultado igual: correlación 0,98 a 0,99; 13 ms en vez de 98 ms en una pista de 78 s), y se deja respirar al audio antes del análisis de tono
 
 ## Pendientes / ideas
 - [ ] Deslizar hacia abajo para cerrar el reproductor completo
@@ -77,6 +78,7 @@
 - [ ] Guitarra: también con WiFi en segundo plano
 - [ ] Ritmo JAT: generar el mapa de «No te vayas nunca» (pendiente: el mp3 de la canción; no está en el entorno). Luego, generar el mapa dentro de la app en el celular
 - [ ] Ritmo JAT (celular): probar con «No te vayas nunca» (Perales) y ajustar la detección de golpes; calibrar la latencia; cargar charts .chart; integrarlo al Reproductor JAT
+- [ ] Mixer DJ: confirmar en el celular que ya no se traba; si sigue, revisar guardarEstado() en cada movimiento del crossfader y el redibujado de la onda cada cuadro
 - [ ] Fingerstyle: la duración de cada nota (dur) aún no se usa; la nota suena hasta que su cuerda se vuelve a tocar
 - [ ] Arpegios y escalas: probar con Hotel California real y afinar; mostrar tablatura; practicar el pasaje más lento con la canción
 - [ ] Rasgueo: ruidos de cuerda (púa, chirrido al cambiar, palm mute) y guitarra eléctrica limpia

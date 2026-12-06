@@ -24,6 +24,20 @@ Antes de cada cambio se revisa esta bitácora y la lista [MEJORAS.md](MEJORAS.md
 
 
 
+
+## 5 dic 2026 (noche) — Mixer DJ: audio que se traba
+**Reporte de Jorge (por voz):** el volumen ya quedó bien; el problema es que el audio se traba.
+
+**Causa probable:** `analizarOnda` renderizaba la canción completa 3 veces (filtros de graves, medios y agudos) y recorría todas las muestras en JavaScript, en el hilo principal. Pasaba al cargar un plato o al preparar la siguiente canción, mientras sonaba la música.
+
+**Checklist seguido:** 1) MEJORAS.md ✔ 2) un solo recorrido en lugar de 3 renderizados ✔ 3) comparación con el método anterior: correlación 0,98 a 0,99, 13 ms en vez de 98 ms ✔ 4) pausa antes del análisis de tono ✔ 5) la página carga sin errores ✔ 6) MEJORAS y bitácora ✔ 7) GitHub ✔
+
+**Pendiente:** confirmar en el celular que ya no se traba. No se pudo medir en un teléfono real. Otras causas posibles que no se tocaron: guardar el estado en cada movimiento del crossfader y redibujar la onda en cada cuadro.
+
+**Respaldo:** no hay datos nuevos que guardar.
+
+---
+
 ## 5 dic 2026 (noche) — Ritmo JAT con notas de la guitarra
 **Pedido por Jorge (por voz):** rehacer el juego con las notas de la guitarra, usando «No te vayas nunca», y probarlo internamente.
 

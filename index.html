@@ -3253,19 +3253,25 @@ function analizarOnda(c){
       const SR = 11025, b = await archivoDe(c);
       const buf = await new OfflineAudioContext(1, 1, SR).decodeAudioData(await b.arrayBuffer());
       const len = buf.length, paso = Math.round(SR / ONDA_FPS), N = Math.floor(len / paso);
-      const banda = async t => {
-        const off = new OfflineAudioContext(1, len, SR), src = off.createBufferSource(); src.buffer = buf;
-        let n = src;
-        const f = (type, hz) => { const q = off.createBiquadFilter(); q.type = type; q.frequency.value = hz; n.connect(q); n = q; };
-        if(t === 'l'){ f('lowpass', 200); f('lowpass', 200); }
-        if(t === 'm'){ f('highpass', 200); f('lowpass', 2500); }
-        if(t === 'h'){ f('highpass', 2500); f('highpass', 2500); }
-        n.connect(off.destination); src.start();
-        const d = (await off.startRendering()).getChannelData(0), a = new Float32Array(N);
-        for(let i = 0; i < N; i++){ let e = 0; const o = i * paso; for(let j = 0; j < paso; j++){ const v = d[o + j]; e += v * v; } a[i] = Math.sqrt(e / paso); }
-        return a;
-      };
-      const bandas = {l: await banda('l'), m: await banda('m'), h: await banda('h')};
+      // Energía de graves, medios y agudos en UN solo recorrido de la canción (antes eran 3 renderizados
+      // completos + bucles, que trababan el audio al cargar un plato mientras sonaba la música)
+      const datos = buf.getChannelData(0), N2 = N, bandas = {l: new Float32Array(N2), m: new Float32Array(N2), h: new Float32Array(N2)};
+      const aL = 1 - Math.exp(-2 * Math.PI * 200 / SR), aM = 1 - Math.exp(-2 * Math.PI * 2500 / SR);
+      let p1 = 0, p2 = 0, p3 = 0, p4 = 0, p5 = 0, p6 = 0, sl = 0, sm = 0, sh = 0;
+      for(let i = 0; i < N2; i++){
+        for(let j2 = 0; j2 < paso; j2++){
+          const x = datos[i * paso + j2];
+          p1 += aL * (x - p1); p2 += aL * (p1 - p2);            // graves: pasa-bajos 200 Hz x2
+          p3 += aL * (x - p3); const medio = x - p3;            // medios: pasa-altos 200 Hz
+          p4 += aM * (medio - p4);                               //        y pasa-bajos 2500 Hz
+          p5 += aM * (x - p5); const h1 = x - p5;               // agudos: pasa-altos 2500 Hz x2
+          p6 += aM * (h1 - p6); const agudo = h1 - p6;
+          sl += p2 * p2; sm += p4 * p4; sh += agudo * agudo;
+        }
+        bandas.l[i] = Math.sqrt(sl / paso); bandas.m[i] = Math.sqrt(sm / paso); bandas.h[i] = Math.sqrt(sh / paso);
+        sl = sm = sh = 0;
+      }
+      await new Promise(r => setTimeout(r, 0));              // dejar respirar al audio antes del tono
       const peso = {l: 1, m: 0.78, h: 0.5};
       res = {n: N, dur: len / SR};
       for(const k of ['l','m','h']){
