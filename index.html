@@ -2835,7 +2835,8 @@ function iniciarApp(){
   $('cardApp').style.display = '';
   $('bAjustesApp').onclick = () => { try{ AndroidJAT.abrirAjustes(); }catch(e){} };
   sincronizarApp();
-  setInterval(() => { if(document.visibilityState === 'visible') sincronizarApp(); }, 60000);
+  // revisa la música del celular cada minuto, pero no mientras suena o se mezcla (leer toda la biblioteca traba el audio); se revisa en la siguiente vuelta
+setInterval(() => { if(document.visibilityState === 'visible' && !mixerAbierto && audio.paused) sincronizarApp(); }, 60000);
   document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') sincronizarApp(); });
   // botones de la notificación del celular
   window.revisarPendiente = revisarPendiente;

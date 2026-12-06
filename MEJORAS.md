@@ -1,6 +1,7 @@
 # Lista de mejoras — Reproductor JAT
 
 ## Hechas
+- [x] 2026-12-05: Mixer DJ — la revisión de la música del celular (cada minuto) no corre mientras el mixer está abierto o suena música; el diagnóstico la midió en 88 y 464 ms
 - [x] 2026-12-05: Mixer DJ — el diagnóstico anota qué temporizador tarda más de 30 ms (y su código), para encontrar la tarea larga que queda
 - [x] 2026-12-05: Mixer DJ — la onda se dibuja con resolución máxima 1,5 (antes hasta 3 en celulares de alta densidad): menos píxeles que repintar en cada cuadro
 - [x] 2026-12-05: Mixer DJ — la onda se dibuja con un solo trazo por banda en vez de una barra por cada columna (el diagnóstico mostró 70 a 160 ms por dibujo en la onda A)

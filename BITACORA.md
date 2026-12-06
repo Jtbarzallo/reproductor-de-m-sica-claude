@@ -25,6 +25,13 @@ Antes de cada cambio se revisa esta bitácora y la lista [MEJORAS.md](MEJORAS.md
 
 
 
+## 5 dic 2026 (noche, 9) — Mixer DJ: revisión de biblioteca fuera del mixer
+**Diagnóstico de Jorge (v1.0.58):** el temporizador `sincronizarApp` tardó 88 ms y 464 ms (lee toda la música del celular cada minuto). Las demás tareas largas (50 a 250 ms, cada 0,3 a 1 s) no tienen temporizador responsable y siguen sin identificarse.
+
+**Cambio:** la revisión de la música del celular se salta mientras el mixer está abierto o suena una canción; se hace en la siguiente vuelta.
+
+**Checklist:** 1) MEJORAS.md ✔ 2) condición en el temporizador ✔ 3) carga sin errores en navegador de prueba ✔ 4) subir a GitHub ✔ 5) pendiente: identificar las tareas largas sin temporizador
+
 ## 5 dic 2026 (noche, 8) — Mixer DJ: medir temporizadores
 **Diagnóstico de Jorge (v1.0.57):** muchas tareas largas (100 a 650 ms) con un plato sonando y también al cargar. La onda y el medidor ya no pasan de 20 ms, así que el cálculo que falta está en otro temporizador o evento.
 
