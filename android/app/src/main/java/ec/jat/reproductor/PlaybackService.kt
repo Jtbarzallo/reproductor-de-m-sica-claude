@@ -12,6 +12,7 @@ import android.provider.MediaStore
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.CommandButton
@@ -67,6 +68,7 @@ class PlaybackService : MediaLibraryService() {
     private val vigilante = object : Runnable {
         override fun run() {
             try { pasoFundido() } catch (e: Exception) { cancelarFundido() }
+            try { pasoLetra() } catch (e: Exception) { }
             main.postDelayed(this, if (fase == Fase.NADA) 250L else PASO)
         }
     }
@@ -124,6 +126,63 @@ class PlaybackService : MediaLibraryService() {
                 }
             }
         }
+    }
+
+    // ------------------------------------------------------------------ letra en el carro
+    // La línea que se canta se pone como "artista" de la canción que suena: así la radio / Android Auto
+    // la muestra debajo del título. Se cambia solo el dato (misma canción, mismo archivo): el audio no se toca.
+    private var letraDe: String? = null            // canción cuyas líneas están cargadas
+    private var letraLineas: List<LetraCarro.Linea> = emptyList()
+    private var letraIdx = -2
+    private var letraItem: String? = null          // canción a la que se le cambió el dato
+    private var letraOriginal: MediaMetadata? = null
+    private var cambiandoLetra = false
+
+    private fun pasoLetra() {
+        if (fase != Fase.NADA) return                  // durante el fundido no se toca la cola
+        val item = player.currentMediaItem ?: return
+        if (letraItem != null && letraItem != item.mediaId) restaurarLetra()
+        if (!Respaldo.letraCarro(this)) { if (letraItem != null) restaurarLetra(); letraDe = null; return }
+        if (letraDe != item.mediaId) {
+            letraDe = item.mediaId; letraIdx = -2; letraLineas = emptyList()
+            val c = Biblioteca.cancionDe(this, item.mediaId) ?: return
+            val lrc = LetraCarro.guardada(this, c)
+            if (lrc == null) {
+                val id = item.mediaId
+                LetraCarro.buscarEnFondo(this, c) { if (letraDe == id) letraDe = null }   // al llegar, se vuelve a cargar
+                return
+            }
+            letraLineas = LetraCarro.parsear(lrc)
+        }
+        if (letraLineas.isEmpty() || !player.isPlaying) return
+        val i = LetraCarro.indice(letraLineas, player.currentPosition + 300)
+        if (i == letraIdx) return
+        letraIdx = i
+        val orig = if (letraItem == item.mediaId) letraOriginal ?: item.mediaMetadata else item.mediaMetadata
+        val md = if (i < 0) orig else orig.buildUpon()
+            .setArtist(letraLineas[i].texto)
+            .setSubtitle(letraLineas[i].texto)
+            .build()
+        cambiarDato(player.currentMediaItemIndex, item, md)
+        letraItem = item.mediaId; letraOriginal = orig
+    }
+
+    /** La canción anterior vuelve a mostrar su artista de siempre (en la cola del carro). */
+    private fun restaurarLetra() {
+        val id = letraItem; val orig = letraOriginal
+        letraItem = null; letraOriginal = null; letraIdx = -2
+        if (id == null || orig == null) return
+        for (k in 0 until player.mediaItemCount) {
+            val it = player.getMediaItemAt(k)
+            if (it.mediaId == id) { cambiarDato(k, it, orig); return }
+        }
+    }
+
+    private fun cambiarDato(indice: Int, item: MediaItem, md: MediaMetadata) {
+        if (indice < 0 || indice >= player.mediaItemCount) return
+        cambiandoLetra = true
+        try { player.replaceMediaItem(indice, item.buildUpon().setMediaMetadata(md).build()) }
+        finally { cambiandoLetra = false }
     }
 
     private fun traspasar() {
@@ -186,6 +245,8 @@ class PlaybackService : MediaLibraryService() {
         main.post(vigilante)
         player.addListener(object : Player.Listener {
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+                // cambio del dato de la letra (misma canción): no es un cambio de canción
+                if (cambiandoLetra || (reason == Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED && mediaItem?.mediaId == letraItem)) return
                 mediaItem?.let { Respaldo.guardarUltima(this@PlaybackService, it.mediaId, 0) }
                 // si cambia de canción por otra razón (botón siguiente, elegir otra), se corta el fundido
                 if (fase == Fase.FUNDIENDO || fase == Fase.PREPARANDO) {

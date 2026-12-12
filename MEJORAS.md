@@ -78,7 +78,10 @@
 - [x] 🎚 Mixer DJ: el audio se trababa al cargar o preparar un plato mientras sonaba la música. Causa: el análisis de la onda renderizaba la canción completa 3 veces y luego recorría todas las muestras en el hilo principal. Ahora se hace en un solo recorrido (resultado igual: correlación 0,98 a 0,99; 13 ms en vez de 98 ms en una pista de 78 s), y se deja respirar al audio antes del análisis de tono
 
 - [x] 🎸 Rasgueo / punteo / arpegio en vivo (6 dic): con la guitarra separada (HT-Demucs) y las notas (Basic Pitch) se marca toda la canción; cartel grande en Acordes con la técnica que suena y las flechas ↓↑ del rasgueo, "Luego: …", franja de colores para ir a cada parte; se reconoce solo al separar la guitarra; en el respaldo. Prueba: ~92 % de acierto en la técnica, ~80 % en ↓↑
+- [x] ✨ Letra: la línea que se canta brilla (resplandor que sube y baja, texto nítido; se detiene en pausa) (12 dic)
+- [x] 🚗 Letra en el carro: la frase que se canta sale en la radio / Android Auto debajo del título, desde la pantalla y desde Android Auto; busca sola la letra que falte; ajuste para apagarla; letras en el respaldo (12 dic)
 ## Pendientes
+- [ ] Letra en el carro: probar en el Versa (Zlink) con canciones reales; si Android Auto muestra la frase cortada, partirla en trozos cortos
 - [ ] Crear la app aparte «Separador de Pistas JAT» (repo separador_pistas) que guarde voces y guitarras con el mismo nombre que lee el Reproductor ("Voz <clave> - …", clave = FNV-1a de carpeta/archivo) / ideas
 - [ ] Deslizar hacia abajo para cerrar el reproductor completo
 - [ ] Pasar de canción deslizando la carátula a los lados (como Deezer)

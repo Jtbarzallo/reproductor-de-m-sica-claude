@@ -71,7 +71,10 @@ class WebService : Service() {
 
         /** Datos completos que manda la pantalla principal (título, artista, álbum, posición, duración…). */
         fun actualizarDatos(ctx: Context, o: JSONObject) {
-            titulo = o.optString("t"); artista = o.optString("a"); album = o.optString("al")
+            titulo = o.optString("t"); album = o.optString("al")
+            // letra en el carro: la línea que se canta se muestra debajo del título (en vez del artista)
+            val linea = o.optString("ln").trim()
+            artista = if (linea.isNotEmpty() && Respaldo.letraCarro(ctx)) linea else o.optString("a")
             sonando = o.optBoolean("s")
             posMs = (o.optDouble("pos", 0.0) * 1000).toLong()
             durMs = (o.optDouble("dur", 0.0).takeIf { !it.isNaN() && !it.isInfinite() } ?: 0.0).times(1000).toLong()

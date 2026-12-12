@@ -262,6 +262,10 @@ class MainActivity : Activity() {
         }
 
         /** Cada cambio del reproductor: pasa géneros/ritmos a Android Auto y deja respaldo en Descargas. */
+        /** ¿Mostrar la letra en la radio del carro? (Ajustes → Letra en el carro) */
+        @JavascriptInterface
+        fun letraCarro(): Boolean = Respaldo.letraCarro(this@MainActivity)
+
         @JavascriptInterface
         fun sincronizar(json: String) { Respaldo.sincronizarWeb(this@MainActivity, json) }
 

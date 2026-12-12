@@ -35,6 +35,28 @@ object Respaldo {
         guardarPublico(ctx)
     }
 
+    /** Mostrar en la radio del carro la línea de la letra que se está cantando. */
+    fun letraCarro(ctx: Context) = prefs(ctx).getBoolean("letraCarro", true)
+    fun setLetraCarro(ctx: Context, v: Boolean) {
+        prefs(ctx).edit().putBoolean("letraCarro", v).apply()
+        guardarPublico(ctx)
+    }
+
+    // ---------- letras que la app buscó sola para el carro (archivo -> letra con tiempos) ----------
+    private const val ARCHIVO_LETRAS = "letras_carro.json"
+    @Synchronized fun letrasCarro(ctx: Context): JSONObject = try {
+        val f = File(ctx.filesDir, ARCHIVO_LETRAS)
+        if (f.exists()) JSONObject(f.readText()) else JSONObject()
+    } catch (e: Exception) { JSONObject() }
+
+    /** lrc vacío = se buscó y no hay letra con tiempos (no se vuelve a buscar). */
+    @Synchronized fun guardarLetraCarro(ctx: Context, archivo: String, lrc: String) {
+        val o = letrasCarro(ctx)
+        o.put(archivo, JSONObject().put("s", lrc).put("f", System.currentTimeMillis()))
+        File(ctx.filesDir, ARCHIVO_LETRAS).writeText(o.toString())
+        guardarPublico(ctx)
+    }
+
     fun guardarUltima(ctx: Context, mediaId: String, posMs: Long) {
         prefs(ctx).edit().putString("ultimaId", mediaId).putLong("ultimaPos", posMs).apply()
     }
@@ -74,7 +96,16 @@ object Respaldo {
         guardarWeb(ctx, previo, json.optJSONArray("favoritas"))
         json.optJSONObject("ajustesAndroid")?.let {
             prefs(ctx).edit().putBoolean("saltarSilencios", it.optBoolean("saltarSilencios", saltarSilencios(ctx)))
-                .putInt("fundido", it.optInt("fundido", fundido(ctx))).apply()
+                .putInt("fundido", it.optInt("fundido", fundido(ctx)))
+                .putBoolean("letraCarro", it.optBoolean("letraCarro", letraCarro(ctx))).apply()
+        }
+        json.optJSONObject("letrasCarro")?.let { nuevas ->
+            synchronized(this) {
+                val o = letrasCarro(ctx)
+                val ks = nuevas.keys()
+                while (ks.hasNext()) { val k = ks.next(); if (!o.has(k)) o.put(k, nuevas.get(k)) }
+                File(ctx.filesDir, ARCHIVO_LETRAS).writeText(o.toString())
+            }
         }
         Biblioteca.sucia = true
         guardarPublico(ctx)
@@ -145,7 +176,8 @@ object Respaldo {
         .put("version", 1)
         .put("fecha", java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US).format(java.util.Date()))
         .put("etiquetas", etiquetasWeb(ctx))
-        .put("ajustesAndroid", JSONObject().put("saltarSilencios", saltarSilencios(ctx)).put("fundido", fundido(ctx)))
+        .put("ajustesAndroid", JSONObject().put("saltarSilencios", saltarSilencios(ctx)).put("fundido", fundido(ctx)).put("letraCarro", letraCarro(ctx)))
+        .put("letrasCarro", letrasCarro(ctx))
         .toString(2)
 
     fun exportar(ctx: Context, uri: Uri) {

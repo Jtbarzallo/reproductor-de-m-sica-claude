@@ -273,7 +273,13 @@
   #flot.completa #flotTxt{text-align:center;padding:24vh 24px 0;font-weight:800;line-height:1.25}
   #flot.completa #flotTxt p{color:rgba(255,255,255,.42);margin:0 0 .9em;transform:none!important}
   #flot.completa #flotTxt p.pas,#flot.completa #flotTxt p.act,#flot.completa #flotTxt.plano p{color:#fff}
-  #flot.completa #flotTxt p.act{text-shadow:0 0 18px rgba(255,255,255,.25)}
+  /* línea que se canta: brillo que sube y baja (el texto queda nítido; el brillo es una sombra de luz alrededor) */
+  @keyframes brilloLetra{0%,100%{text-shadow:0 0 4px currentColor,0 0 14px rgba(255,255,255,.45),0 0 30px rgba(255,255,255,.22)}
+    50%{text-shadow:0 0 8px currentColor,0 0 24px rgba(255,255,255,.75),0 0 46px rgba(255,255,255,.4)}}
+  #flot.completa #flotTxt p.act{animation:brilloLetra 1.5s ease-in-out infinite}
+  #flot:not(.completa) #flotTxt p.act{text-shadow:0 0 10px color-mix(in srgb,var(--acc) 45%,transparent)}
+  #flot.quieta #flotTxt p.act{animation-play-state:paused}
+  @media (prefers-reduced-motion:reduce){#flot.completa #flotTxt p.act{animation:none;text-shadow:0 0 6px currentColor,0 0 20px rgba(255,255,255,.55)}}
   #flot.completa #flotPie{border:0;color:rgba(255,255,255,.7);text-align:center;padding:8px 10px calc(10px + env(safe-area-inset-bottom))}
   #flotPie{font-size:11px;color:var(--mut);padding:4px 10px;border-top:1px solid #e3dcec}
   #mesa{display:none;margin-top:10px}
@@ -1727,15 +1733,16 @@ function anterior(){
   irA(p > 0 ? v[p - 1] : v[v.length - 1]);
 }
 
-enAudios('play', () => { pintarPlay(true); avisarApp(); });
-enAudios('pause', () => { pintarPlay(false); guardarEstado(); avisarApp(); });
+enAudios('play', () => { pintarPlay(true); document.getElementById('flot')?.classList.remove('quieta'); avisarApp(); prepararLetraCarro(); });
+enAudios('pause', () => { pintarPlay(false); document.getElementById('flot')?.classList.add('quieta'); guardarEstado(); avisarApp(); });
 // Le cuenta al celular qué suena (centro de control, pantalla bloqueada, audífonos, radio del carro y Android Auto)
 let claveArte = '';
 function avisarApp(){
   if(!APP) return;
   const c = lista[actual];
   const datos = {t: c ? titulo(c) : '', a: c ? (c.artista || '') : '', al: c ? (c.album || '') : '', s: !audio.paused,
-    pos: audio.currentTime || 0, dur: audio.duration || 0, rate: audio.playbackRate || 1, mid: c && c.mid ? +c.mid : 0};
+    pos: audio.currentTime || 0, dur: audio.duration || 0, rate: audio.playbackRate || 1, mid: c && c.mid ? +c.mid : 0,
+    ln: lineaCarroTexto(c)};
   try{ AndroidJAT.estadoJSON(JSON.stringify(datos)); }
   catch(e){ try{ AndroidJAT.estado(datos.t, datos.a, datos.s); }catch(_){} }
   const clave = c ? c.id + '|' + (c.caratula || '') + '|' + (c.portada ? c.portada.size : 0) : '';
@@ -2447,6 +2454,53 @@ function marcarLinea(){
   if(i >= 0){ const el = lineas[i].el; flotTxt.scrollTop = el.offsetTop - flotTxt.clientHeight * (letraModo.completa ? 0.4 : 1 / 3); }
 }
 enAudios('timeupdate', marcarLinea);
+
+/* ---------- Letra en el carro (radio / Android Auto) ----------
+   La línea que se canta se manda como "artista" a la radio del carro, aunque la pantalla de letra esté cerrada.
+   Solo con letra sincronizada (con tiempos); se puede apagar en Ajustes → "Letra en el carro". */
+var carroIdx = -2, carroDe = null, carroLRC = [], carroOn = null, carroOnT = 0;   // var: avisarApp() puede llamarse antes de llegar aquí
+function letraCarroActiva(){
+  if(!APP) return false;
+  const ahora = Date.now();
+  if(carroOn === null || ahora - carroOnT > 5000){ carroOnT = ahora; try{ carroOn = AndroidJAT.letraCarro() !== false; }catch(e){ carroOn = false; } }
+  return carroOn;
+}
+function lineaCarroIdx(c){
+  if(!c || !c.letraSync) return -1;
+  if(carroDe !== c || carroLRC.src !== c.letraSync){ carroDe = c; carroLRC = parsearLRC(c.letraSync); carroLRC.src = c.letraSync; }
+  const t = audio.currentTime + 0.3;
+  let i = -1; for(let k = 0; k < carroLRC.length; k++){ if(carroLRC[k].t <= t) i = k; else break; }
+  return i;
+}
+function lineaCarroTexto(c){
+  if(!letraCarroActiva()) return '';
+  const i = lineaCarroIdx(c);
+  return i >= 0 ? carroLRC[i].txt : '';
+}
+enAudios('timeupdate', () => {
+  if(!APP || audio.paused || !letraCarroActiva()) return;
+  const i = lineaCarroIdx(lista[actual]);
+  if(i !== carroIdx){ carroIdx = i; avisarApp(); }
+});
+enAudios('seeked', () => { carroIdx = -2; });
+// Si la canción aún no tiene letra, se busca sola en segundo plano (una vez por canción) para tenerla en el carro
+var buscandoCarro = new Set();
+async function prepararLetraCarro(){
+  const c = lista[actual];
+  if(!c || c.letra || c.letraSync || buscandoCarro.has(c) || !letraCarroActiva()) return;
+  if(c.letraNo && c.letraV === VERSION_LETRA) return;
+  buscandoCarro.add(c);
+  try{
+    const dur = Math.round(audio.duration || 0);
+    const d = await buscarLetra(c, dur);
+    if(c.letra || c.letraSync) return;          // mientras tanto se buscó desde la pantalla de letra
+    if(d && d.instrumental && !d.syncedLyrics && !d.plainLyrics){ c.letra = '🎵 (Instrumental)'; c.letraNo = false; }
+    else if(d){ c.letraSync = d.syncedLyrics || ''; c.letra = d.plainLyrics || ''; c.letraNo = false; }
+    else { c.letraNo = true; c.letraV = VERSION_LETRA; }
+    guardarCancion(c);
+    if(lista[actual] === c){ carroIdx = -2; if(flotAbierto()) pintarLetra(c); }
+  }catch(e){ buscandoCarro.delete(c); }   // sin internet: se vuelve a intentar la próxima vez que suene
+}
 enAudios('seeked', () => { lineaAct = -2; marcarLinea(); });
 
 async function pedirLRCLIB(params){

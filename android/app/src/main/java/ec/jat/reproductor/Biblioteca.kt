@@ -356,6 +356,13 @@ object Biblioteca {
     }
 
     /** Lista para reproducir y en qué posición empezar, a partir de lo que tocó el usuario. */
+    /** Canción de un item "song:contexto:id" de la cola. */
+    fun cancionDe(ctx: Context, mediaId: String): Cancion? {
+        if (!mediaId.startsWith("song:")) return null
+        val id = mediaId.substringAfterLast(':').toLongOrNull() ?: return null
+        return canciones(ctx).firstOrNull { it.id == id }
+    }
+
     fun resolver(ctx: Context, mediaId: String): Triple<List<MediaItem>, Int, Boolean>? {
         // devuelve (cola, inicio, aleatorio)
         return when {

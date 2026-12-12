@@ -5,6 +5,26 @@ Antes de cada cambio se revisa esta bitácora y la lista [MEJORAS.md](MEJORAS.md
 
 ---
 
+## 12 dic 2026 — Letra que brilla + letra en el carro
+**Pedido de Jorge:** que la línea que se canta brille (efecto de luz viva, como el código de Jetpack Compose que trajo) y que la letra salga también en el reproductor del auto.
+
+**Decisión:** el código de Compose no se usó: la pantalla de letras de la app es una página web (WebView), no Compose; meterlo obligaba a rehacer esa pantalla y arriesgaba el Mixer. Ese código además no compilaba (un `import` vacío) y dejaba la línea activa borrosa. Se hizo el mismo efecto con estilos.
+
+**Checklist**
+- [x] Revisar MEJORAS.md y esta bitácora antes de cambiar.
+- [x] Brillo: en la letra a pantalla completa la línea que se canta tiene un resplandor que sube y baja cada 1,5 s; el texto queda nítido (el brillo es una sombra de luz alrededor). Se detiene en pausa (ahorra batería) y respeta "reducir movimiento" del celular. En la ventanita, brillo suave del color del tema.
+- [x] Carro, sonando desde la pantalla del celular: la línea que se canta se manda a la radio / Android Auto debajo del título (en lugar del artista), aunque la pantalla de letra esté cerrada.
+- [x] Carro, sonando desde Android Auto: el motor del carro lee la letra con tiempos (la del reproductor o la que busca solo) y cambia el dato "artista" de la canción que suena en cada línea. No toca el audio (misma canción, mismo archivo). Durante el fundido entre canciones no cambia nada; al pasar de canción, la anterior vuelve a mostrar su artista.
+- [x] Si la canción no tiene letra, se busca sola en lrclib.net en segundo plano (una vez por canción; sin internet se reintenta la próxima vez).
+- [x] Ajustes → "🎤 Letra en el carro" (encendido por defecto) para apagarlo.
+- [x] **Respaldo (regla fija):** las letras que busca la app para el carro se guardan en `letras_carro.json` y van dentro del respaldo (`letrasCarro`) y de la copia automática en Descargas/ReproductorJAT; el ajuste "Letra en el carro" también va en el respaldo. Al importar un respaldo vuelven.
+- [x] Pruebas duras (lógica): 17 pruebas de la letra en Kotlin (tiempos, coro repetido, huecos ♪, saltos de línea de Windows, limpiar "(Video Oficial)", 400 líneas en una canción de 6 min = 1 cambio por línea, 1440 pasos en ~4 ms) y 8 pruebas del lado web (adelanto de 0,3 s, sin letra no manda nada, en el navegador no hace nada, pregunta el ajuste pocas veces). Todas OK. Vista previa del brillo revisada.
+- [ ] Probar en el carro (Zlink / Android Auto) con canciones reales.
+
+**Nota:** solo sale en el carro la letra con tiempos (sincronizada). Las canciones con letra sin tiempos no se muestran en el carro.
+
+---
+
 ## 6 dic 2026 (noche) — VUELTA a la versión del 30 nov (reproductor + Mixer, nada más)
 **Pedido de Jorge:** "Quita todos los otros programas que no son de música: acordes, el juego, todos esos que no pertenecen al programa original. Primero fue el reproductor y después se añadió el mixer. Nada más." Y luego: "Vuelve al programa que funcionaba, antes de aumentarle las otras cosas."
 
