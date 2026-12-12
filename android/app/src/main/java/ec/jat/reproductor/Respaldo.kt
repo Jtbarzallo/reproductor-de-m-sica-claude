@@ -135,12 +135,12 @@ object Respaldo {
     }
 
     /** Botón 💾 del reproductor: archivo nuevo en Descargas/ReproductorJAT. */
-    fun guardarEnDescargas(ctx: Context, nombre: String, texto: String): Boolean {
+    fun guardarEnDescargas(ctx: Context, nombre: String, texto: String, tipo: String = "application/json"): Boolean {
         if (Build.VERSION.SDK_INT < 29) return false
         return try {
             val v = ContentValues().apply {
                 put(MediaStore.Downloads.DISPLAY_NAME, nombre)
-                put(MediaStore.Downloads.MIME_TYPE, "application/json")
+                put(MediaStore.Downloads.MIME_TYPE, tipo)
                 put(MediaStore.Downloads.RELATIVE_PATH, "Download/ReproductorJAT")
             }
             val uri = ctx.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v) ?: return false

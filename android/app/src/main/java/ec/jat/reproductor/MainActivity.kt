@@ -281,6 +281,12 @@ class MainActivity : Activity() {
             }
         }
 
+        /** Letra sincronizada a mano: copia .lrc en Descargas/ReproductorJAT (sin aviso: el reproductor ya avisa). */
+        @JavascriptInterface
+        fun guardarLrc(nombre: String, texto: String) {
+            Respaldo.guardarEnDescargas(this@MainActivity, nombre, texto, "application/octet-stream")
+        }
+
         @JavascriptInterface
         fun estado(titulo: String, artista: String, sonando: Boolean) {
             main.post {

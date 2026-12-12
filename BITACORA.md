@@ -5,6 +5,22 @@ Antes de cada cambio se revisa esta bitácora y la lista [MEJORAS.md](MEJORAS.md
 
 ---
 
+## 12 dic 2026 (noche) — ⏱ Sincronizar la letra a mano
+**Pedido de Jorge:** una forma de crear la letra con tiempos (.lrc) mientras suena la canción, dentro de la app. Su idea: **mantener presionado mientras se canta cada línea y soltar cuando termina**; si una sílaba se alarga, se sigue presionando y la letra no avanza. Y que sea **súper liviano** ("como una PC de los 80").
+
+**Checklist**
+- [x] Revisar MEJORAS.md y esta bitácora antes de cambiar.
+- [x] Botón ⏱ en la pantalla de letra. Toma la letra que ya tiene la canción (con o sin tiempos); si no tiene, deja pegarla.
+- [x] La canción empieza desde 0. Barra grande "Mantén presionado mientras se canta la línea": al presionar se marca el inicio (con 0,1 s de corrección por la reacción del dedo), al soltar se marca el final y pasa a la siguiente. La línea que toca va subrayada; mientras presionas, brilla.
+- [x] ↶ Deshacer: vuelve a la línea anterior y regresa la canción 2 s antes de ella. ✕ Salir: no guarda nada.
+- [x] Al soltar la última línea se guarda solo: inicio de cada línea + su final (línea vacía) cuando hay más de 1 s sin voz antes de la siguiente; en esos huecos el carro muestra ♪.
+- [x] Liviano: sin relojes ni animaciones nuevas; solo responde a los toques y cambia el estilo de 2–3 líneas por toque. Sin librerías.
+- [x] **Respaldo (regla fija):** la letra queda en la canción (entra en el respaldo de siempre y en la copia automática) y además se guarda una copia `.lrc` en Descargas/ReproductorJAT (en el navegador se descarga).
+- [x] Pruebas duras en navegador con una canción de prueba: abre la herramienta, salta líneas vacías, suena desde 0, Deshacer, sílaba larga de 3,5 s (midió 3,71 s), dos líneas pegadas sin marca de final, marca de final tras un hueco, tiempos en orden, se cierra sola y la letra vuelve a brillar, sin errores. 13/13 OK.
+- [ ] Probar en el celular con canciones reales.
+
+---
+
 ## 12 dic 2026 — Letra que brilla + letra en el carro
 **Pedido de Jorge:** que la línea que se canta brille (efecto de luz viva, como el código de Jetpack Compose que trajo) y que la letra salga también en el reproductor del auto.
 

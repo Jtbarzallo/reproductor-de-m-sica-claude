@@ -281,6 +281,20 @@
   #flot.quieta #flotTxt p.act{animation-play-state:paused}
   @media (prefers-reduced-motion:reduce){#flot.completa #flotTxt p.act{animation:none;text-shadow:0 0 6px currentColor,0 0 20px rgba(255,255,255,.55)}}
   #flot.completa #flotPie{border:0;color:rgba(255,255,255,.7);text-align:center;padding:8px 10px calc(10px + env(safe-area-inset-bottom))}
+  /* sincronizar letra: mantener presionado mientras se canta cada línea */
+  #sinc{display:none;padding:8px 14px 4px;text-align:center}
+  #flot.sincOn #sinc{display:block}
+  #flot.sincOn #flotPie{display:none}
+  #sincInfo{font-size:16px;font-weight:700;margin-bottom:6px}
+  #sincBarra{display:block;width:100%;min-height:96px;border-radius:18px;border:0;font-size:20px;font-weight:800;line-height:1.25;
+    background:#fff;color:#14213d;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+  #sincBarra.on{background:var(--acc);color:#fff}
+  #sincOps{display:flex;gap:10px;margin:8px 0 calc(6px + env(safe-area-inset-bottom))}
+  #sincOps button{flex:1;font-size:17px;font-weight:700;padding:12px 6px;border-radius:12px}
+  #flot #flotTxt p.sig{color:var(--txt);text-decoration:underline;text-underline-offset:6px}
+  #flot.completa #flotTxt p.sig{color:#fff}
+  #sincTa{width:100%;min-height:45vh;font-size:17px;padding:10px;border-radius:12px;box-sizing:border-box}
+  .sincBtn{margin-top:10px;font-size:18px;font-weight:700;padding:12px 18px;border-radius:12px}
   #flotPie{font-size:11px;color:var(--mut);padding:4px 10px;border-top:1px solid #e3dcec}
   #mesa{display:none;margin-top:10px}
   #mesa.ver{display:block}
@@ -607,8 +621,10 @@
   <div id="flotFondo"></div>
   <div id="flotCab"><button id="fCerrar" title="Cerrar">✕</button><span id="flotTit">Letra</span>
     <button id="fMenos" title="Letra más chica">A−</button><button id="fMas" title="Letra más grande">A+</button>
-    <button id="fFondo" title="Fondo: color o carátula">🖼</button><button id="fModo" title="Pantalla completa o ventanita">⧉</button></div>
+    <button id="fFondo" title="Fondo: color o carátula">🖼</button><button id="fModo" title="Pantalla completa o ventanita">⧉</button><button id="fSync" title="Sincronizar la letra">⏱</button></div>
   <div id="flotTxt"></div>
+  <div id="sinc"><div id="sincInfo"></div><button id="sincBarra">Mantén presionado<br>mientras se canta la línea</button>
+    <div id="sincOps"><button id="sincDes">↶ Deshacer</button><button id="sincSal">✕ Salir</button></div></div>
   <div id="flotPie">Letras: lrclib.net</div>
 </div>
 <script src="jsmediatags.min.js"></script>
@@ -2433,6 +2449,7 @@ function parsearLRC(t){
   return out.sort((a,b) => a.t - b.t);
 }
 function pintarLetra(c){
+  if(sinc) return;                       // mientras se sincroniza, la pantalla es de la herramienta
   flotTxt.innerHTML = ''; lineaAct = -1;
   if(c.letraSync){
     lineas = parsearLRC(c.letraSync); flotTxt.className = '';
@@ -2454,6 +2471,119 @@ function marcarLinea(){
   if(i >= 0){ const el = lineas[i].el; flotTxt.scrollTop = el.offsetTop - flotTxt.clientHeight * (letraModo.completa ? 0.4 : 1 / 3); }
 }
 enAudios('timeupdate', marcarLinea);
+
+/* ---------- Sincronizar letra (hecho a mano, liviano: solo toques, sin animaciones ni relojes) ----------
+   Presionas cuando empieza la línea, mantienes mientras se canta (aunque una sílaba se alargue) y sueltas
+   cuando termina. Se guarda inicio y fin de cada línea en formato .lrc. */
+var sinc = null;   // {c, textos, ini, fin, i, on}
+const REACCION = 0.1;   // segundos que tarda el dedo en reaccionar al empezar la línea
+function textosDe(c){
+  if(c.letraSync) return parsearLRC(c.letraSync).map(l => l.txt).filter(t => t !== '♪');
+  if(c.letra && !c.letra.startsWith('🎵')) return c.letra.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+  return [];
+}
+$('fSync').onclick = () => {
+  const c = lista[actual];
+  if(!c){ toast('No hay canción sonando'); return; }
+  if(sinc){ salirSinc(true); return; }
+  const t = textosDe(c);
+  if(t.length) empezarSinc(c, t); else pedirTextoSinc(c);
+};
+function pedirTextoSinc(c){
+  flotTxt.className = 'plano'; flotTxt.innerHTML = ''; lineas = [];
+  const ta = document.createElement('textarea'); ta.id = 'sincTa'; ta.placeholder = 'Pega aquí la letra (una frase por línea)';
+  const b = document.createElement('button'); b.className = 'sincBtn'; b.textContent = '✔ Usar esta letra';
+  b.onclick = () => {
+    const t = ta.value.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+    if(!t.length){ toast('Primero pega la letra'); return; }
+    c.letra = t.join('\n'); c.letraNo = false; guardarCancion(c); empezarSinc(c, t);
+  };
+  flotTxt.append(ta, b);
+}
+function empezarSinc(c, t){
+  sinc = {c, textos: t, ini: [], fin: [], i: 0, on: false};
+  lineas = []; lineaAct = -1; flotTxt.className = ''; flotTxt.innerHTML = '';
+  for(const x of t){ const p = document.createElement('p'); p.textContent = x; flotTxt.append(p); }
+  flot.classList.add('sincOn'); pintarSinc();
+  audio.currentTime = 0; if(audio.paused) audio.play().catch(() => {});
+}
+function pintarSinc(){
+  const ps = flotTxt.children, i = sinc.i;
+  // solo se tocan las 2 líneas que cambian (la que pasó y la que sigue)
+  if(ps[i - 1]) ps[i - 1].className = 'pas';
+  if(ps[i]) ps[i].className = sinc.on ? 'act' : 'sig';
+  if(ps[i + 1]) ps[i + 1].className = '';
+  if(ps[i]) flotTxt.scrollTop = ps[i].offsetTop - flotTxt.clientHeight * 0.4;
+  $('sincInfo').textContent = 'Línea ' + Math.min(i + 1, sinc.textos.length) + ' de ' + sinc.textos.length;
+}
+function sincPresiona(e){
+  e.preventDefault();
+  if(!sinc || sinc.on || sinc.i >= sinc.textos.length) return;
+  if(audio.paused){ audio.play().catch(() => {}); toast('▶ La canción siguió sonando: presiona cuando empiece la línea'); return; }
+  try{ $('sincBarra').setPointerCapture(e.pointerId); }catch(_){}
+  sinc.ini[sinc.i] = Math.max(0, audio.currentTime - REACCION);
+  sinc.on = true; $('sincBarra').classList.add('on'); pintarSinc();
+}
+function sincSuelta(e){
+  if(!sinc || !sinc.on) return;
+  e && e.preventDefault();
+  sinc.fin[sinc.i] = Math.max(sinc.ini[sinc.i] + 0.1, audio.currentTime);
+  sinc.on = false; $('sincBarra').classList.remove('on');
+  sinc.i++; pintarSinc();
+  if(sinc.i >= sinc.textos.length) terminarSinc();
+}
+$('sincBarra').addEventListener('pointerdown', sincPresiona);
+$('sincBarra').addEventListener('pointerup', sincSuelta);
+$('sincBarra').addEventListener('pointercancel', sincSuelta);
+$('sincBarra').addEventListener('contextmenu', e => e.preventDefault());
+$('sincDes').onclick = () => {
+  if(!sinc || sinc.on || sinc.i === 0) return;
+  const ps = flotTxt.children;
+  if(ps[sinc.i]) ps[sinc.i].className = '';
+  sinc.i--;
+  audio.currentTime = Math.max(0, sinc.ini[sinc.i] - 2);   // vuelve 2 s antes de esa línea
+  sinc.ini.length = sinc.i; sinc.fin.length = sinc.i;
+  pintarSinc();
+};
+$('sincSal').onclick = () => salirSinc(true);
+function salirSinc(repintar){
+  if(!sinc) return;
+  const c = sinc.c; sinc = null;
+  flot.classList.remove('sincOn'); $('sincBarra').classList.remove('on');
+  if(repintar && lista[actual] === c) pintarLetra(c);
+}
+function tiempoLRC(s){
+  const cs = Math.max(0, Math.round(s * 100)), m = Math.floor(cs / 6000), r = cs % 6000;
+  return '[' + String(m).padStart(2, '0') + ':' + String(Math.floor(r / 100)).padStart(2, '0') + '.' + String(r % 100).padStart(2, '0') + ']';
+}
+// inicio de cada línea + su final (línea vacía) cuando hay más de 1 s sin voz antes de la siguiente
+function armarLRC(textos, ini, fin){
+  const out = [];
+  for(let k = 0; k < textos.length; k++){
+    out.push(tiempoLRC(ini[k]) + textos[k]);
+    const hueco = k + 1 < textos.length ? ini[k + 1] - fin[k] : Infinity;
+    if(hueco > 1) out.push(tiempoLRC(fin[k]));
+  }
+  return out.join('\n');
+}
+function terminarSinc(){
+  const {c, textos, ini, fin} = sinc;
+  const lrc = armarLRC(textos, ini, fin);
+  c.letraSync = lrc; c.letraNo = false; if(!c.letra) c.letra = textos.join('\n');
+  guardarCancion(c); guardarEstado(); carroIdx = -2;
+  guardarLRC(c, lrc);
+  salirSinc(true);
+  toast('✔ Letra sincronizada y guardada', 3000);
+}
+// copia .lrc en un archivo (Descargas/ReproductorJAT en la app; descarga en el navegador)
+function guardarLRC(c, lrc){
+  const nombre = String(c.nombre || titulo(c) || 'letra').replace(/\.[^.\/]+$/, '').replace(/[\\\/:*?"<>|]/g, ' ') + '.lrc';
+  if(APP){ try{ AndroidJAT.guardarLrc(nombre, lrc); }catch(e){} return; }
+  try{
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([lrc], {type: 'text/plain'})); a.download = nombre;
+    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }catch(e){}
+}
 
 /* ---------- Letra en el carro (radio / Android Auto) ----------
    La línea que se canta se manda como "artista" a la radio del carro, aunque la pantalla de letra esté cerrada.
@@ -2578,6 +2708,7 @@ async function buscarLetra(c, dur){
 const VERSION_LETRA = 2;      // si mejora la búsqueda, las que antes "no se encontraron" se vuelven a buscar
 let pidiendoPara = null;
 async function cargarLetra(){
+  if(sinc) salirSinc(false);             // cambió la canción: se deja de sincronizar
   const c = lista[actual];
   const ft = $('flotTit'); ft.textContent = '';
   const b1 = document.createElement('b'); b1.textContent = c ? titulo(c) : 'Letra'; ft.append(b1);
