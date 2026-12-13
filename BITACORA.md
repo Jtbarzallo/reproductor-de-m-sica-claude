@@ -5,6 +5,22 @@ Antes de cada cambio se revisa esta bitácora y la lista [MEJORAS.md](MEJORAS.md
 
 ---
 
+## 12 dic 2026 (noche, 2) — Palabra por palabra con humo
+**Pedido de Jorge:** sincronizar **deslizando el dedo** por la barra: las palabras se van encendiendo según se cantan (palabra por palabra, no sílabas); si una sílaba se alarga, el dedo se queda quieto. Y un **efecto de humo** cuando se enciende cada palabra. Todo liviano.
+
+**Checklist**
+- [x] Revisar MEJORAS.md y esta bitácora antes de cambiar.
+- [x] Barra ⏱: muestra las palabras de la línea (letra 24 px). Pones el dedo a la izquierda cuando empieza la línea y lo deslizas: cada palabra se enciende al pasar el dedo, en la barra y arriba en la letra. El largo de cada palabra en la barra cuenta según sus letras. Sueltas al terminar. Si sueltas antes, las palabras que faltan se reparten hasta el final.
+- [x] Se guarda en .lrc "palabra por palabra" (formato estándar extendido): `[inicio]<t1>palabra <t2>palabra … <fin>`.
+- [x] Al escuchar: la línea que se canta queda tenue y cada palabra se enciende sola a su tiempo con un humito blanco que sube y se desvanece (0,9 s, una sola vez). Liviano: un solo aviso programado para la próxima palabra, nada se dibuja entre palabras; el humo es un degradado que solo se mueve y se desvanece (sin desenfoque). Se apaga si el celular tiene "reducir movimiento".
+- [x] Las letras viejas (solo por línea) siguen igual. En el carro sale la frase completa (sin los tiempos de palabra): arreglado también en el motor de Android Auto.
+- [x] Corregido: la clase "on" ya la usaba el reproductor para botones (fondo de color); las palabras usan "luz".
+- [x] **Respaldo (regla fija):** igual que antes (en la canción → respaldo de siempre + copia .lrc en Descargas/ReproductorJAT).
+- [x] Pruebas duras: deslizar 3 líneas (una con sílaba sostenida 2 s → midió 2,21 s; una soltando a la mitad → completa con 4 palabras; una de una sola palabra), tiempos en orden, pintado 2 de 4 palabras al saltar a un punto, "noche" se enciende sola a tiempo al sonar, al regresar la canción se apagan, el carro recibe la frase limpia, sin errores: 12/12 OK. Prueba anterior de mantener presionado: OK. Kotlin: 18/18 OK.
+- [ ] Probar en el celular con canciones reales.
+
+---
+
 ## 12 dic 2026 (noche) — ⏱ Sincronizar la letra a mano
 **Pedido de Jorge:** una forma de crear la letra con tiempos (.lrc) mientras suena la canción, dentro de la app. Su idea: **mantener presionado mientras se canta cada línea y soltar cuando termina**; si una sílaba se alarga, se sigue presionando y la letra no avanza. Y que sea **súper liviano** ("como una PC de los 80").
 

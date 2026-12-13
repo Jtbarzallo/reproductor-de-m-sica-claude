@@ -31,7 +31,9 @@ object LetraCarro {
         for (l in lrc.split('\n')) {
             val tiempos = marca.findAll(l).toList()
             if (tiempos.isEmpty()) continue
-            val txt = l.replace(Regex("\\[[^]]*]"), "").trim().ifEmpty { "♪" }
+            val txt = l.replace(Regex("\\[[^]]*]"), "")
+                .replace(Regex("<\\d+:\\d+(?:\\.\\d+)?>"), "")      // tiempos palabra por palabra
+                .replace(Regex("\\s+"), " ").trim().ifEmpty { "♪" }
             for (m in tiempos) {
                 val min = m.groupValues[1].toLongOrNull() ?: continue
                 val seg = m.groupValues[2].toDoubleOrNull() ?: continue

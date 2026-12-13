@@ -279,16 +279,25 @@
   #flot.completa #flotTxt p.act{animation:brilloLetra 1.5s ease-in-out infinite}
   #flot:not(.completa) #flotTxt p.act{text-shadow:0 0 10px color-mix(in srgb,var(--acc) 45%,transparent)}
   #flot.quieta #flotTxt p.act{animation-play-state:paused}
-  @media (prefers-reduced-motion:reduce){#flot.completa #flotTxt p.act{animation:none;text-shadow:0 0 6px currentColor,0 0 20px rgba(255,255,255,.55)}}
+  /* palabra por palabra: la palabra se enciende con un humito que sube y se desvanece (una sola vez, 0,9 s) */
+  #flotTxt span.pw{position:relative;transition:color .2s}
+  #flot.completa #flotTxt p.act span.pw:not(.luz){color:rgba(255,255,255,.45);text-shadow:none}
+  #flot:not(.completa) #flotTxt p.act span.pw:not(.luz){opacity:.5}
+  #flotTxt p.act span.pw.luz::after,#sincBarra span.pw.luz::after{content:'';position:absolute;left:-15%;right:-15%;bottom:10%;height:130%;
+    pointer-events:none;border-radius:50%;opacity:0;background:radial-gradient(closest-side,rgba(255,255,255,.6),rgba(255,255,255,0));animation:humo .9s ease-out}
+  @keyframes humo{0%{opacity:.9;transform:translateY(10%) scale(.5)}100%{opacity:0;transform:translateY(-75%) scale(1.6)}}
+  @media (prefers-reduced-motion:reduce){#flotTxt span.pw::after,#sincBarra span.pw::after{display:none}#flot.completa #flotTxt p.act{animation:none;text-shadow:0 0 6px currentColor,0 0 20px rgba(255,255,255,.55)}}
   #flot.completa #flotPie{border:0;color:rgba(255,255,255,.7);text-align:center;padding:8px 10px calc(10px + env(safe-area-inset-bottom))}
   /* sincronizar letra: mantener presionado mientras se canta cada línea */
   #sinc{display:none;padding:8px 14px 4px;text-align:center}
   #flot.sincOn #sinc{display:block}
   #flot.sincOn #flotPie{display:none}
   #sincInfo{font-size:16px;font-weight:700;margin-bottom:6px}
-  #sincBarra{display:block;width:100%;min-height:96px;border-radius:18px;border:0;font-size:20px;font-weight:800;line-height:1.25;
+  #sincBarra{display:block;width:100%;min-height:96px;border-radius:18px;border:0;font-size:24px;font-weight:800;line-height:1.25;
     background:#fff;color:#14213d;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
   #sincBarra.on{background:var(--acc);color:#fff}
+  #sincBarra span.pw{position:relative;opacity:.45}
+  #sincBarra span.pw.luz{opacity:1}
   #sincOps{display:flex;gap:10px;margin:8px 0 calc(6px + env(safe-area-inset-bottom))}
   #sincOps button{flex:1;font-size:17px;font-weight:700;padding:12px 6px;border-radius:12px}
   #flot #flotTxt p.sig{color:var(--txt);text-decoration:underline;text-underline-offset:6px}
@@ -623,7 +632,7 @@
     <button id="fMenos" title="Letra más chica">A−</button><button id="fMas" title="Letra más grande">A+</button>
     <button id="fFondo" title="Fondo: color o carátula">🖼</button><button id="fModo" title="Pantalla completa o ventanita">⧉</button><button id="fSync" title="Sincronizar la letra">⏱</button></div>
   <div id="flotTxt"></div>
-  <div id="sinc"><div id="sincInfo"></div><button id="sincBarra">Mantén presionado<br>mientras se canta la línea</button>
+  <div id="sinc"><div id="sincInfo"></div><button id="sincBarra"></button>
     <div id="sincOps"><button id="sincDes">↶ Deshacer</button><button id="sincSal">✕ Salir</button></div></div>
   <div id="flotPie">Letras: lrclib.net</div>
 </div>
@@ -2443,8 +2452,18 @@ function parsearLRC(t){
   const out = [];
   t.split(/\r?\n/).forEach(l => {
     const tiempos = [...l.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)];
-    const txt = l.replace(/\[[^\]]*\]/g, '').trim();
-    tiempos.forEach(m => out.push({ t: (+m[1]) * 60 + (+m[2]), txt: txt || '♪' }));
+    const resto = l.replace(/\[[^\]]*\]/g, '');
+    let txt = resto.trim(), pal = null;
+    if(/<\d+:\d/.test(resto)){            // letra palabra por palabra: <mm:ss.xx>palabra
+      pal = [];
+      for(const m of resto.matchAll(/<(\d+):(\d+(?:\.\d+)?)>([^<]*)/g)){
+        const w = m[3].trim(), tt = (+m[1]) * 60 + (+m[2]);
+        if(w) pal.push({t: tt, w}); else if(pal.length) pal.fin = tt;
+      }
+      txt = pal.map(x => x.w).join(' ');
+      if(!pal.length) pal = null;
+    }
+    tiempos.forEach(m => out.push({ t: (+m[1]) * 60 + (+m[2]), txt: txt || '♪', pal }));
   });
   return out.sort((a,b) => a.t - b.t);
 }
@@ -2453,7 +2472,12 @@ function pintarLetra(c){
   flotTxt.innerHTML = ''; lineaAct = -1;
   if(c.letraSync){
     lineas = parsearLRC(c.letraSync); flotTxt.className = '';
-    lineas.forEach((l, i) => { const p = document.createElement('p'); p.textContent = l.txt; p.onclick = () => { audio.currentTime = l.t; }; flotTxt.append(p); l.el = p; });
+    lineas.forEach((l, i) => {
+      const p = document.createElement('p'); p.onclick = () => { audio.currentTime = l.t; };
+      if(l.pal){ l.sp = l.pal.map((x, k) => { const sp = document.createElement('span'); sp.className = 'pw'; sp.textContent = x.w; if(k) p.append(' '); p.append(sp); return sp; }); }
+      else p.textContent = l.txt;
+      flotTxt.append(p); l.el = p;
+    });
     marcarLinea();
   } else if(c.letra){
     lineas = []; flotTxt.className = 'plano';
@@ -2465,16 +2489,39 @@ function marcarLinea(){
   if(!lineas.length || !flotAbierto()) return;
   const t = audio.currentTime + 0.3;
   let i = -1; for(let k = 0; k < lineas.length; k++){ if(lineas[k].t <= t) i = k; else break; }
-  if(i === lineaAct) return;
-  lineaAct = i;
-  lineas.forEach((l, k) => { l.el.classList.toggle('act', k === i); l.el.classList.toggle('pas', k < i); });   // las ya cantadas quedan blancas
-  if(i >= 0){ const el = lineas[i].el; flotTxt.scrollTop = el.offsetTop - flotTxt.clientHeight * (letraModo.completa ? 0.4 : 1 / 3); }
+  if(i !== lineaAct){
+    lineaAct = i;
+    lineas.forEach((l, k) => {
+      l.el.classList.toggle('act', k === i); l.el.classList.toggle('pas', k < i);   // las ya cantadas quedan blancas
+      if(l.sp && k > i) for(const sp of l.sp) sp.classList.remove('luz');           // si se regresó la canción
+    });
+    if(i >= 0){ const el = lineas[i].el; flotTxt.scrollTop = el.offsetTop - flotTxt.clientHeight * (letraModo.completa ? 0.4 : 1 / 3); }
+  }
+  marcarPalabras();
 }
+/* Palabra por palabra: se enciende cada palabra justo a su tiempo. Liviano: un solo aviso programado
+   para la próxima palabra (no se dibuja nada entre palabra y palabra). */
+var palTimer = 0;
+function marcarPalabras(){
+  clearTimeout(palTimer);
+  const l = lineas[lineaAct];
+  if(!l || !l.sp) return;
+  const t = audio.currentTime + 0.05;
+  let prox = -1;
+  for(let k = 0; k < l.pal.length; k++){
+    const on = l.pal[k].t <= t;
+    if(on !== l.sp[k].classList.contains('luz')) l.sp[k].classList.toggle('luz', on);
+    if(!on && prox < 0) prox = k;
+  }
+  if(prox >= 0 && !audio.paused) palTimer = setTimeout(marcarPalabras, Math.max(20, (l.pal[prox].t - t) * 1000 / (audio.playbackRate || 1)));
+}
+enAudios('pause', () => clearTimeout(palTimer));
 enAudios('timeupdate', marcarLinea);
 
 /* ---------- Sincronizar letra (hecho a mano, liviano: solo toques, sin animaciones ni relojes) ----------
-   Presionas cuando empieza la línea, mantienes mientras se canta (aunque una sílaba se alargue) y sueltas
-   cuando termina. Se guarda inicio y fin de cada línea en formato .lrc. */
+   Pones el dedo cuando empieza la línea y lo deslizas a la derecha al ritmo de la voz: cada palabra se
+   enciende al pasar el dedo (si una sílaba se alarga, el dedo se queda quieto). Sueltas cuando termina.
+   Se guarda en .lrc palabra por palabra: [inicio]<t1>palabra <t2>palabra ... <fin> */
 var sinc = null;   // {c, textos, ini, fin, i, on}
 const REACCION = 0.1;   // segundos que tarda el dedo en reaccionar al empezar la línea
 function textosDe(c){
@@ -2501,38 +2548,60 @@ function pedirTextoSinc(c){
   flotTxt.append(ta, b);
 }
 function empezarSinc(c, t){
-  sinc = {c, textos: t, ini: [], fin: [], i: 0, on: false};
-  lineas = []; lineaAct = -1; flotTxt.className = ''; flotTxt.innerHTML = '';
+  sinc = {c, textos: t, ini: [], fin: [], pal: [], i: 0, on: false};
+  lineas = []; lineaAct = -1; clearTimeout(palTimer); flotTxt.className = ''; flotTxt.innerHTML = '';
   for(const x of t){ const p = document.createElement('p'); p.textContent = x; flotTxt.append(p); }
   flot.classList.add('sincOn'); pintarSinc();
   audio.currentTime = 0; if(audio.paused) audio.play().catch(() => {});
 }
+// la barra muestra las palabras de la línea que toca; el ancho de cada palabra cuenta según sus letras
 function pintarSinc(){
-  const ps = flotTxt.children, i = sinc.i;
-  // solo se tocan las 2 líneas que cambian (la que pasó y la que sigue)
+  const ps = flotTxt.children, i = sinc.i, n = sinc.textos.length;
   if(ps[i - 1]) ps[i - 1].className = 'pas';
   if(ps[i]) ps[i].className = sinc.on ? 'act' : 'sig';
   if(ps[i + 1]) ps[i + 1].className = '';
   if(ps[i]) flotTxt.scrollTop = ps[i].offsetTop - flotTxt.clientHeight * 0.4;
-  $('sincInfo').textContent = 'Línea ' + Math.min(i + 1, sinc.textos.length) + ' de ' + sinc.textos.length;
+  $('sincInfo').textContent = i < n ? 'Línea ' + (i + 1) + ' de ' + n + ' · pon el dedo a la izquierda y deslízalo →' : '¡Listo!';
+  const bar = $('sincBarra'); bar.textContent = '';
+  if(i >= n) return;
+  const ws = sinc.textos[i].split(/\s+/).filter(Boolean);
+  const palabras = cont => { cont.textContent = ''; return ws.map((w, k) => { const sp = document.createElement('span'); sp.className = 'pw'; sp.textContent = w; if(k) cont.append(' '); cont.append(sp); return sp; }); };
+  sinc.ws = ws; sinc.sp = palabras(bar); sinc.sp2 = ps[i] ? palabras(ps[i]) : [];   // en la barra y arriba en la letra
+  let tot = 0; sinc.cum = ws.map(w => { const a = tot; tot += w.length + 1; return a; }).map(a => a / tot);
 }
+function encender(k){ for(const sp of [sinc.sp[k], sinc.sp2[k]]) if(sp && !sp.classList.contains('luz')) sp.classList.add('luz'); }
 function sincPresiona(e){
   e.preventDefault();
   if(!sinc || sinc.on || sinc.i >= sinc.textos.length) return;
-  if(audio.paused){ audio.play().catch(() => {}); toast('▶ La canción siguió sonando: presiona cuando empiece la línea'); return; }
-  try{ $('sincBarra').setPointerCapture(e.pointerId); }catch(_){}
-  sinc.ini[sinc.i] = Math.max(0, audio.currentTime - REACCION);
-  sinc.on = true; $('sincBarra').classList.add('on'); pintarSinc();
+  if(audio.paused){ audio.play().catch(() => {}); toast('▶ La canción siguió sonando: pon el dedo cuando empiece la línea'); return; }
+  const bar = $('sincBarra'), r = bar.getBoundingClientRect();
+  try{ bar.setPointerCapture(e.pointerId); }catch(_){}
+  sinc.x0 = e.clientX; sinc.ancho = Math.max(80, r.right - 12 - e.clientX);   // del dedo al borde derecho = toda la línea
+  const t = Math.max(0, audio.currentTime - REACCION);
+  sinc.ini[sinc.i] = t; sinc.pal[sinc.i] = [t];
+  sinc.on = true; bar.classList.add('on'); flotTxt.children[sinc.i].className = 'act'; encender(0);
+}
+function sincMueve(e){
+  if(!sinc || !sinc.on) return;
+  const f = Math.max(0, Math.min(1, (e.clientX - sinc.x0) / sinc.ancho));
+  let k = 0; while(k + 1 < sinc.cum.length && sinc.cum[k + 1] <= f) k++;
+  const pal = sinc.pal[sinc.i];
+  while(pal.length <= k){ pal.push(Math.max(pal[pal.length - 1], audio.currentTime - 0.05)); encender(pal.length - 1); }
 }
 function sincSuelta(e){
   if(!sinc || !sinc.on) return;
   e && e.preventDefault();
-  sinc.fin[sinc.i] = Math.max(sinc.ini[sinc.i] + 0.1, audio.currentTime);
+  const i = sinc.i, fin = Math.max(sinc.ini[i] + 0.1, audio.currentTime), pal = sinc.pal[i], n = sinc.ws.length;
+  // si soltó antes de llegar al final, las palabras que faltan se reparten hasta el final
+  const ult = pal[pal.length - 1], faltan = n - pal.length;
+  for(let j = 1; j <= faltan; j++) pal.push(ult + (fin - ult) * j / (faltan + 1));
+  sinc.fin[i] = fin;
   sinc.on = false; $('sincBarra').classList.remove('on');
   sinc.i++; pintarSinc();
   if(sinc.i >= sinc.textos.length) terminarSinc();
 }
 $('sincBarra').addEventListener('pointerdown', sincPresiona);
+$('sincBarra').addEventListener('pointermove', sincMueve);
 $('sincBarra').addEventListener('pointerup', sincSuelta);
 $('sincBarra').addEventListener('pointercancel', sincSuelta);
 $('sincBarra').addEventListener('contextmenu', e => e.preventDefault());
@@ -2542,7 +2611,7 @@ $('sincDes').onclick = () => {
   if(ps[sinc.i]) ps[sinc.i].className = '';
   sinc.i--;
   audio.currentTime = Math.max(0, sinc.ini[sinc.i] - 2);   // vuelve 2 s antes de esa línea
-  sinc.ini.length = sinc.i; sinc.fin.length = sinc.i;
+  sinc.ini.length = sinc.i; sinc.fin.length = sinc.i; sinc.pal.length = sinc.i;
   pintarSinc();
 };
 $('sincSal').onclick = () => salirSinc(true);
@@ -2557,18 +2626,20 @@ function tiempoLRC(s){
   return '[' + String(m).padStart(2, '0') + ':' + String(Math.floor(r / 100)).padStart(2, '0') + '.' + String(r % 100).padStart(2, '0') + ']';
 }
 // inicio de cada línea + su final (línea vacía) cuando hay más de 1 s sin voz antes de la siguiente
-function armarLRC(textos, ini, fin){
+function armarLRC(textos, ini, fin, pal){
   const out = [];
   for(let k = 0; k < textos.length; k++){
-    out.push(tiempoLRC(ini[k]) + textos[k]);
+    const ws = textos[k].split(/\s+/).filter(Boolean), pk = pal && pal[k];
+    if(pk && pk.length === ws.length) out.push(tiempoLRC(ini[k]) + ws.map((w, j) => tiempoLRC(pk[j]).replace('[', '<').replace(']', '>') + w).join(' ') + ' ' + tiempoLRC(fin[k]).replace('[', '<').replace(']', '>'));
+    else out.push(tiempoLRC(ini[k]) + textos[k]);
     const hueco = k + 1 < textos.length ? ini[k + 1] - fin[k] : Infinity;
     if(hueco > 1) out.push(tiempoLRC(fin[k]));
   }
   return out.join('\n');
 }
 function terminarSinc(){
-  const {c, textos, ini, fin} = sinc;
-  const lrc = armarLRC(textos, ini, fin);
+  const {c, textos, ini, fin, pal} = sinc;
+  const lrc = armarLRC(textos, ini, fin, pal);
   c.letraSync = lrc; c.letraNo = false; if(!c.letra) c.letra = textos.join('\n');
   guardarCancion(c); guardarEstado(); carroIdx = -2;
   guardarLRC(c, lrc);
