@@ -5,6 +5,21 @@ Antes de cada cambio se revisa esta bitácora y la lista [MEJORAS.md](MEJORAS.md
 
 ---
 
+## 13 dic 2026 — 🎤 Botón de letra en el carro + avisos
+**Reporte de Jorge:** en el carro no sale nada de la letra; pide un botón para encender y apagar la letra.
+
+**Revisión:** al conectar el carro, la música pasa al motor de Android Auto (la sesión de la pantalla se apaga), así que la letra depende de ese motor. Ese motor solo muestra letra **con tiempos**; si la canción no tenía (o no había internet para buscarla) no mostraba nada y no avisaba, y los errores se callaban. Por eso no se podía saber qué pasaba.
+
+**Checklist**
+- [x] Revisar MEJORAS.md y esta bitácora antes de cambiar.
+- [x] Botón 🎤 en la pantalla de reproducción del carro (primero, junto a Aleatorio y Repetir): "Letra: sí / no", con micrófono o micrófono tachado. Cambia el mismo ajuste de Ajustes → "Letra en el carro" (queda en el respaldo).
+- [x] Avisos debajo del título, para saber qué pasa: "🎤 Letra encendida", "🎤 Buscando la letra…", "🎤 Esta canción no tiene letra con tiempos", "🎤 Sin internet: no pude buscar la letra", "🎤 No encuentro esta canción en el celular". Duran unos segundos y vuelve el artista.
+- [x] Si algo falla, en lugar de callarse muestra "🎤 Error en la letra: …" para poder corregirlo.
+- [x] Pruebas de la lógica de letra (Kotlin) OK; la app compila.
+- [ ] Jorge: probar en el carro y decir qué aviso sale.
+
+---
+
 ## 12 dic 2026 (noche, 2) — Palabra por palabra con humo
 **Pedido de Jorge:** sincronizar **deslizando el dedo** por la barra: las palabras se van encendiendo según se cantan (palabra por palabra, no sílabas); si una sílaba se alarga, el dedo se queda quieto. Y un **efecto de humo** cuando se enciende cada palabra. Todo liviano.
 

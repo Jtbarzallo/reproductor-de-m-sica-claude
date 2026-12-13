@@ -46,6 +46,7 @@ class PlaybackService : MediaLibraryService() {
 
     private val CMD_ALEATORIO = SessionCommand("jat.ALEATORIO", Bundle.EMPTY)
     private val CMD_REPETIR = SessionCommand("jat.REPETIR", Bundle.EMPTY)
+    private val CMD_LETRA = SessionCommand("jat.LETRA", Bundle.EMPTY)
 
     private val prefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, k ->
         if (k == "saltarSilencios") player.skipSilenceEnabled = Respaldo.saltarSilencios(this)
@@ -68,7 +69,10 @@ class PlaybackService : MediaLibraryService() {
     private val vigilante = object : Runnable {
         override fun run() {
             try { pasoFundido() } catch (e: Exception) { cancelarFundido() }
-            try { pasoLetra() } catch (e: Exception) { }
+            try { pasoLetra() } catch (e: Exception) {
+                try { avisoLetra("🎤 Error en la letra: " + (e.message ?: e.javaClass.simpleName).take(60)) } catch (_: Exception) {}
+                letraDe = player.currentMediaItem?.mediaId     // no repetir el error a cada rato
+            }
             main.postDelayed(this, if (fase == Fase.NADA) 250L else PASO)
         }
     }
@@ -138,6 +142,8 @@ class PlaybackService : MediaLibraryService() {
     private var letraOriginal: MediaMetadata? = null
     private var cambiandoLetra = false
 
+    private var avisoHasta = 0L                    // hasta cuándo se ve un aviso (buscando, sin letra…)
+
     private fun pasoLetra() {
         if (fase != Fase.NADA) return                  // durante el fundido no se toca la cola
         val item = player.currentMediaItem ?: return
@@ -145,19 +151,36 @@ class PlaybackService : MediaLibraryService() {
         if (!Respaldo.letraCarro(this)) { if (letraItem != null) restaurarLetra(); letraDe = null; return }
         if (letraDe != item.mediaId) {
             letraDe = item.mediaId; letraIdx = -2; letraLineas = emptyList()
-            val c = Biblioteca.cancionDe(this, item.mediaId) ?: return
+            val c = Biblioteca.cancionDe(this, item.mediaId)
+            if (c == null) { avisoLetra("🎤 No encuentro esta canción en el celular"); return }
             val lrc = LetraCarro.guardada(this, c)
-            if (lrc == null) {
-                val id = item.mediaId
-                LetraCarro.buscarEnFondo(this, c) { if (letraDe == id) letraDe = null }   // al llegar, se vuelve a cargar
-                return
+            when {
+                lrc == null -> {                         // nunca se buscó: se busca ahora en internet
+                    val id = item.mediaId
+                    avisoLetra("🎤 Buscando la letra…", 15000)
+                    LetraCarro.buscarEnFondo(this, c) { r ->
+                        if (letraDe != id) return@buscarEnFondo
+                        when (r) {
+                            LetraCarro.ENCONTRADA -> { letraDe = null; avisoHasta = 0 }      // se vuelve a cargar
+                            LetraCarro.NO_HAY -> avisoLetra("🎤 Esta canción no tiene letra con tiempos")
+                            else -> { avisoLetra("🎤 Sin internet: no pude buscar la letra"); letraDe = null }
+                        }
+                    }
+                }
+                lrc.isBlank() -> avisoLetra("🎤 Esta canción no tiene letra con tiempos")
+                else -> letraLineas = LetraCarro.parsear(lrc)
             }
-            letraLineas = LetraCarro.parsear(lrc)
         }
-        if (letraLineas.isEmpty() || !player.isPlaying) return
+        if (letraLineas.isEmpty()) {
+            // se acabó el tiempo del aviso: vuelve el artista de siempre
+            if (avisoHasta > 0 && SystemClock.elapsedRealtime() > avisoHasta) { avisoHasta = 0; restaurarLetra() }
+            return
+        }
+        if (!player.isPlaying) return
         val i = LetraCarro.indice(letraLineas, player.currentPosition + 300)
         if (i == letraIdx) return
-        letraIdx = i
+        if (i < 0 && avisoHasta > SystemClock.elapsedRealtime()) return   // deja ver el aviso antes de que empiece la letra
+        letraIdx = i; avisoHasta = 0
         val orig = if (letraItem == item.mediaId) letraOriginal ?: item.mediaMetadata else item.mediaMetadata
         val md = if (i < 0) orig else orig.buildUpon()
             .setArtist(letraLineas[i].texto)
@@ -167,8 +190,19 @@ class PlaybackService : MediaLibraryService() {
         letraItem = item.mediaId; letraOriginal = orig
     }
 
+    /** Muestra un aviso corto debajo del título (en el carro y en la pantalla bloqueada). */
+    private fun avisoLetra(texto: String, ms: Long = 6000) {
+        val item = player.currentMediaItem ?: return
+        val orig = if (letraItem == item.mediaId) letraOriginal ?: item.mediaMetadata else item.mediaMetadata
+        cambiarDato(player.currentMediaItemIndex, item, orig.buildUpon().setArtist(texto).setSubtitle(texto).build())
+        letraItem = item.mediaId; letraOriginal = orig
+        avisoHasta = SystemClock.elapsedRealtime() + ms
+        letraIdx = -2
+    }
+
     /** La canción anterior vuelve a mostrar su artista de siempre (en la cola del carro). */
     private fun restaurarLetra() {
+        avisoHasta = 0
         val id = letraItem; val orig = letraOriginal
         letraItem = null; letraOriginal = null; letraIdx = -2
         if (id == null || orig == null) return
@@ -286,6 +320,11 @@ class PlaybackService : MediaLibraryService() {
     }
 
     private fun botones(): ImmutableList<CommandButton> = ImmutableList.of(
+        CommandButton.Builder()     // 🎤 encender / apagar la letra en la pantalla del carro
+            .setDisplayName(if (Respaldo.letraCarro(this)) "Letra: sí" else "Letra: no")
+            .setIconResId(if (Respaldo.letraCarro(this)) R.drawable.ic_letra else R.drawable.ic_letra_off)
+            .setSessionCommand(CMD_LETRA)
+            .build(),
         CommandButton.Builder()
             .setDisplayName(if (::player.isInitialized && player.shuffleModeEnabled) "Aleatorio: sí" else "Aleatorio: no")
             .setIconResId(R.drawable.ic_aleatorio)
@@ -346,7 +385,7 @@ class PlaybackService : MediaLibraryService() {
                 }
             }
             val comandos = MediaSession.ConnectionResult.DEFAULT_SESSION_AND_LIBRARY_COMMANDS.buildUpon()
-                .add(CMD_ALEATORIO).add(CMD_REPETIR).build()
+                .add(CMD_ALEATORIO).add(CMD_REPETIR).add(CMD_LETRA).build()
             return MediaSession.ConnectionResult.AcceptedResultBuilder(session)
                 .setAvailableSessionCommands(comandos)
                 .setCustomLayout(botones())
@@ -367,6 +406,12 @@ class PlaybackService : MediaLibraryService() {
                     Player.REPEAT_MODE_OFF -> Player.REPEAT_MODE_ALL
                     Player.REPEAT_MODE_ALL -> Player.REPEAT_MODE_ONE
                     else -> Player.REPEAT_MODE_OFF
+                }
+                CMD_LETRA.customAction -> {
+                    val on = !Respaldo.letraCarro(this@PlaybackService)
+                    Respaldo.setLetraCarro(this@PlaybackService, on)
+                    letraDe = null; letraIdx = -2
+                    if (on) avisoLetra("🎤 Letra encendida", 3000) else restaurarLetra()
                 }
             }
             actualizarBotones()

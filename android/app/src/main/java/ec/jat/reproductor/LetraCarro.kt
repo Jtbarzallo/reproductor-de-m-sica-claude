@@ -21,6 +21,10 @@ object LetraCarro {
 
     data class Linea(val ms: Long, val texto: String)
 
+    const val ENCONTRADA = 0
+    const val NO_HAY = 1
+    const val SIN_INTERNET = 2
+
     private val hilo = Executors.newSingleThreadExecutor()
     private val buscando = HashSet<String>()
 
@@ -58,22 +62,26 @@ object LetraCarro {
         return propia.optString("s", "")
     }
 
-    /** Busca la letra en internet sin trabar el audio; al terminar llama listo() en el hilo principal. */
-    fun buscarEnFondo(ctx: Context, c: Cancion, listo: () -> Unit) {
+    /** Busca la letra en internet sin trabar el audio; al terminar llama listo(resultado) en el hilo principal. */
+    fun buscarEnFondo(ctx: Context, c: Cancion, listo: (Int) -> Unit) {
         val app = ctx.applicationContext
         synchronized(buscando) { if (!buscando.add(c.nombreArchivo)) return }
         hilo.execute {
+            var r = SIN_INTERNET
             try {
-                if (!hayInternet(app)) return@execute          // se intenta de nuevo la próxima vez que suene
-                val lrc = buscar(c)
-                if (lrc != null) {
-                    Respaldo.guardarLetraCarro(app, c.nombreArchivo, lrc)
-                    android.os.Handler(android.os.Looper.getMainLooper()).post(listo)
+                if (hayInternet(app)) {
+                    val lrc = buscar(c)
+                    if (lrc != null) {                       // null = falló la conexión: se reintenta otra vez
+                        Respaldo.guardarLetraCarro(app, c.nombreArchivo, lrc)
+                        r = if (lrc.isBlank()) NO_HAY else ENCONTRADA
+                    }
                 }
             } catch (e: Exception) {
             } finally {
                 synchronized(buscando) { buscando.remove(c.nombreArchivo) }
             }
+            val res = r
+            android.os.Handler(android.os.Looper.getMainLooper()).post { listo(res) }
         }
     }
 
