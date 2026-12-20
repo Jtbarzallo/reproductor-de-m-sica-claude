@@ -42,6 +42,13 @@ object Respaldo {
         guardarPublico(ctx)
     }
 
+    /** Estéreo ampliado en el carro: lo de la izquierda más a la izquierda y lo de la derecha más a la derecha. */
+    fun estereoCarro(ctx: Context) = prefs(ctx).getBoolean("estereoCarro", true)
+    fun setEstereoCarro(ctx: Context, v: Boolean) {
+        prefs(ctx).edit().putBoolean("estereoCarro", v).apply()
+        guardarPublico(ctx)
+    }
+
     // ---------- letras que la app buscó sola para el carro (archivo -> letra con tiempos) ----------
     private const val ARCHIVO_LETRAS = "letras_carro.json"
     @Synchronized fun letrasCarro(ctx: Context): JSONObject = try {
@@ -97,7 +104,8 @@ object Respaldo {
         json.optJSONObject("ajustesAndroid")?.let {
             prefs(ctx).edit().putBoolean("saltarSilencios", it.optBoolean("saltarSilencios", saltarSilencios(ctx)))
                 .putInt("fundido", it.optInt("fundido", fundido(ctx)))
-                .putBoolean("letraCarro", it.optBoolean("letraCarro", letraCarro(ctx))).apply()
+                .putBoolean("letraCarro", it.optBoolean("letraCarro", letraCarro(ctx)))
+                .putBoolean("estereoCarro", it.optBoolean("estereoCarro", estereoCarro(ctx))).apply()
         }
         json.optJSONObject("letrasCarro")?.let { nuevas ->
             synchronized(this) {
@@ -176,7 +184,7 @@ object Respaldo {
         .put("version", 1)
         .put("fecha", java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US).format(java.util.Date()))
         .put("etiquetas", etiquetasWeb(ctx))
-        .put("ajustesAndroid", JSONObject().put("saltarSilencios", saltarSilencios(ctx)).put("fundido", fundido(ctx)).put("letraCarro", letraCarro(ctx)))
+        .put("ajustesAndroid", JSONObject().put("saltarSilencios", saltarSilencios(ctx)).put("fundido", fundido(ctx)).put("letraCarro", letraCarro(ctx)).put("estereoCarro", estereoCarro(ctx)))
         .put("letrasCarro", letrasCarro(ctx))
         .toString(2)
 

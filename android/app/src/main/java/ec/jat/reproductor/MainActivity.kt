@@ -244,6 +244,7 @@ class MainActivity : Activity() {
                         val nombre = c.getString(1) ?: continue
                         val carpeta = if (Build.VERSION.SDK_INT >= 29) (c.getString(2) ?: "").trimEnd('/')
                         else (c.getString(2) ?: "").substringBeforeLast('/').substringAfter("/0/")
+                        if (Biblioteca.esVoz(carpeta, nombre)) continue   // solo música, no audios de WhatsApp ni grabaciones
                         arr.put(JSONObject().put("id", id).put("ruta", if (carpeta.isEmpty()) nombre else "$carpeta/$nombre"))
                     }
                 }

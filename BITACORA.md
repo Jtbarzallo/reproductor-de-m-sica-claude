@@ -915,3 +915,9 @@ Todo queda en el historial de GitHub si algún día se quiere recuperar algo.
 - Arreglado el "Source error" en Android Auto: si una canción no abre, pasa sola a la siguiente (antes se quedaba parado con el aviso).
 - Nuevo botón "⬆ Buscar actualizaciones" y aviso al abrir la app cuando hay versión nueva.
 - Ícono nuevo: sello de cera roja con nota musical.
+- Arreglados los cortes de voz en el celular (colchón de audio grande; la medición de ritmo espera a que pauses).
+- Solo música: fuera audios de WhatsApp, notas de voz y grabaciones.
+- Letra del carro más grande (va en el renglón del título).
+- Estéreo ampliado en el carro con interruptor en Ajustes (queda en el respaldo).
+- Carátula del carro: ya se manda la del archivo; el tamaño en pantalla lo decide Android Auto.
+- Ícono: sello de cera con ondas de estéreo.

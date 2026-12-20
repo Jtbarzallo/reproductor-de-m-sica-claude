@@ -779,7 +779,7 @@ function armarAudio(){
   if(ctxA || audioRoto) return;
   let c = null; const fuentes = [];
   try{
-    c = new (window.AudioContext || window.webkitAudioContext)(); ctxBase = c;
+    c = new (window.AudioContext || window.webkitAudioContext)({latencyHint: 'playback'}); ctxBase = c;   // colchón grande: no se corta la voz
     const g = v => { const n = c.createGain(); n.gain.value = v; return n; };
     // Todo se arma primero; las canciones se conectan al final (si algo falla, el sonido no se pierde)
     const entrada = g(1); entrada.channelCountMode = 'explicit'; entrada.channelCount = 2; entrada.channelInterpretation = 'speakers'; // mono → a los 2 lados
@@ -2162,14 +2162,14 @@ async function detectarBPM(c){
   const b = await archivoDe(c);
   const dur = await duracionDe(b);
   let buf = null;
-  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const ctx = new OfflineAudioContext(1, 1, 44100);   // solo para decodificar: no abre otra salida de sonido
   try{
     if(dur > 60 && /mp3|mpeg|ogg|opus|wav|flac/i.test(b.type + ' ' + c.nombre)){
       const ini = Math.floor(b.size * 0.35), fin = Math.min(b.size, ini + Math.ceil(b.size * 32 / dur));
       try{ buf = await ctx.decodeAudioData(await b.slice(ini, fin).arrayBuffer()); }catch(e){ buf = null; }
     }
     if(!buf) buf = await ctx.decodeAudioData(await b.arrayBuffer());
-  } finally { try{ ctx.close(); }catch(e){} }
+  } finally {}
   const sr = buf.sampleRate, largo = Math.min(buf.length, sr * 30);
   const off = new OfflineAudioContext(1, largo, sr);
   const src = off.createBufferSource(); src.buffer = buf;
@@ -2217,7 +2217,7 @@ async function medirTodo(){
   const falta = c => c.leido && !c.medidoNo && (!c.bpm || !c.pulso || !c.tono);
   try{
     for(;;){
-      if(document.hidden || mixerAbierto || mezclando || clasificando){ await espera(4000); continue; }   // no estorba mientras mezclas
+      if(document.hidden || mixerAbierto || mezclando || clasificando || !audio.paused){ await espera(4000); continue; }   // mide solo con la música en pausa: así no se corta   // no estorba mientras mezclas
       const pend = lista.filter(falta); if(!pend.length) break;
       const c = pend[0];
       if(!clasificando) $('estadoClas').textContent = `🥁 Midiendo velocidad y tono de tu música: faltan ${pend.length}…`;

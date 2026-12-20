@@ -187,11 +187,18 @@ class AjustesActivity : Activity() {
             setOnCheckedChangeListener { _, v -> Respaldo.setSaltarSilencios(this@AjustesActivity, v) }
         })
         a.addView(Switch(this).apply {
-            text = "🎤 Letra en el carro: la frase que se canta sale debajo del título (si la canción tiene letra con tiempos)"
+            text = "🎤 Letra en el carro: la frase que se canta sale en grande en el renglón del título (si la canción tiene letra con tiempos)"
             setTextColor(TEXTO); textSize = 15f
             isChecked = Respaldo.letraCarro(this@AjustesActivity)
             setPadding(0, dp(8), 0, dp(8))
             setOnCheckedChangeListener { _, v -> Respaldo.setLetraCarro(this@AjustesActivity, v) }
+        })
+        a.addView(Switch(this).apply {
+            text = "🔊 Estéreo ampliado: las voces e instrumentos se separan más entre izquierda y derecha (como Bohemian Rhapsody)"
+            setTextColor(TEXTO); textSize = 15f
+            isChecked = Respaldo.estereoCarro(this@AjustesActivity)
+            setPadding(0, dp(8), 0, dp(8))
+            setOnCheckedChangeListener { _, v -> Respaldo.setEstereoCarro(this@AjustesActivity, v); EstereoAmplio.activo = v }
         })
         a.addView(texto("Fundido entre canciones: la que termina baja poco a poco y la que empieza sube poco a poco", 15f, TEXTO))
         val opciones = listOf(0 to "Apagado", 4 to "4 s", 8 to "8 s", 12 to "12 s")

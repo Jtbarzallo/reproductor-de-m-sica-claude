@@ -15,7 +15,10 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.audio.AudioSink
+import androidx.media3.exoplayer.audio.DefaultAudioSink
 import androidx.media3.session.CommandButton
 import androidx.media3.session.LibraryResult
 import androidx.media3.session.MediaLibraryService
@@ -183,9 +186,12 @@ class PlaybackService : MediaLibraryService() {
         if (i < 0 && avisoHasta > SystemClock.elapsedRealtime()) return   // deja ver el aviso antes de que empiece la letra
         letraIdx = i; avisoHasta = 0
         val orig = if (letraItem == item.mediaId) letraOriginal ?: item.mediaMetadata else item.mediaMetadata
+        // la línea va en el renglón del TÍTULO (letra grande en el carro); el nombre de la canción pasa abajo
         val md = if (i < 0) orig else orig.buildUpon()
-            .setArtist(letraLineas[i].texto)
-            .setSubtitle(letraLineas[i].texto)
+            .setTitle(letraLineas[i].texto)
+            .setDisplayTitle(letraLineas[i].texto)
+            .setArtist(orig.title)
+            .setSubtitle(orig.title)
             .build()
         cambiarDato(player.currentMediaItemIndex, item, md)
         letraItem = item.mediaId; letraOriginal = orig
@@ -274,10 +280,21 @@ class PlaybackService : MediaLibraryService() {
             .forEach { s.notifyChildrenChanged(it, Int.MAX_VALUE, null) }
     }
 
+    /** El sonido pasa por el estéreo ampliado antes de salir (se prende/apaga en Ajustes). */
+    private fun conEstereo() = object : DefaultRenderersFactory(this) {
+        override fun buildAudioSink(ctx: android.content.Context, flotante: Boolean, params: Boolean): AudioSink =
+            DefaultAudioSink.Builder(ctx)
+                .setAudioProcessors(arrayOf(EstereoAmplio()))
+                .setEnableFloatOutput(false)
+                .setEnableAudioTrackPlaybackParams(params)
+                .build()
+    }
+
     override fun onCreate() {
         super.onCreate()
+        EstereoAmplio.activo = Respaldo.estereoCarro(this)
         instancia = this
-        player = ExoPlayer.Builder(this)
+        player = ExoPlayer.Builder(this, conEstereo())
             .setAudioAttributes(
                 AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build(),
                 true
@@ -287,7 +304,7 @@ class PlaybackService : MediaLibraryService() {
             .build()
         player.skipSilenceEnabled = Respaldo.saltarSilencios(this)
         // segundo reproductor solo para el fundido (no pide el audio del carro, va mezclado con el principal)
-        ayudante = ExoPlayer.Builder(this)
+        ayudante = ExoPlayer.Builder(this, conEstereo())
             .setAudioAttributes(
                 AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build(),
                 false

@@ -61,6 +61,11 @@ object Biblioteca {
     )
     const val RECIENTES = "recientes"
 
+    // Audios de WhatsApp/Telegram, notas de voz, grabadora y llamadas: no son música
+    private val CARPETAS_VOZ = Regex("whatsapp|telegram|voice|recorder|recording|grabacion|grabación|grabadora|call|llamada|ptt|signal|messenger", RegexOption.IGNORE_CASE)
+    private val ARCHIVO_VOZ = Regex("^(PTT-|AUD-\\d{8}-WA|Grabaci|Recording|Voice|Call)|\\.(opus|ogg|amr|awb|3gp|3ga)$", RegexOption.IGNORE_CASE)
+    fun esVoz(carpeta: String, archivo: String) = CARPETAS_VOZ.containsMatchIn(carpeta) || ARCHIVO_VOZ.containsMatchIn(archivo)
+
     fun canciones(ctx: Context): List<Cancion> {
         val c = cache
         if (c != null && !sucia) return c
@@ -125,7 +130,7 @@ object Biblioteca {
                         s(MediaStore.Audio.Media.DATA).substringBeforeLast('/').substringAfter("/0/")
                     }
                     // los mensajes de voz de WhatsApp no son música: no salen en el carro
-                    if (carpeta.contains("voice notes", ignoreCase = true) || Regex("^PTT-\\d{8}-WA", RegexOption.IGNORE_CASE).containsMatchIn(archivo)) continue
+                    if (esVoz(carpeta, archivo)) continue
                     if (album.isBlank() || album == carpeta.substringAfterLast('/')) album = ""
                     val tituloMs = s(MediaStore.Audio.Media.TITLE)
                     val anioMs = l(MediaStore.Audio.Media.YEAR).let { if (it in 1000..2999) it.toString() else "" }

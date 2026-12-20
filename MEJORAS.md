@@ -1,6 +1,11 @@
 # Lista de mejoras — Reproductor JAT
 
 ## Hechas
+- [x] 2026-12-20 (2): cortes de voz en el celular — el audio de la página usa colchón grande (latencyHint 'playback'); la medición de ritmo/tono ya no corre mientras suena música ni abre otra salida de sonido (OfflineAudioContext). Pedido de Jorge
+- [x] 2026-12-20 (2): fuera audios de WhatsApp/Telegram, notas de voz, grabadora y llamadas (por carpeta y por tipo .opus/.ogg/.amr/.3gp); solo música
+- [x] 2026-12-20 (2): letra del carro en el renglón del TÍTULO (más grande); el nombre de la canción pasa abajo
+- [x] 2026-12-20 (2): Estéreo ampliado en el carro (centro/lados ×1,7, voz y bajo al centro) con interruptor en Ajustes; va en el respaldo
+- [x] 2026-12-20 (2): ícono: sello de cera con nota y ondas de estéreo
 - [x] 2026-12-20: "Source error" en el carro — cuando una canción no se puede abrir (borrada, movida, dañada o formato raro) ya no se queda parado: salta sola a la siguiente y vuelve a leer la lista; si ninguna abre, se detiene (no da vueltas sin fin). Pedido de Jorge
 - [x] 2026-12-20: botón "⬆ Buscar actualizaciones" (en ⋮ Ajustes y en Android Auto y ajustes) + aviso automático al abrir la app si hay versión nueva en GitHub; descarga e instala. Pedido de Jorge
 - [x] 2026-12-20: ícono nuevo estilo sello de cera roja con la nota musical en relieve (regla de Jorge: cada actualización cambia el ícono)
@@ -99,7 +104,7 @@
 - [ ] Cola "Reproducir a continuación" desde el ⋮ de cada canción
 - [ ] Entrar en el inicio de un compás/frase (no solo en un golpe)
 - [ ] Mezclar también canciones de velocidades muy distintas con un efecto de transición (eco/filtro)
-- [ ] Ecualizador, estéreo y 8D también en Android Auto (en el carro hoy no pasan por el sonido de la página)
+- [ ] Ecualizador y 8D también en Android Auto (el estéreo ampliado ya está, 20 dic) (en el carro hoy no pasan por el sonido de la página)
 - [ ] Acordes: probar con canciones reales y afinar la detección (Jorge avisa cuáles salen mal)
 - [ ] Acordes: más tipos (maj7, m7, sus2/sus4) y otra forma de tocar el mismo acorde
 - [ ] Acordes: marcar los compases y que el rasgueo arranque justo en el golpe de la canción
