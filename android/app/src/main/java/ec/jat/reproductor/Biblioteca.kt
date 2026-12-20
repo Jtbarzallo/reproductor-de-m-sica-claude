@@ -61,12 +61,20 @@ object Biblioteca {
     )
     const val RECIENTES = "recientes"
 
-    // Audios de WhatsApp/Telegram, notas de voz, grabadora y llamadas: no son música
-    private val CARPETAS_VOZ = Regex("whatsapp|telegram|voice|recorder|recording|grabacion|grabación|grabadora|call|llamada|ptt|signal|messenger", RegexOption.IGNORE_CASE)
+    // Notas de voz de WhatsApp, grabadora y llamadas: no son música.
+    // (Telegram NO: ahí Jorge descarga su música; sus notas de voz son .ogg/.opus y se quitan por tipo)
+    private val CARPETAS_VOZ = Regex("whatsapp|voice|recorder|recording|grabaci|grabadora|call ?rec|llamada", RegexOption.IGNORE_CASE)
     private val ARCHIVO_VOZ = Regex("^(PTT-|AUD-\\d{8}-WA|Grabaci|Recording|Voice|Call)|\\.(opus|ogg|amr|awb|3gp|3ga)$", RegexOption.IGNORE_CASE)
     fun esVoz(carpeta: String, archivo: String) = CARPETAS_VOZ.containsMatchIn(carpeta) || ARCHIVO_VOZ.containsMatchIn(archivo)
 
+    /** Las canciones de la carpeta elegida en Ajustes (o de todas, si no se eligió ninguna). */
     fun canciones(ctx: Context): List<Cancion> {
+        val elegida = Respaldo.carpetaMusica(ctx)
+        val todas = todas(ctx)
+        return if (elegida.isEmpty()) todas else todas.filter { it.carpeta == elegida || it.carpeta.startsWith("$elegida/") }
+    }
+
+    fun todas(ctx: Context): List<Cancion> {
         val c = cache
         if (c != null && !sucia) return c
         val nueva = cargar(ctx)

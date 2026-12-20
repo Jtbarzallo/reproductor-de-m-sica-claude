@@ -1,6 +1,7 @@
 # Lista de mejoras — Reproductor JAT
 
 ## Hechas
+- [x] 2026-12-20 (3): ARREGLO — el filtro de voz quitaba la carpeta de Telegram (ahí Jorge baja su música). Telegram vuelve; sus notas de voz se quitan por tipo (.ogg/.opus). Nuevo: Ajustes → 📁 Carpeta de música (lista de carpetas con cuántas canciones; elegir una o todas); va en el respaldo. Ícono: anillo dorado
 - [x] 2026-12-20 (2): cortes de voz en el celular — el audio de la página usa colchón grande (latencyHint 'playback'); la medición de ritmo/tono ya no corre mientras suena música ni abre otra salida de sonido (OfflineAudioContext). Pedido de Jorge
 - [x] 2026-12-20 (2): fuera audios de WhatsApp/Telegram, notas de voz, grabadora y llamadas (por carpeta y por tipo .opus/.ogg/.amr/.3gp); solo música
 - [x] 2026-12-20 (2): letra del carro en el renglón del TÍTULO (más grande); el nombre de la canción pasa abajo

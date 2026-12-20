@@ -921,3 +921,4 @@ Todo queda en el historial de GitHub si algún día se quiere recuperar algo.
 - Estéreo ampliado en el carro con interruptor en Ajustes (queda en el respaldo).
 - Carátula del carro: ya se manda la del archivo; el tamaño en pantalla lo decide Android Auto.
 - Ícono: sello de cera con ondas de estéreo.
+- Arreglo: volvió la música de Telegram (el filtro de voz la había quitado). Nuevo botón para elegir la carpeta de música (queda en el respaldo). Ícono con anillo dorado.

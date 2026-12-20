@@ -49,6 +49,13 @@ object Respaldo {
         guardarPublico(ctx)
     }
 
+    /** Carpeta de música elegida ("" = todas). */
+    fun carpetaMusica(ctx: Context): String = prefs(ctx).getString("carpetaMusica", "") ?: ""
+    fun setCarpetaMusica(ctx: Context, v: String) {
+        prefs(ctx).edit().putString("carpetaMusica", v).apply()
+        guardarPublico(ctx)
+    }
+
     // ---------- letras que la app buscó sola para el carro (archivo -> letra con tiempos) ----------
     private const val ARCHIVO_LETRAS = "letras_carro.json"
     @Synchronized fun letrasCarro(ctx: Context): JSONObject = try {
@@ -105,7 +112,8 @@ object Respaldo {
             prefs(ctx).edit().putBoolean("saltarSilencios", it.optBoolean("saltarSilencios", saltarSilencios(ctx)))
                 .putInt("fundido", it.optInt("fundido", fundido(ctx)))
                 .putBoolean("letraCarro", it.optBoolean("letraCarro", letraCarro(ctx)))
-                .putBoolean("estereoCarro", it.optBoolean("estereoCarro", estereoCarro(ctx))).apply()
+                .putBoolean("estereoCarro", it.optBoolean("estereoCarro", estereoCarro(ctx)))
+                .putString("carpetaMusica", it.optString("carpetaMusica", carpetaMusica(ctx))).apply()
         }
         json.optJSONObject("letrasCarro")?.let { nuevas ->
             synchronized(this) {
@@ -184,7 +192,7 @@ object Respaldo {
         .put("version", 1)
         .put("fecha", java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US).format(java.util.Date()))
         .put("etiquetas", etiquetasWeb(ctx))
-        .put("ajustesAndroid", JSONObject().put("saltarSilencios", saltarSilencios(ctx)).put("fundido", fundido(ctx)).put("letraCarro", letraCarro(ctx)).put("estereoCarro", estereoCarro(ctx)))
+        .put("ajustesAndroid", JSONObject().put("saltarSilencios", saltarSilencios(ctx)).put("fundido", fundido(ctx)).put("letraCarro", letraCarro(ctx)).put("estereoCarro", estereoCarro(ctx)).put("carpetaMusica", carpetaMusica(ctx)))
         .put("letrasCarro", letrasCarro(ctx))
         .toString(2)
 

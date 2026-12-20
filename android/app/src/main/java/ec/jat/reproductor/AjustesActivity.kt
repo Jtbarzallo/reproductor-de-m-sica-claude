@@ -239,11 +239,37 @@ class AjustesActivity : Activity() {
                 "También puedes decir \"Ok Google, pon salsa en Reproductor JAT\".", 13f, GRIS
         ).apply { setPadding(0, dp(6), 0, 0) })
 
+        // --- carpeta de música ---
+        val cm = tarjeta()
+        cm.addView(texto("📁 Carpeta de música", 18f, TEXTO, true))
+        val elegida = Respaldo.carpetaMusica(this)
+        cm.addView(texto(if (elegida.isEmpty()) "Ahora: todas las carpetas" else "Ahora: $elegida", 15f, GRIS))
+        cm.addView(boton("Elegir carpeta") { elegirCarpeta() })
+
         // --- actualizaciones ---
         val up = tarjeta()
         up.addView(texto("⬆ Actualizaciones", 18f, TEXTO, true))
         up.addView(texto("Versión instalada: 1.0." + Actualizador.versionActual(this), 15f, GRIS))
         up.addView(boton("Buscar actualizaciones") { Actualizador.buscar(this, silencioso = false) })
+    }
+
+    /** Muestra las carpetas que tienen música (con cuántas canciones) para elegir una. */
+    private fun elegirCarpeta() {
+        trabajo.execute {
+            val grupos = Biblioteca.todas(this).groupingBy { it.carpeta }.eachCount().toList().sortedByDescending { it.second }
+            main.post {
+                if (isFinishing) return@post
+                val nombres = listOf("🎵 Todas las carpetas") + grupos.map { (c, n) -> (if (c.contains("telegram", true)) "✈ " else "📁 ") + "$c  ($n)" }
+                android.app.AlertDialog.Builder(this)
+                    .setTitle("¿Dónde está tu música?")
+                    .setItems(nombres.toTypedArray()) { _, i ->
+                        Respaldo.setCarpetaMusica(this, if (i == 0) "" else grupos[i - 1].first)
+                        Biblioteca.sucia = true
+                        dibujar()
+                        Toast.makeText(this, "Listo: " + nombres[i], Toast.LENGTH_SHORT).show()
+                    }.show()
+            }
+        }
     }
 
     private fun mezclarTodo() {
