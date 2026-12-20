@@ -1,6 +1,9 @@
 # Lista de mejoras — Reproductor JAT
 
 ## Hechas
+- [x] 2026-12-20: "Source error" en el carro — cuando una canción no se puede abrir (borrada, movida, dañada o formato raro) ya no se queda parado: salta sola a la siguiente y vuelve a leer la lista; si ninguna abre, se detiene (no da vueltas sin fin). Pedido de Jorge
+- [x] 2026-12-20: botón "⬆ Buscar actualizaciones" (en ⋮ Ajustes y en Android Auto y ajustes) + aviso automático al abrir la app si hay versión nueva en GitHub; descarga e instala. Pedido de Jorge
+- [x] 2026-12-20: ícono nuevo estilo sello de cera roja con la nota musical en relieve (regla de Jorge: cada actualización cambia el ícono)
 - [x] 2026-12-06 (noche): el Reproductor VUELVE a la versión del 30 nov (aff217e): solo reproductor + Mixer DJ. Salen Acordes, Ritmo JAT, separación y demás (ver bitácora). Pedido de Jorge
 - [x] 2026-12-06 (tarde 2): Mixer DJ — la canción se descomprime UNA vez en Android (Pcm.kt, segundo plano, prioridad baja, mono 11 025 Hz) y la página la usa para onda, bordes, tono, velocidad y acordes. Antes la página la descomprimía 3–4 veces mientras sonaba la música → cortes de ~7 s al cargar un plato (diagnóstico v2 de Jorge). Además: el audio se despierta si suena cualquier plato (antes solo el principal → "desaparece el audio")
 - [x] 2026-12-06: Mixer DJ — cortes con un solo plato sonando (el diagnóstico mostró que la canción avanzó 3,1 s en 5,2 s): la música sale con colchón de audio grande (AudioContext latencyHint 'playback'); la onda y el tono del plato que se carga se calculan en pedazos de 8 ms; la medición de BPM ya no abre otra salida de sonido (AudioContext real); "Sonando en" no se consulta con el mixer abierto; el rasgueo de Acordes se atrasa lo mismo que el colchón; el diagnóstico (v2) anota CORTE DE AUDIO real y el tamaño del colchón

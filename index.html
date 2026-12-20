@@ -439,6 +439,7 @@
     <h3>🚗 Android Auto</h3>
     <div class="nota">En el carro tu música aparece por géneros, ritmo, carpetas, artistas y álbumes. Los géneros y ritmos que clasifiques aquí pasan solos al carro.</div>
     <button id="bAjustesApp" style="width:100%;margin-top:10px">⚙ Activar en Android Auto y ajustes</button>
+    <button id="bActualizar" style="width:100%;margin-top:10px">⬆ Buscar actualizaciones</button>
   </div>
 
   <div class="card">
@@ -2834,6 +2835,7 @@ function iniciarApp(){
   $('bCarpeta').onclick = () => { try{ AndroidJAT.pedirPermiso(); }catch(e){} sincronizarApp(); };
   $('cardApp').style.display = '';
   $('bAjustesApp').onclick = () => { try{ AndroidJAT.abrirAjustes(); }catch(e){} };
+  $('bActualizar').onclick = () => { try{ AndroidJAT.actualizar(); }catch(e){ alert('Abre la app del Reproductor JAT para actualizar'); } };
   sincronizarApp();
   setInterval(() => { if(document.visibilityState === 'visible') sincronizarApp(); }, 60000);
   document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') sincronizarApp(); });

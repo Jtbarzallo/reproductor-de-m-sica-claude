@@ -114,6 +114,7 @@ class MainActivity : Activity() {
         web.loadUrl("https://appassets.androidplatform.net/assets/web/index.html")
         pedirPermisos()
         recibir(intent)
+        Actualizador.buscar(this, silencioso = true)   // al abrir: avisa si hay versión nueva
     }
 
     /** Canción abierta desde otra app ("Abrir con" → Reproductor JAT). */
@@ -252,6 +253,10 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun pedirPermiso() { main.post { pedirPermisos() } }
+
+        /** Botón "Buscar actualizaciones" de la página. */
+        @JavascriptInterface
+        fun actualizar() { main.post { Actualizador.buscar(this@MainActivity, silencioso = false) } }
 
         /** Canción que llegó desde "Abrir con" (se entrega una sola vez). */
         @JavascriptInterface

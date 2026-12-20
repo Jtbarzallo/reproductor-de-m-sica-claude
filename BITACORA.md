@@ -910,3 +910,8 @@ Todo queda en el historial de GitHub si algún día se quiere recuperar algo.
 
 ## 30 nov 2026
 - Firma JanOceans · JAT – Jorge Andrés Toledo · Cuenca, Ecuador · Nov 2026 al final de la página.
+
+## 20 dic 2026
+- Arreglado el "Source error" en Android Auto: si una canción no abre, pasa sola a la siguiente (antes se quedaba parado con el aviso).
+- Nuevo botón "⬆ Buscar actualizaciones" y aviso al abrir la app cuando hay versión nueva.
+- Ícono nuevo: sello de cera roja con nota musical.

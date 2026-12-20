@@ -231,6 +231,12 @@ class AjustesActivity : Activity() {
             "En el carro verás: Todas · Géneros · Ritmo · Más (carpetas, artistas, álbumes, años). " +
                 "También puedes decir \"Ok Google, pon salsa en Reproductor JAT\".", 13f, GRIS
         ).apply { setPadding(0, dp(6), 0, 0) })
+
+        // --- actualizaciones ---
+        val up = tarjeta()
+        up.addView(texto("⬆ Actualizaciones", 18f, TEXTO, true))
+        up.addView(texto("Versión instalada: 1.0." + Actualizador.versionActual(this), 15f, GRIS))
+        up.addView(boton("Buscar actualizaciones") { Actualizador.buscar(this, silencioso = false) })
     }
 
     private fun mezclarTodo() {

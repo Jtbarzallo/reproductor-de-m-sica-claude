@@ -13,6 +13,7 @@ import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.CommandButton
@@ -234,6 +235,24 @@ class PlaybackService : MediaLibraryService() {
         ayudante.volume = 0f
     }
 
+    private var fallosSeguidos = 0
+    private fun alFallar(e: PlaybackException) {
+        cancelarFundido()
+        Biblioteca.sucia = true                       // la lista puede estar vieja: se vuelve a leer
+        fallosSeguidos++
+        val n = player.mediaItemCount
+        android.util.Log.w("ReproductorJAT", "No se pudo abrir: ${player.currentMediaItem?.mediaId} (${e.errorCodeName})", e)
+        if (n == 0 || fallosSeguidos > minOf(n, 20)) return   // ninguna se puede abrir: no dar vueltas sin fin
+        main.post {
+            try {
+                if (player.hasNextMediaItem()) player.seekToNextMediaItem()
+                else player.seekTo(0, 0)
+                player.prepare()
+                player.play()
+            } catch (_: Exception) {}
+        }
+    }
+
     private fun cancelarFundido() {
         if (fase == Fase.NADA) return
         fase = Fase.NADA
@@ -297,6 +316,13 @@ class PlaybackService : MediaLibraryService() {
             }
             override fun onShuffleModeEnabledChanged(shuffleModeEnabled: Boolean) { actualizarBotones() }
             override fun onRepeatModeChanged(repeatMode: Int) { actualizarBotones() }
+            override fun onPlaybackStateChanged(state: Int) { if (state == Player.STATE_READY) fallosSeguidos = 0 }
+            // "Source error": la canción no se pudo abrir (borrada, movida, dañada o formato raro).
+            // Antes el reproductor se quedaba parado con el aviso; ahora salta sola a la siguiente.
+            override fun onPlayerError(error: PlaybackException) { alFallar(error) }
+        })
+        ayudante.addListener(object : Player.Listener {
+            override fun onPlayerError(error: PlaybackException) { cancelarFundido() }   // la siguiente falló: pasa normal
         })
         getSharedPreferences("reproductor", MODE_PRIVATE).registerOnSharedPreferenceChangeListener(prefsListener)
 
