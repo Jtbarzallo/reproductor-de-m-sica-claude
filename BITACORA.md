@@ -922,3 +922,4 @@ Todo queda en el historial de GitHub si algún día se quiere recuperar algo.
 - Carátula del carro: ya se manda la del archivo; el tamaño en pantalla lo decide Android Auto.
 - Ícono: sello de cera con ondas de estéreo.
 - Arreglo: volvió la música de Telegram (el filtro de voz la había quitado). Nuevo botón para elegir la carpeta de música (queda en el respaldo). Ícono con anillo dorado.
+- Cortes de sonido: la app guardaba toda la lista cada 5 s mientras sonaba (con la música de Telegram de vuelta pesaba más y empeoró). Ahora guarda cada 60 s y al pausar (respaldo intacto), no revisa canciones mientras suena y entrega la canción por pedazos. Ícono con ondas doradas.

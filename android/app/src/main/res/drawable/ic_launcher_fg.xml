@@ -13,6 +13,6 @@
     <path android:fillColor="#E25B55" android:pathData="M55.2,37.2v16.4c-1,-0.6 -2.2,-0.9 -3.5,-0.9 -3.9,0 -7,3.1 -7,7s3.1,7 7,7 7,-3.1 7,-7V44.2h6.5v-7h-10z"/>
     <path android:fillColor="#B51E22" android:pathData="M56,38v16.4c-1,-0.6 -2.2,-0.9 -3.5,-0.9 -3.9,0 -7,3.1 -7,7s3.1,7 7,7 7,-3.1 7,-7V45h6.5v-7h-10z"/>
     <!-- ondas de estéreo a los dos lados (izquierda / derecha) -->
-    <path android:fillColor="#00000000" android:strokeColor="#E25B55" android:strokeWidth="2" android:strokeLineCap="round"
+    <path android:fillColor="#00000000" android:strokeColor="#D9A441" android:strokeWidth="2" android:strokeLineCap="round"
         android:pathData="M40,47a10,10 0,0 0,0 14M36,43a16,16 0,0 0,0 22M68,47a10,10 0,0 1,0 14M72,43a16,16 0,0 1,0 22"/>
 </vector>

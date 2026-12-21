@@ -66,7 +66,7 @@ class MainActivity : Activity() {
 
         val cargador = WebViewAssetLoader.Builder()
             .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
-            .addPathHandler("/musica/", WebViewAssetLoader.PathHandler { ruta -> abrirCancion(ruta) })
+            .addPathHandler("/musica/", WebViewAssetLoader.PathHandler { ruta -> abrirCancion(ruta, emptyMap()) })
             .build()
 
         web = WebView(this)
@@ -80,8 +80,12 @@ class MainActivity : Activity() {
             allowContentAccess = false
         }
         web.webViewClient = object : WebViewClient() {
-            override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
-                cargador.shouldInterceptRequest(request.url)
+            override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
+                val p = request.url.path ?: ""
+                // canciones: se sirven por pedazos (Range) para que el reproductor no se trabe ni se corte
+                if (p.startsWith("/musica/")) return abrirCancion(p.removePrefix("/musica/"), request.requestHeaders)
+                return cargador.shouldInterceptRequest(request.url)
+            }
 
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 // enlaces externos (por ejemplo acoustid.org) se abren en el navegador
@@ -216,12 +220,27 @@ class MainActivity : Activity() {
     }
 
     /** Entrega el audio de una canción del celular a la página (/musica/<id>). */
-    private fun abrirCancion(ruta: String): WebResourceResponse? {
+    private fun abrirCancion(ruta: String, cab: Map<String, String>): WebResourceResponse? {
         val id = ruta.trim('/').toLongOrNull() ?: return null
         return try {
             val uri = ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, id)
             val tipo = contentResolver.getType(uri) ?: "audio/mpeg"
-            WebResourceResponse(tipo, null, contentResolver.openInputStream(uri))
+            val fd = contentResolver.openAssetFileDescriptor(uri, "r") ?: return null
+            val total = fd.length
+            if (total <= 0) return WebResourceResponse(tipo, null, fd.createInputStream())
+            // "Range: bytes=INICIO-FIN": el reproductor pide solo el pedazo que necesita
+            val r = (cab.entries.firstOrNull { it.key.equals("Range", true) }?.value ?: "")
+                .removePrefix("bytes=").split("-")
+            val ini = r.getOrNull(0)?.toLongOrNull()?.coerceIn(0, total - 1) ?: 0L
+            val fin = r.getOrNull(1)?.toLongOrNull()?.coerceIn(ini, total - 1) ?: (total - 1)
+            val flujo = java.io.BufferedInputStream(fd.createInputStream(), 256 * 1024)
+            var falta = ini; while (falta > 0) { val s = flujo.skip(falta); if (s <= 0) break; falta -= s }
+            val largo = fin - ini + 1
+            val parcial = ini > 0 || fin < total - 1 || r.size > 1
+            WebResourceResponse(tipo, null, if (parcial) 206 else 200, if (parcial) "Partial Content" else "OK",
+                mapOf("Accept-Ranges" to "bytes", "Content-Length" to largo.toString(),
+                    "Content-Range" to "bytes $ini-$fin/$total", "Access-Control-Allow-Origin" to "*"),
+                flujo)
         } catch (e: Exception) { null }
     }
 

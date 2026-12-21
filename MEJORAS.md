@@ -1,6 +1,7 @@
 # Lista de mejoras — Reproductor JAT
 
 ## Hechas
+- [x] 2026-12-20 (4): CORTES (empeoraron con más canciones): cada 5 s se guardaba la lista entera + respaldo mientras sonaba → ahora solo se avisa la posición cada 5 s y se guarda todo cada 60 s y al pausar (el respaldo se mantiene). La revisión de canciones de cada minuto no corre con música sonando. Las canciones se sirven por pedazos (Range 206 + Content-Length) para que el reproductor del celular no se trabe. Ícono: ondas doradas
 - [x] 2026-12-20 (3): ARREGLO — el filtro de voz quitaba la carpeta de Telegram (ahí Jorge baja su música). Telegram vuelve; sus notas de voz se quitan por tipo (.ogg/.opus). Nuevo: Ajustes → 📁 Carpeta de música (lista de carpetas con cuántas canciones; elegir una o todas); va en el respaldo. Ícono: anillo dorado
 - [x] 2026-12-20 (2): cortes de voz en el celular — el audio de la página usa colchón grande (latencyHint 'playback'); la medición de ritmo/tono ya no corre mientras suena música ni abre otra salida de sonido (OfflineAudioContext). Pedido de Jorge
 - [x] 2026-12-20 (2): fuera audios de WhatsApp/Telegram, notas de voz, grabadora y llamadas (por carpeta y por tipo .opus/.ogg/.amr/.3gp); solo música

@@ -1791,12 +1791,14 @@ enAudios('ratechange', avisarApp);
 enAudios('loadedmetadata', avisarApp);
 enAudios('ended', finCancion);
 enAudios('loadedmetadata', () => { $('barra').max = audio.duration || 0; $('tTot').textContent = fmt(audio.duration); });
-let ultimoGuardado = 0;
+let ultimoGuardado = Date.now(), ultimoAviso = 0;
 enAudios('timeupdate', () => {
   if(!arrastrando) $('barra').value = audio.currentTime;
   $('tAct').textContent = fmt(audio.currentTime);
   $('miniProg').style.width = (audio.duration ? 100 * audio.currentTime / audio.duration : 0) + '%';
-  if(Date.now() - ultimoGuardado > 5000){ ultimoGuardado = Date.now(); guardarEstado(); avisarApp(); }
+  // cada 5 s solo se avisa la posición (liviano); guardar TODO (lista entera + respaldo) pesa y cortaba el sonido: cada 60 s
+  if(Date.now() - ultimoAviso > 5000){ ultimoAviso = Date.now(); avisarApp(); }
+  if(Date.now() - ultimoGuardado > 60000){ ultimoGuardado = Date.now(); guardarEstado(); }
 });
 let arrastrando = false;
 $('barra').addEventListener('input', () => { arrastrando = true; $('tAct').textContent = fmt($('barra').value); });
@@ -2837,7 +2839,7 @@ function iniciarApp(){
   $('bAjustesApp').onclick = () => { try{ AndroidJAT.abrirAjustes(); }catch(e){} };
   $('bActualizar').onclick = () => { try{ AndroidJAT.actualizar(); }catch(e){ alert('Abre la app del Reproductor JAT para actualizar'); } };
   sincronizarApp();
-  setInterval(() => { if(document.visibilityState === 'visible') sincronizarApp(); }, 60000);
+  setInterval(() => { if(document.visibilityState === 'visible' && audio.paused) sincronizarApp(); }, 60000);   // con música sonando no se revisa: no se corta
   document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') sincronizarApp(); });
   // botones de la notificación del celular
   window.revisarPendiente = revisarPendiente;
