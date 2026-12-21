@@ -923,3 +923,7 @@ Todo queda en el historial de GitHub si algún día se quiere recuperar algo.
 - Ícono: sello de cera con ondas de estéreo.
 - Arreglo: volvió la música de Telegram (el filtro de voz la había quitado). Nuevo botón para elegir la carpeta de música (queda en el respaldo). Ícono con anillo dorado.
 - Cortes de sonido: la app guardaba toda la lista cada 5 s mientras sonaba (con la música de Telegram de vuelta pesaba más y empeoró). Ahora guarda cada 60 s y al pausar (respaldo intacto), no revisa canciones mientras suena y entrega la canción por pedazos. Ícono con ondas doradas.
+
+## 20 dic 2026 — 🔴 Ícono nuevo: sello de cera
+- Ícono cambiado al sello de cera de JAT (dibujado por código, liviano): cera gruesa con relieve, brillo y burbujas; símbolo de la app en metal cromado. Colores por tipo: rojo = música, verde oscuro = estudio, azul = trabajo, negro = herramientas.
+- Archivos: res/drawable/jat_sello_bg.xml, jat_sello_fg.xml, mipmap-anydpi-v26/jat_sello.xml y PNG por densidad (si es Android); .ico / favicon / sello.png según el programa. Los íconos viejos quedan sin usar.
