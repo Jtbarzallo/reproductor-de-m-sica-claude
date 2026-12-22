@@ -129,3 +129,5 @@
 - [ ] Mesa DJ: escuchar el plato que no suena por los audífonos antes de mezclarlo (pre-escucha)
 - [x] 2026-11-30: pedido de Jorge: firma de autor **JanOceans** (olas verdes, "Jan" en verde) con "JAT – Jorge Andrés Toledo · Cuenca, Ecuador · mes y año de desarrollo" al pie de la pantalla. (Nov 2026).
 - [x] 2026-11-30: pedido de Jorge: la firma JanOceans va dentro de una tarjeta blanca (letra oscura, "Jan" en verde), también en las apps de fondo oscuro.
+
+- [x] 2026-12-21: cortes por Bluetooth: efectos apagados no gastan, colchón de 0,17 s y avisos livianos a la radio (falta confirmar en el carro)

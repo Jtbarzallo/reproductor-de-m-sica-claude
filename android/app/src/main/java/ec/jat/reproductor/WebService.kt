@@ -17,6 +17,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.os.PowerManager
 import android.os.SystemClock
 import android.util.Base64
 import org.json.JSONObject
@@ -129,6 +130,26 @@ class WebService : Service() {
 
     private var sesion: MediaSession? = null
 
+    // Con la pantalla apagada el procesador se dormía a ratos y el sonido se cortaba: despierto solo mientras suena
+    private var despierto: PowerManager.WakeLock? = null
+    private fun mantenerDespierto(si: Boolean) {
+        try {
+            if (si) {
+                val w = despierto ?: getSystemService(PowerManager::class.java)
+                    .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "ReproductorJAT:musica")
+                    .apply { setReferenceCounted(false) }.also { despierto = it }
+                if (!w.isHeld) w.acquire()
+            } else despierto?.let { if (it.isHeld) it.release() }
+        } catch (e: Exception) {}
+    }
+
+    // Lo último que se mandó: solo se vuelve a mandar lo que de verdad cambió
+    private var mdHecho: List<Any?>? = null
+    private var notaHecha: List<Any?>? = null
+    private var estHecho: List<Any?>? = null
+    private var estPos = 0L
+    private var estT = 0L
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onCreate() {
@@ -161,6 +182,7 @@ class WebService : Service() {
             "play" -> MainActivity.orden(if (sonando) "pausa" else "reanudar")
             "cerrar" -> { MainActivity.orden("pausa"); sonando = false }
         }
+        notaHecha = null      // Android exige la notificación cada vez que se arranca el servicio
         mostrar()
         return START_NOT_STICKY
     }
@@ -168,6 +190,7 @@ class WebService : Service() {
     fun apagarSesion() { try { sesion?.isActive = false } catch (e: Exception) {} }
 
     override fun onDestroy() {
+        mantenerDespierto(false)
         try { sesion?.isActive = false; sesion?.release() } catch (e: Exception) {}
         sesion = null
         if (vivo === this) vivo = null
@@ -185,6 +208,9 @@ class WebService : Service() {
 
     private fun publicarSesion() {
         val s = sesion ?: return
+        val clave = listOf(titulo, artista, album, durMs, arte)
+        if (clave != mdHecho) {
+        mdHecho = clave
         val md = MediaMetadata.Builder()
             .putString(MediaMetadata.METADATA_KEY_TITLE, titulo.ifEmpty { "Reproductor JAT" })
             .putString(MediaMetadata.METADATA_KEY_ARTIST, artista)
@@ -194,6 +220,13 @@ class WebService : Service() {
         if (durMs > 0) md.putLong(MediaMetadata.METADATA_KEY_DURATION, durMs)
         arte?.let { md.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, it); md.putBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON, it) }
         s.setMetadata(md.build())
+        }
+        // la radio calcula sola el avance: la posición se manda solo si cambió algo o se saltó más de 1,5 s
+        val ahora = SystemClock.elapsedRealtime()
+        val est = listOf(sonando, vel)
+        val espero = estPos + if (sonando) ((ahora - estT) * vel).toLong() else 0L
+        if (est != estHecho || Math.abs(posMs - espero) > 1500) {
+        estHecho = est; estPos = posMs; estT = ahora
         s.setPlaybackState(
             PlaybackState.Builder()
                 .setActions(
@@ -201,14 +234,19 @@ class WebService : Service() {
                         PlaybackState.ACTION_SKIP_TO_NEXT or PlaybackState.ACTION_SKIP_TO_PREVIOUS or
                         PlaybackState.ACTION_SEEK_TO or PlaybackState.ACTION_STOP
                 )
-                .setState(if (sonando) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED, posMs, if (sonando) vel else 0f, SystemClock.elapsedRealtime())
+                .setState(if (sonando) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED, posMs, if (sonando) vel else 0f, ahora)
                 .build()
         )
+        }
         if (!s.isActive) s.isActive = true
     }
 
     fun mostrar() {
+        mantenerDespierto(sonando)
         publicarSesion()
+        val clave = listOf(titulo, sonando, arte)
+        if (clave == notaHecha) return      // la línea de la letra o la posición no rehacen la notificación
+        notaHecha = clave
         val abrir = PendingIntent.getActivity(
             this, 0, Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT

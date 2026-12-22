@@ -5,6 +5,21 @@ Antes de cada cambio se revisa esta bitácora y la lista [MEJORAS.md](MEJORAS.md
 
 ---
 
+## 21 dic 2026 — 🔵 Cortes de sonido por Bluetooth en el carro
+**Reporte de Jorge:** sin Android Auto (desinstalado), por Bluetooth el sonido del Reproductor JAT se va por lapsos.
+
+**Encontrado:** (1) el 8D, el estéreo ampliado y el ecualizador seguían calculando aunque estuvieran apagados; (2) el colchón real de audio era de solo 0,02 s; (3) la notificación entera se rehacía cada 5 s y en cada línea de la letra; (4) con la pantalla apagada nada mantenía despierto el procesador.
+
+**Checklist**
+- [x] Efectos apagados se desenchufan: 2549 → 153 ms para calcular 40 s de música (medido en PC). El sonido sale igual.
+- [x] Colchón de audio de 0,02 a 0,17 s.
+- [x] A la radio solo se le manda lo que cambió.
+- [x] Procesador despierto solo mientras suena (se suelta al pausar).
+- [x] Prueba dura: `pruebas/corte_bt.py` (4 combinaciones + 60 cambios seguidos de efectos, sin errores).
+- [ ] Falta: probarlo en el carro (Jorge).
+
+---
+
 ## 13 dic 2026 — 🎤 Botón de letra en el carro + avisos
 **Reporte de Jorge:** en el carro no sale nada de la letra; pide un botón para encender y apagar la letra.
 

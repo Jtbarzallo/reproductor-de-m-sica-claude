@@ -776,11 +776,19 @@ const COMP_LIM = 0.877;   // el limitador sube solo ~1,1 dB; esto lo devuelve a 
 let modoEst = 'normal', ctxA = null, audioRoto = '', gDeck = null, gBajo = null, gPlato = [];
 let nAncho = null, nFalso = null, nNivel = null, gSeco = null, gEfecto = null, gMusica = null, nFin = null, anL = null, anR = null, anM = null, anS = null;
 let ctxBase = null, qLados = null;   // qLados: qué tan abierta es la canción que suena (0 = mono)
+// Un efecto apagado se DESENCHUFA (antes seguía calculando en silencio y le quitaba fuerza al celular → cortes).
+// Al prender se enchufa enseguida; al apagar se espera a que baje el volumen, para que no haga "clic".
+function enchufar(nodo, destino, on, ya){
+  clearTimeout(nodo.jatT);
+  if(on){ if(nodo.jatOff){ nodo.connect(destino); nodo.jatOff = false; } return; }
+  const quitar = () => { if(!nodo.jatOff){ nodo.disconnect(destino); nodo.jatOff = true; } };
+  if(ya) quitar(); else nodo.jatT = setTimeout(quitar, 2000);
+}
 function armarAudio(){
   if(ctxA || audioRoto) return;
   let c = null; const fuentes = [];
   try{
-    c = new (window.AudioContext || window.webkitAudioContext)({latencyHint: 'playback'}); ctxBase = c;   // colchón grande: no se corta la voz
+    c = new (window.AudioContext || window.webkitAudioContext)({latencyHint: APP ? 0.17 : 'playback'}); ctxBase = c;   // colchón de 0,17 s: aguanta los tirones del Bluetooth
     const g = v => { const n = c.createGain(); n.gain.value = v; return n; };
     // Todo se arma primero; las canciones se conectan al final (si algo falla, el sonido no se pierde)
     const entrada = g(1); entrada.channelCountMode = 'explicit'; entrada.channelCount = 2; entrada.channelInterpretation = 'speakers'; // mono → a los 2 lados
@@ -880,6 +888,7 @@ function aplicarEstereo(ya = false, lento = false){
     falso = p.falso + (p.falsoMono - p.falso) * Math.max(0, Math.min(1, 1 - qLados / 0.2));
     falso *= Math.max(0, Math.min(1, (1 - qLados) / 0.5));   // canción ya separada del todo (un lado solo): no se le crea nada
   }
+  if(!lento) enchufar(gEfecto, gMusica, efecto, ya);
   const cambios = [[nAncho, ancho - 1], [nFalso, falso]];
   if(!lento) cambios.push([nNivel, p.salida], [gSeco, efecto ? 0 : 1], [gEfecto, efecto ? 1 : 0]);
   cambios.forEach(([n, v]) => { n.gain.cancelScheduledValues(t); n.gain.setTargetAtTime(v, t, k); });
@@ -1040,6 +1049,7 @@ function armar8D(c, fuente){
 function aplicar8D(ya = false){
   if(!ctxA || !ochoGira) return;
   const t = ctxA.currentTime, k = ya ? 0.001 : 0.25, on = ochoSeg > 0;
+  enchufar(ochoGira, post8, on, ya); enchufar(ochoEco, post8, on, ya);
   [[ochoSeco, on ? 0 : 1], [ochoGira, on ? 1 : 0], [ochoEco, on ? 0.3 : 0]]
     .forEach(([n, v]) => { n.gain.cancelScheduledValues(t); n.gain.setTargetAtTime(v, t, k); });
   if(on) [ochoOscX, ochoOscZ].forEach(o => { o.frequency.cancelScheduledValues(t); o.frequency.setTargetAtTime(1 / ochoSeg, t, 0.3); });
@@ -1072,6 +1082,7 @@ function aplicarEQ(ya = false){
   const sube = Math.max(0, ...eqVals) + (ochoSeg ? 2.5 : 0);   // lo que más se sube (y un margen si gira en 8D)…
   eqPre.gain.cancelScheduledValues(t); eqPre.gain.setTargetAtTime(Math.pow(10, -sube / 20), t, k);   // …se baja antes, para no saturar
   const activo = eqVals.some(v => v !== 0) || ochoSeg > 0;   // el 8D también pasa por el tope final
+  enchufar(eqCon, nFin, activo, ya);
   eqCon.gain.cancelScheduledValues(t); eqCon.gain.setTargetAtTime(activo ? 1 : 0, t, k);
   eqSin.gain.cancelScheduledValues(t); eqSin.gain.setTargetAtTime(activo ? 0 : 1, t, k);
 }
