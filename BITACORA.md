@@ -5,6 +5,24 @@ Antes de cada cambio se revisa esta bitácora y la lista [MEJORAS.md](MEJORAS.md
 
 ---
 
+## 23 dic 2026 — 🎵 Motor de música nativo (la canción se traba)
+**Reporte de Jorge:** la música se traba y no es continua; solo pasa con el Reproductor JAT, no con otras apps.
+
+**Encontrado:** las demás apps tocan con el motor nativo de Android; la pantalla principal tocaba dentro de la página web, con poca reserva de sonido. Además, entre canción y canción la app avisaba "pausa" y soltaba el permiso de seguir en segundo plano, y cada minuto se guardaba la lista entera mientras sonaba. (Causa más probable según el código; falta confirmarla en el celular.)
+
+**Checklist**
+- [x] Revisar MEJORAS.md y esta bitácora antes de cambiar.
+- [x] La música normal suena con el motor de Android (`MotorNativo.kt`): reserva de al menos 0,5 s; la página solo manda órdenes.
+- [x] Estéreo ampliado y ecualizador pasados al motor nativo (`Efectos.java`).
+- [x] El Mixer, el modo DJ y el 8D siguen en la página: al prenderlos la canción se pasa sola en el mismo segundo; al apagarlos, la próxima canción vuelve al motor nativo.
+- [x] Entre canciones ya no se avisa "pausa"; al pausar se espera 8 s antes de soltar el segundo plano.
+- [x] Mientras suena solo se guarda el segundo donde va; la lista entera, al pausar o cambiar de canción. El respaldo sigue igual.
+- [x] Si Android no puede abrir una canción, la toca la página.
+- [x] Pruebas duras: `pruebas/motor_nativo.py` (página real con Android simulado) y `pruebas/ProbarEfectos.java`.
+- [ ] Falta: probarlo en el celular y por Bluetooth en el carro (Jorge).
+
+---
+
 ## 21 dic 2026 — 🔵 Cortes de sonido por Bluetooth en el carro
 **Reporte de Jorge:** sin Android Auto (desinstalado), por Bluetooth el sonido del Reproductor JAT se va por lapsos.
 

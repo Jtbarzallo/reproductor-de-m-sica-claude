@@ -42,6 +42,11 @@ class MainActivity : Activity() {
         private var actual: WeakReference<MainActivity>? = null
 
         /** Ordenes desde la notificación o desde Android Auto. */
+        fun js(codigo: String) {
+            val a = actual?.get() ?: return
+            if (!a.cerrada) a.web.evaluateJavascript(codigo, null)
+        }
+
         fun orden(o: String) {
             val a = actual?.get() ?: return
             a.main.post { a.web.evaluateJavascript("window.appOrden && appOrden('$o')", null) }
@@ -49,6 +54,7 @@ class MainActivity : Activity() {
     }
 
     val main = Handler(Looper.getMainLooper())
+    private var cerrada = false
     lateinit var web: WebView
     private var elegirArchivo: ValueCallback<Array<Uri>>? = null
     private val REQ_ARCHIVO = 20
@@ -186,6 +192,8 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         if (actual?.get() === this) actual = null
+        cerrada = true
+        MotorNativo.soltar()
         WebService.detener(this)
         web.destroy()
         super.onDestroy()
@@ -272,6 +280,15 @@ class MainActivity : Activity() {
                 }
             } catch (e: Exception) {}
             return arr.toString()
+        }
+
+        /** Órdenes al motor de música nativo (cargar, tocar, pausa, ir, vol, vel, efectos, quitar). */
+        @JavascriptInterface
+        fun motor(j: String) {
+            main.post {
+                if (cerrada) return@post
+                try { MotorNativo.orden(this@MainActivity, j) } catch (e: Exception) { android.util.Log.w("ReproductorJAT", "motor", e) }
+            }
         }
 
         @JavascriptInterface

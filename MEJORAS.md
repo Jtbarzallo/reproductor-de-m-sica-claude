@@ -131,3 +131,5 @@
 - [x] 2026-11-30: pedido de Jorge: la firma JanOceans va dentro de una tarjeta blanca (letra oscura, "Jan" en verde), también en las apps de fondo oscuro.
 
 - [x] 2026-12-21: cortes por Bluetooth: efectos apagados no gastan, colchón de 0,17 s y avisos livianos a la radio (falta confirmar en el carro)
+- [x] 2026-12-23: motor de música nativo de Android en la pantalla principal para que no se trabe (falta confirmar en el celular)
+- [ ] Modo DJ y 8D también en el motor nativo (hoy siguen en la página)

@@ -651,10 +651,104 @@ function enAudios(ev, fn){ decks.forEach(d => d.addEventListener(ev, e => { if(d
 function otroDeck(){ return decks[0] === audio ? decks[1] : decks[0]; }
 const enPlato = [null, null];      // qué canción tiene cargada cada plato
 function ponerFuente(deck, blob, c = null){
+  if(nat.d === deck) natQuitar();
   const k = decks.indexOf(deck); enPlato[k] = c;
   if(urls[k]) URL.revokeObjectURL(urls[k]);
   urls[k] = URL.createObjectURL(blob); deck.src = urls[k];
 }
+/* ---------- Motor nativo (app Android) ----------
+   La música normal suena con el motor de Android, igual que en las demás apps: reserva de sonido grande y no depende
+   de la página. El plato sigue siendo el mismo <audio>: mientras está "nativo", sus órdenes van a Android.
+   El Mixer, el modo DJ y el 8D sí necesitan el sonido en la página: al prenderlos la canción se pasa sola (pasarAWeb). */
+const NATIVO = !!(window.AndroidJAT && window.AndroidJAT.motor);
+const nat = {d: null, c: null, n: 0, pos: 0, t: 0, dur: NaN, pausa: true, avanza: false, vel: 1, listo: false, fin: false};
+function natOrden(o, datos = {}){ try{ AndroidJAT.motor(JSON.stringify({o, ...datos})); }catch(e){} }
+function natPos(){
+  const p = nat.pos + (nat.avanza ? (performance.now() - nat.t) / 1000 * nat.vel : 0);
+  return nat.dur ? Math.min(p, nat.dur) : p;
+}
+function natFijar(pos){ nat.pos = pos; nat.t = performance.now(); }
+function quiereWeb(){ return !!(djSeg || ochoSeg || mesaAbierta || mixerAbierto); }
+if(NATIVO) decks.forEach(d => {
+  const P = HTMLMediaElement.prototype;
+  const prop = (k, lee, pone) => {
+    const o = Object.getOwnPropertyDescriptor(P, k);
+    Object.defineProperty(d, k, {configurable: true, get(){ return nat.d === d ? lee() : o.get.call(d); },
+      set(v){ if(nat.d === d && pone) pone(v); if(o.set && (nat.d !== d || k === 'volume')) o.set.call(d, v); }});
+  };
+  prop('currentTime', natPos, v => { natFijar(v); nat.fin = false; natOrden('ir', {pos: v}); setTimeout(() => { if(nat.d === d) d.dispatchEvent(new Event('seeked')); }, 0); });
+  prop('duration', () => nat.dur);
+  prop('paused', () => nat.pausa);
+  prop('ended', () => nat.fin);
+  prop('seeking', () => false);
+  prop('readyState', () => nat.listo ? 4 : 0);
+  prop('src', () => 'nativo:' + nat.c.mid, () => {});
+  prop('volume', () => +$('vol').value, v => natOrden('vol', {vol: +v}));
+  prop('playbackRate', () => nat.vel, v => { if(v === nat.vel) return; natFijar(natPos()); nat.vel = v; natOrden('vel', {vel: v}); d.dispatchEvent(new Event('ratechange')); });
+  d.play = () => {
+    if(nat.d !== d) return P.play.call(d);
+    if(nat.fin){ nat.fin = false; natFijar(0); }
+    natOrden('tocar');
+    if(nat.pausa){ nat.pausa = false; d.dispatchEvent(new Event('play')); }
+    return Promise.resolve();
+  };
+  d.pause = () => {
+    if(nat.d !== d) return P.pause.call(d);
+    natOrden('pausa'); natFijar(natPos()); nat.avanza = false;
+    if(!nat.pausa){ nat.pausa = true; d.dispatchEvent(new Event('pause')); }
+  };
+  d.removeAttribute = k => { if(k === 'src' && nat.d === d) natQuitar(); Element.prototype.removeAttribute.call(d, k); };
+});
+function natQuitar(){ if(!nat.d) return; nat.d = null; nat.c = null; nat.n++; nat.avanza = false; natOrden('quitar'); }
+function natEfectos(){
+  if(!nat.d) return;
+  const p = PRESETS[modoEst] || PRESETS.normal;
+  natOrden('efectos', {est: [p.ancho, p.tope, p.falso, p.falsoMono, p.salida], eq: eqVals});
+}
+function ponerNativo(d, c, pos){
+  const k = decks.indexOf(d); enPlato[k] = c;
+  if(nat.d !== d){                       // se suelta lo que tenía la página
+    HTMLMediaElement.prototype.pause.call(d); Element.prototype.removeAttribute.call(d, 'src');
+    if(urls[k]){ URL.revokeObjectURL(urls[k]); urls[k] = null; }
+  }
+  Object.assign(nat, {d, c, n: nat.n + 1, dur: NaN, pausa: true, avanza: false, vel: 1, listo: false, fin: false});
+  natFijar(pos || 0);
+  if(ctxA && ctxA.state === 'running') ctxA.suspend().catch(() => {});   // la página ya no calcula sonido
+  natEfectos();
+  natOrden('cargar', {n: nat.n, mid: +c.mid, pos: pos || 0, vol: +$('vol').value});
+}
+window.natEv = (ev, n, pos, dur, avanza) => {
+  if(!nat.d || n !== nat.n) return;      // aviso de una canción anterior
+  const d = nat.d, manda = e => d.dispatchEvent(new Event(e));
+  nat.avanza = avanza && !nat.pausa; natFijar(pos); if(dur) nat.dur = dur;
+  if(ev === 'lista'){ nat.listo = true; manda('loadedmetadata'); }
+  else if(ev === 'suena'){ if(nat.pausa){ nat.pausa = false; manda('play'); } }
+  else if(ev === 'pausa'){ nat.avanza = false; if(!nat.pausa){ nat.pausa = true; manda('pause'); } }
+  else if(ev === 'fin'){ if(nat.fin) return; nat.fin = true; nat.avanza = false; manda('ended'); }   // sin decir "pausa": sigue la próxima
+  else if(ev === 'error') pasarAWeb();   // Android no pudo abrirla: se intenta con la página
+  else manda('timeupdate');
+};
+let pasando = null;
+function pasarAWeb(){                     // la canción sigue en la página, en el mismo segundo
+  if(!nat.d) return Promise.resolve();
+  if(pasando) return pasando;
+  const {c, n} = nat;
+  return pasando = (async () => {
+    let b = null;
+    try{ b = await archivoDe(c); }catch(e){}
+    if(!nat.d || nat.n !== n) return;    // mientras tanto se cambió de canción
+    const d = nat.d, seguia = !nat.pausa, vel = nat.vel;
+    if(!b){ d.pause(); natQuitar(); $('sub').textContent = '⚠ No se pudo abrir esta canción'; return; }
+    armarAudio(); if(ctxA && ctxA.state !== 'running') ctxA.resume().catch(() => {});
+    const pos = natPos();
+    natQuitar(); ponerFuente(d, b, c); d.volume = +$('vol').value;
+    await new Promise(ok => { const t = setTimeout(ok, 3000); d.addEventListener('loadedmetadata', () => { clearTimeout(t); ok(); }, {once: true}); });
+    if(enPlato[decks.indexOf(d)] !== c || nat.d) return;
+    d.currentTime = pos; d.playbackRate = vel;
+    if(seguia) await d.play().catch(() => {}); else d.dispatchEvent(new Event('pause'));
+  })().finally(() => { pasando = null; });
+}
+function revisarMotor(){ if(nat.d && quiereWeb()) despertarAudio(); }
 let lista = [];          // {id, nombre, blob?}
 let actual = -1, aleatorio = false, repetir = false;
 let respaldoPend = null; // respaldo cargado esperando canciones
@@ -712,10 +806,19 @@ function estado(){
 const APP = !!window.AndroidJAT;   // dentro de la app Android
 let syncTimer = null;
 function guardarEstado(){
+  guardarPos();
   try{ localStorage.setItem('reproductorJAT_estado', JSON.stringify(estado())); }catch(e){}
   if(APP){ clearTimeout(syncTimer); syncTimer = setTimeout(() => { try{ AndroidJAT.sincronizar(JSON.stringify(estado())); }catch(e){} }, 3000); }
 }
-function leerEstado(){ try{ return JSON.parse(localStorage.getItem('reproductorJAT_estado')); }catch(e){ return null; } }
+// Mientras suena solo se anota en qué segundo va (unas pocas letras, no toda la lista)
+function guardarPos(){ try{ localStorage.setItem('reproductorJAT_pos', JSON.stringify({n: lista[actual]?.nombre || null, p: audio.currentTime || 0})); }catch(e){} }
+function leerEstado(){
+  try{
+    const e = JSON.parse(localStorage.getItem('reproductorJAT_estado')), q = JSON.parse(localStorage.getItem('reproductorJAT_pos') || 'null');
+    if(e && q && q.n === e.actual) e.posicion = q.p;
+    return e;
+  }catch(e){ return null; }
+}
 
 function aplicarEstado(e, conPos, soloLista = false){
   // soloLista: llegaron canciones nuevas → solo se acomoda el orden y sus datos; los ajustes actuales NO se tocan
@@ -866,7 +969,7 @@ function armarAudio(){
       const gn = g(d === audio ? 1 : 0); f.connect(bajo); bajo.connect(gp); gp.connect(gn); gn.connect(entrada); gd.push(gn); gb.push(bajo); gPlato.push(gp);
     });
     gDeck = gd; gBajo = gb; ctxA = c;
-    c.onstatechange = () => { if(c.state !== 'running' && !audio.paused) c.resume().catch(() => {}); };
+    c.onstatechange = () => { if(c.state !== 'running' && !audio.paused && !nat.d) c.resume().catch(() => {}); };
     aplicarEstereo(true); aplicar8D(true); aplicarEQ(true);
   }catch(e){
     audioRoto = (e && e.message) || 'error';
@@ -908,11 +1011,11 @@ function nuevaCancionEstereo(){ qLados = null; }             // al cambiar de ca
 function ponerEstereo(m, guardar = true){
   modoEst = PRESETS[m] ? m : 'normal';
   document.querySelectorAll('#est button').forEach(b => b.classList.toggle('on', b.dataset.m === modoEst));
-  aplicarEstereo();
+  aplicarEstereo(); natEfectos();
   pintarEstadoEstereo();
   if(guardar) guardarEstado();
 }
-function despertarAudio(){ armarAudio(); const c = ctxA || ctxBase; if(c && c.state !== 'running') c.resume().catch(() => {}); }
+function despertarAudio(){ if(nat.d){ if(quiereWeb()) pasarAWeb(); return; } armarAudio(); const c = ctxA || ctxBase; if(c && c.state !== 'running') c.resume().catch(() => {}); }
 document.querySelectorAll('#est button').forEach(b => b.onclick = () => { despertarAudio(); ponerEstereo(b.dataset.m); });
 decks.forEach(d => d.addEventListener('play', despertarAudio));
 
@@ -923,7 +1026,7 @@ function pintarEstadoEstereo(){
   const el = $('estEstado'); if(!el) return;
   if(audioRoto){ el.textContent = '⚠ Este celular no permitió activar el efecto (' + audioRoto + '). La música suena normal.'; return; }
   const nombre = {normal: 'Sonido original', amplio: '✔ Ampliado activo', maximo: '✔ Máximo activo', mono: '✔ Mono→Estéreo activo'}[modoEst];
-  el.textContent = nombre + (amplitudEst !== null ? ` · separación entre lados: ${amplitudEst}%` : (ctxA ? '' : ' · toca ▶ para medir'));
+  el.textContent = nombre + (amplitudEst !== null ? ` · separación entre lados: ${amplitudEst}%` : (ctxA || nat.d ? '' : ' · toca ▶ para medir'));
 }
 let ultimaMedida = null;
 function leerMedidor(){
@@ -957,7 +1060,7 @@ setInterval(() => {
 // --- Prueba: un pitido solo por la izquierda y luego solo por la derecha ---
 $('bProbar').onclick = async () => {
   if(probando) return;
-  despertarAudio();
+  despertarAudio(); if(nat.d){ armarAudio(); if(ctxA) ctxA.resume().catch(() => {}); natOrden('vol', {vol: 0.08}); }
   const el = $('estEstado');
   if(!ctxA){ el.textContent = '⚠ No se pudo iniciar el audio en este celular.'; return; }
   probando = true; $('bProbar').disabled = true;
@@ -976,7 +1079,7 @@ $('bProbar').onclick = async () => {
   await espera(1400);
   el.textContent = 'Ahora debe sonar SOLO por la DERECHA ▶▶';
   await espera(1300);
-  gMusica.gain.setTargetAtTime(1, ctxA.currentTime, 0.05);
+  gMusica.gain.setTargetAtTime(1, ctxA.currentTime, 0.05); if(nat.d){ natOrden('vol', {vol: +$('vol').value}); ctxA.suspend().catch(() => {}); }
   try{ mgP.disconnect(); }catch(e){}
   el.textContent = 'Si los dos pitidos sonaron en el mismo lugar, tu parlante o audífono está en mono y ningún efecto estéreo se puede notar ahí.';
   await espera(6000);
@@ -1057,7 +1160,7 @@ function aplicar8D(ya = false){
 function poner8D(seg, guardar = true){
   ochoSeg = [0, 14, 9, 5].includes(+seg) ? +seg : 0;
   document.querySelectorAll('#ochoChips button').forEach(b => b.classList.toggle('on', +b.dataset.s === ochoSeg));
-  aplicar8D(); aplicarEQ();
+  aplicar8D(); aplicarEQ(); revisarMotor();
   if(guardar) guardarEstado();
 }
 document.querySelectorAll('#ochoChips button').forEach(b => b.onclick = () => { despertarAudio(); poner8D(+b.dataset.s); });
@@ -1091,7 +1194,7 @@ function ponerEQ(vals, guardar = true){
   document.querySelectorAll('#eq input').forEach((el, i) => { el.value = eqVals[i]; el.nextElementSibling.textContent = (eqVals[i] > 0 ? '+' : '') + eqVals[i]; });
   const igual = Object.keys(EQ_PRESETS).find(n => EQ_PRESETS[n].every((v, i) => v === eqVals[i]));
   document.querySelectorAll('#eqChips button').forEach(b => b.classList.toggle('on', b.textContent === igual));
-  aplicarEQ();
+  aplicarEQ(); natEfectos();
   if(guardar) guardarEstado();
 }
 EQ_BANDAS.forEach((b, i) => {
@@ -1120,7 +1223,7 @@ let djSeg = 0, mezclando = false, timerMezcla = null, proxima = null, rampaVel =
 const DJV = 2;                 // versión del análisis (si cambia, se vuelven a analizar las canciones)
 const BAJO_FUERA = -26;        // dB: bajos "apagados" del plato que no lleva el golpe
 function ponerDJ(seg, guardar = true){
-  djSeg = seg;
+  djSeg = seg; revisarMotor();
   document.querySelectorAll('#djChips button').forEach(b => b.classList.toggle('on', +b.dataset.s === seg));
   if(seg && actual >= 0 && lista[actual]){
     const c = lista[actual];
@@ -1307,6 +1410,7 @@ function planSync(cv, cn, viejo){
 
 async function mezclarA(i, seg, auto = false){
   if(mezclando || i < 0 || !lista[i]) return;
+  if(nat.d) await pasarAWeb();
   armarAudio(); if(!ctxA){ cargar(i); return; }
   const c = lista[i], cv = lista[actual];
   mezclando = true;
@@ -1709,8 +1813,9 @@ async function cargar(i, reproducir=true, desde=0){
   if(i < 0 || i >= lista.length) return;
   actual = i;
   const c = lista[i];
+  const nativo = NATIVO && c.mid && !quiereWeb();   // Android la abre directo
   let b;
-  try{ b = await archivoDe(c); }
+  try{ if(!nativo) b = await archivoDe(c); }
   catch(e){
     mostrarActual(); pintarLista();
     $('sub').textContent = c.deCarpeta ? '⚠ Toca "Conectar mi carpeta" para escuchar' : '⚠ No se pudo abrir esta canción';
@@ -1721,9 +1826,10 @@ async function cargar(i, reproducir=true, desde=0){
   if(actual !== i) return;
   cancelarMezcla();
   nuevaCancionEstereo();
-  ponerFuente(audio, b, c);
+  if(nativo){ ponerNativo(audio, c, desde); if(reproducir) audio.play(); }   // suena ya: para Android nunca hubo pausa entre canciones
+  else { natQuitar(); ponerFuente(audio, b, c); }
   if(!desde && djSeg && c.ini > 0.3) desde = c.ini;   // modo DJ: salta el silencio del inicio
-  if(desde){ const d = audio; d.addEventListener('loadedmetadata', () => { d.currentTime = desde; }, {once:true}); }
+  if(desde && !nativo){ const d = audio; d.addEventListener('loadedmetadata', () => { d.currentTime = desde; }, {once:true}); }
   if(djSeg) prepararBordes(c);
   mostrarActual();
   if(flotAbierto()) cargarLetra();
@@ -1808,9 +1914,9 @@ enAudios('timeupdate', () => {
   if(!arrastrando) $('barra').value = audio.currentTime;
   $('tAct').textContent = fmt(audio.currentTime);
   $('miniProg').style.width = (audio.duration ? 100 * audio.currentTime / audio.duration : 0) + '%';
-  // cada 5 s solo se avisa la posición (liviano); guardar TODO (lista entera + respaldo) pesa y cortaba el sonido: cada 60 s
+  // cada 5 s solo se avisa la posición (liviano); guardar TODO (lista entera + respaldo) se hace al pausar o cambiar de canción
   if(Date.now() - ultimoAviso > 5000){ ultimoAviso = Date.now(); avisarApp(); }
-  if(Date.now() - ultimoGuardado > 60000){ ultimoGuardado = Date.now(); guardarEstado(); }
+  if(Date.now() - ultimoGuardado > 60000){ ultimoGuardado = Date.now(); guardarPos(); }
 });
 let arrastrando = false;
 $('barra').addEventListener('input', () => { arrastrando = true; $('tAct').textContent = fmt($('barra').value); });
@@ -3502,7 +3608,7 @@ function revisarLoop(){
     if(d.currentTime >= lp.fin) d.currentTime = lp.ini + (d.currentTime - lp.fin);
   }
 }
-setInterval(revisarLoop, 25);
+setInterval(() => { if(mixerAbierto) revisarLoop(); }, 25);
 function ponerLoop(k, n){
   const c = enPlato[k], d = decks[k];
   if(!n || !c){ mxLoops[k] = null; pintarBotonesPlato(k); return; }
@@ -3566,7 +3672,7 @@ let mxXfArr = false;
 function abrirMixer(){
   if(actual < 0) return toast('Primero elige una canción');
   despertarAudio();
-  mixerAbierto = true; mxPintado = [undefined, undefined];
+  mixerAbierto = true; mxPintado = [undefined, undefined]; revisarMotor();
   if(!mesaAbierta){ abrirMesa(true); mxAbrioMesa = true; } else mxAbrioMesa = false;
   const kP = decks.indexOf(audio), kO = 1 - kP;
   if(!enPlato[kP] && audio.src) enPlato[kP] = lista[actual];

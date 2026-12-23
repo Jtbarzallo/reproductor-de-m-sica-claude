@@ -143,6 +143,10 @@ class WebService : Service() {
         } catch (e: Exception) {}
     }
 
+    private val soltar = Runnable {
+        if (!sonando) { mantenerDespierto(false); stopForeground(STOP_FOREGROUND_DETACH) }
+    }
+
     // Lo último que se mandó: solo se vuelve a mandar lo que de verdad cambió
     private var mdHecho: List<Any?>? = null
     private var notaHecha: List<Any?>? = null
@@ -190,6 +194,7 @@ class WebService : Service() {
     fun apagarSesion() { try { sesion?.isActive = false } catch (e: Exception) {} }
 
     override fun onDestroy() {
+        main.removeCallbacks(soltar)
         mantenerDespierto(false)
         try { sesion?.isActive = false; sesion?.release() } catch (e: Exception) {}
         sesion = null
@@ -242,7 +247,7 @@ class WebService : Service() {
     }
 
     fun mostrar() {
-        mantenerDespierto(sonando)
+        if (sonando) mantenerDespierto(true)
         publicarSesion()
         val clave = listOf(titulo, sonando, arte)
         if (clave == notaHecha) return      // la línea de la letra o la posición no rehacen la notificación
@@ -276,9 +281,9 @@ class WebService : Service() {
         } catch (e: Exception) {
             getSystemService(NotificationManager::class.java).notify(ID, n)
         }
-        if (!sonando) {
-            // en pausa: se puede quitar deslizando, y Android puede cerrar el servicio
-            stopForeground(STOP_FOREGROUND_DETACH)
-        }
+        // en pausa: se puede quitar deslizando, y Android puede cerrar el servicio. Se espera un poco: entre canción y
+        // canción hay una "pausa" cortita, y si se suelta ahí Android ya no deja volver con la pantalla apagada
+        main.removeCallbacks(soltar)
+        if (!sonando) main.postDelayed(soltar, 8000)
     }
 }
