@@ -13,6 +13,7 @@ FALSO = """(() => { const S = window.SIM = {log:[], est:[], pos:0, on:false, n:0
  window.AndroidJAT = { canciones: () => JSON.stringify([1,2,3].map(i => ({id:i, ruta:'Music/c'+i+'.wav'}))), pendiente: () => '', letraCarro: () => false,
   estadoJSON: j => S.est.push(JSON.parse(j).s), sincronizar(){}, portada(){}, colorBarra(){}, ponerTema(){}, salidaAudio: () => '{"tipo":"celular","nombre":"x"}', pedirPermiso(){}, 
   motor: j => { const o = JSON.parse(j); S.log.push(o);
+   if(o.o === 'cruzar'){ S.n = o.n; S.mid = o.mid; S.pos = o.pos; S.on = true; S.cargado = false; setTimeout(() => { if(S.n !== o.n) return; if(S.malo === o.mid) return ev('error'); S.cargado = true; ev('lista'); }, 40); }
    if(o.o === 'cargar'){ S.on = false; S.n = o.n; S.mid = o.mid; S.pos = o.pos; S.cargado = false; setTimeout(() => { if(S.n !== o.n) return; if(S.malo === o.mid) return ev('error'); S.cargado = true; ev('lista'); }, 40); }
    if(o.o === 'tocar'){ S.on = true; ev('suena'); } if(o.o === 'pausa'){ S.on = false; ev('pausa'); }
    if(o.o === 'ir') S.pos = o.pos; if(o.o === 'quitar'){ S.on = false; S.n = -1; } } }; })()"""
@@ -44,14 +45,19 @@ with sync_playwright() as p:
     ok(J('SIM.est.every(x => x)'), 'Android nunca ve una pausa entre canciones')
     for _ in range(12): J('siguiente(false)'); pg.wait_for_timeout(15)
     pg.wait_for_timeout(500); ok(J('SIM.on && SIM.mid === lista[actual].mid && !audio.paused'), '12 cambios rápidos: suena la que dice la pantalla')
-    J('audio.currentTime = 4'); J('poner8D(9)'); pg.wait_for_timeout(1500)
-    ok(J('!nat.d && !SIM.on && !audio.paused && audio.currentTime > 4.5 && audio.currentTime < 7') and sum(J(real)) == 1, '8D: la canción pasa a la página en el mismo segundo')
-    J('poner8D(0)'); J('siguiente(false)'); pg.wait_for_timeout(500); ok(J('!!nat.d && SIM.on') and not any(J(real)), 'sin 8D vuelve a Android')
-    ok(J('ctxA.state') == 'suspended', 'el sonido de la página se duerme')
+    J('audio.currentTime = 4'); J('poner8D(9)'); pg.wait_for_timeout(400)
+    ok(J("!!nat.d && SIM.on && SIM.log.filter(o => o.o==='efectos').pop().ocho === 9") and not any(J(real)), '8D suena en Android')
     J('abrirMixer()'); pg.wait_for_timeout(2000); ok(J('!nat.d && !SIM.on && !audio.paused && enPlato[0] && enPlato[1] && enPlato[0] !== enPlato[1]'), 'Mixer con sus dos platos')
     J('playPlato(1 - decks.indexOf(audio))'); pg.wait_for_timeout(500); ok(sum(J(real)) == 2 and not J('SIM.on'), 'los dos platos suenan')
     J('cerrarMixer()'); pg.wait_for_timeout(2200); J('siguiente(false)'); pg.wait_for_timeout(500); ok(J('!!nat.d && SIM.on') and not any(J(real)), 'al cerrar el Mixer la próxima vuelve a Android')
-    J('ponerDJ(4)'); pg.wait_for_timeout(1200); a = J('actual'); J('siguiente(false)'); pg.wait_for_timeout(6000); ok(J('!nat.d && !SIM.on && !audio.paused') and J('actual') != a, 'modo DJ mezcla como antes')
+    J('ponerDJ(4)'); a = J('actual'); J('SIM.est.length = 0'); J('siguiente(false)'); pg.wait_for_timeout(500)
+    ok(J("nat.d && SIM.on && SIM.log.filter(o => 'cargar cruzar'.includes(o.o)).pop().o === 'cruzar' && SIM.mid === lista[actual].mid") and J('actual') != a and not any(J(real)), 'modo DJ: Android mezcla a mano')
+    a = J('actual'); J('audio.currentTime = 7.4'); pg.wait_for_timeout(700); ok(J('actual') != a and J('SIM.on && audio.currentTime < 2 && SIM.est.every(x => x)'), 'modo DJ: mezcla sola antes de que termine, sin pausa')
+    for _ in range(12): J('siguiente(false)'); pg.wait_for_timeout(15)
+    pg.wait_for_timeout(400); ok(J('SIM.on && SIM.mid === lista[actual].mid && !audio.paused'), '12 mezclas rápidas: suena la que dice la pantalla')
+    J('guardarEstado()'); pg.reload(); pg.wait_for_timeout(2000); J('siguiente(false)'); pg.wait_for_timeout(600)
+    ok(J('djSeg === 4 && ochoSeg === 9 && !!nat.d && SIM.on') and not any(J(real)), 'LA FALLA DE JORGE: al reabrir con DJ y 8D guardados sigue en Android')
+    J('abrirMixer()'); pg.wait_for_timeout(1500); J('cerrarMixer()'); pg.wait_for_timeout(2200); J('siguiente(false)'); pg.wait_for_timeout(600); ok(J('!!nat.d && SIM.on') and not any(J(real)), 'Mixer con DJ prendido: después vuelve a Android'); J('poner8D(0)')
     J('ponerDJ(0)'); J('SIM.malo = 2; cargar(lista.findIndex(c => c.mid === 2))'); pg.wait_for_timeout(1500); ok(J('!nat.d && !audio.paused && audio.currentTime > .2'), 'si Android no puede abrirla, la toca la página')
     J('SIM.malo = 0; cargar(0)'); pg.wait_for_timeout(1500); J('guardarPos()'); q = J('leerEstado().posicion'); ok(q > .8, 'guarda el segundo donde va')
     ok(not errs, f'sin errores {errs}')

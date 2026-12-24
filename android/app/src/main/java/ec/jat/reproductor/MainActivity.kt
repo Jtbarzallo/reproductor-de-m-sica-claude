@@ -291,6 +291,19 @@ class MainActivity : Activity() {
             }
         }
 
+        /** Diario de cortes de sonido: anotar algo / copiarlo para mandarlo. */
+        @JavascriptInterface
+        fun anotar(t: String) = Diario.anotar(this@MainActivity, t)
+
+        @JavascriptInterface
+        fun copiarDiario() {
+            main.post {
+                (getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager)
+                    .setPrimaryClip(android.content.ClipData.newPlainText("Diagnóstico", Diario.texto(this@MainActivity)))
+                Toast.makeText(this@MainActivity, "✔ Diagnóstico copiado: pégalo en el chat", Toast.LENGTH_LONG).show()
+            }
+        }
+
         @JavascriptInterface
         fun pedirPermiso() { main.post { pedirPermisos() } }
 

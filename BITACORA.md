@@ -5,6 +5,24 @@ Antes de cada cambio se revisa esta bitácora y la lista [MEJORAS.md](MEJORAS.md
 
 ---
 
+## 23 dic 2026 (noche) — 🔁 Recién instalada va bien y después se traba
+**Reporte de Jorge:** sigue el corte (6 o 7 arreglos); recién instalada funciona bien y después vuelve a fallar.
+
+**Encontrado (reproducido):** con el modo DJ o el 8D prendidos la música volvía al motor viejo de la página. Esos ajustes quedan guardados, así que desde ese día fallaba siempre, aun al reabrir. Además, elegir un grupo "para mezclar" en la lista prende el modo DJ solo. Al reinstalar se borran los ajustes y por eso volvía a ir bien.
+
+**Checklist**
+- [x] Reproducir la falla antes de corregir (página real con Android simulado).
+- [x] Modo DJ en Android (`MotorNativo.cruzar`): dos motores, una sube y la otra baja. Ya no se analiza nada mientras suena.
+- [x] 8D en Android (`Ocho.java`).
+- [x] REGLA: ningún ajuste guardado puede sacar la música de Android; solo el Mixer, mientras está abierto.
+- [x] Reserva de 0,5 a 1 s también en el motor del carro.
+- [x] Diario de cortes reales (`Diario.kt`) y botón 🩺 Copiar diagnóstico de sonido.
+- [x] Pruebas duras: `motor_nativo.py` (con la falla de Jorge) y `ProbarEfectos.java`.
+- Cambio a saber: el modo DJ automático hace fundido, ya no une los golpes (eso queda en el Mixer).
+- [ ] Falta: probarlo en el celular y el carro (Jorge).
+
+---
+
 ## 23 dic 2026 — 🎵 Motor de música nativo (la canción se traba)
 **Reporte de Jorge:** la música se traba y no es continua; solo pasa con el Reproductor JAT, no con otras apps.
 

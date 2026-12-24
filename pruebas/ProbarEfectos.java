@@ -32,6 +32,26 @@ public class ProbarEfectos {
             E = new float[]{0, 0, 0, 0, 7};
             g = pasar(N, E, onda(10500, .1, .1, sr), sr)[0] / pasar(N, E, onda(200, .1, .1, sr), sr)[0]; ok(20 * Math.log10(g) > 5, sr + " agudos +7: " + 20 * Math.log10(g));
         }
+        // 8D: gira, graves al centro, nivel parecido y no revienta
+        for (int sr : new int[]{22050, 44100, 48000}) {
+            Efectos e = new Efectos(); e.frecuencia(sr); e.poner(N, P); e.ocho(5); ok(e.activo(), sr + " 8D prendido");
+            java.util.Random az = new java.util.Random(1); float[] z = new float[sr * 2 * 10];
+            for (int i = 0; i < z.length; i += 2) z[i] = z[i + 1] = (float) (az.nextGaussian() * .12);
+            double ent = 0, sal = 0, pico = 0, mx = 0, mn = 9; for (float v : z) ent += v * v;
+            for (int i = 0; i < z.length; i += sr / 10 * 2) {
+                float[] b = java.util.Arrays.copyOfRange(z, i, Math.min(z.length, i + sr / 10 * 2)); e.procesar(b, b.length);
+                double l = 0, r = 0; for (int k = 0; k + 1 < b.length; k += 2) { l += b[k] * b[k]; r += b[k + 1] * b[k + 1]; pico = Math.max(pico, Math.abs(b[k])); }
+                if (Double.isNaN(l + r)) throw new Error("NaN"); sal += l + r; if (i > sr) { mx = Math.max(mx, r / l); mn = Math.min(mn, r / l); }
+            }
+            double dB = 10 * Math.log10(sal / ent); ok(mx > 3 && mn < .34, sr + " 8D gira: " + 10 * Math.log10(mx) + " / " + 10 * Math.log10(mn) + " dB");
+            ok(Math.abs(dB) < 5 && pico <= .91, sr + " 8D nivel " + dB + " dB, pico " + pico);
+            float[] g = onda(45, .4, .4, sr); e.ocho(0); e.ocho(5); e.procesar(g, g.length); double l = 0, r = 0;
+            for (int i = 0; i + 1 < g.length; i += 2) { l += g[i] * g[i]; r += g[i + 1] * g[i + 1]; } ok(Math.abs(l / r - 1) < .1, sr + " 8D graves al centro");
+            e.ocho(0); ok(!e.activo(), sr + " 8D apagado no calcula");
+        }
+        float[] q = new float[44100 * 2 * 60]; for (int i = 0; i < q.length; i++) q[i] = (float) Math.sin(i * .05) * .3f;
+        Efectos e8 = new Efectos(); e8.frecuencia(44100); e8.poner(MAX, P); e8.ocho(9); long t8 = System.nanoTime(); e8.procesar(q, q.length);
+        System.out.println("60 s con 8D: " + (System.nanoTime() - t8) / 1000000 + " ms");
         float[] x = onda(440, .5, .3, 44100), y = new float[44100 * 2 * 60]; for (int i = 0; i < y.length; i++) y[i] = x[i % x.length];
         long t = System.nanoTime(); pasar(MAX, new float[]{5, 2, -2, 3, 5}, y, 44100);
         System.out.println("60 s de música con todo prendido: " + (System.nanoTime() - t) / 1000000 + " ms");

@@ -9,6 +9,9 @@ public final class Efectos {
     private float[] eq = new float[5];
     private volatile boolean cambio = true;
     private boolean conEst, conEq;
+    private float vuelta = 0;          // 8D: segundos por vuelta (0 = apagado)
+    private final Ocho ocho = new Ocho();
+    private boolean con8 = false;
 
     private int sr = 0;
     private final Filtro hpS = new Filtro(), hpM = new Filtro();
@@ -25,11 +28,13 @@ public final class Efectos {
         eq = ecu.clone(); cambio = true;
     }
 
-    public synchronized void frecuencia(int hz) { sr = hz; cambio = true; limpiar(); }
+    public synchronized void ocho(float seg) { if (seg > 0 && vuelta == 0) con8 = false; vuelta = seg; cambio = true; }
+
+    public synchronized void frecuencia(int hz) { sr = hz; cambio = true; con8 = false; limpiar(); }
 
     /** Canción nueva o salto: se olvida lo anterior. */
     public synchronized void limpiar() {
-        java.util.Arrays.fill(linea, 0); eM = eS = 0; nivel = 1; hpS.cero(); hpM.cero();
+        java.util.Arrays.fill(linea, 0); eM = eS = 0; nivel = 1; hpS.cero(); hpM.cero(); con8 = false;
         for (Filtro[] f : fEq) for (Filtro x : f) x.cero();
     }
 
@@ -38,7 +43,7 @@ public final class Efectos {
         conEst = ancho != 1 || falso != 0 || falsoMono != 0;
         conEq = false; float max = 0;
         for (float v : eq) { if (v != 0) conEq = true; max = Math.max(max, v); }
-        pre = (float) Math.pow(10, -max / 20);
+        pre = (float) Math.pow(10, -(max + (vuelta > 0 ? 2.5f : 0)) / 20);
         d1 = (int) (sr * 0.011f); d2 = (int) (sr * 0.019f);
         if (linea.length != d2 + 1) { linea = new float[d2 + 1]; pos = 0; }
         hpS.pasaAltos(sr, 120, 0.7); hpM.pasaAltos(sr, 380, 0.7);
@@ -51,7 +56,7 @@ public final class Efectos {
     }
 
     /** ¿Hay algo que calcular? Si no, el sonido pasa intacto. */
-    public synchronized boolean activo() { if (cambio && sr > 0) preparar(); return conEst || conEq; }
+    public synchronized boolean activo() { if (cambio && sr > 0) preparar(); return conEst || conEq || vuelta > 0; }
 
     /** lr = izquierda, derecha, izquierda… entre -1 y 1. */
     public synchronized void procesar(float[] lr, int n) {
@@ -81,10 +86,11 @@ public final class Efectos {
                 lr[i] = (m + t) * salida; lr[i + 1] = (m - t) * salida;
             }
         }
+        if (vuelta > 0) { if (!con8) { ocho.frecuencia(sr); con8 = true; } ocho.procesar(lr, n, vuelta); }
         for (int i = 0; i + 1 < n; i += 2) {
             float l = lr[i], r = lr[i + 1];
+            l *= pre; r *= pre;
             if (conEq) {
-                l *= pre; r *= pre;
                 for (int k = 0; k < 5; k++) if (eq[k] != 0) { l = fEq[0][k].paso(l); r = fEq[1][k].paso(r); }
             }
             float pico = Math.max(Math.abs(l), Math.abs(r)), quiero = pico > 0.9f ? 0.9f / pico : 1;
@@ -95,7 +101,7 @@ public final class Efectos {
 
     private static float lim(float v) { return Math.max(0, Math.min(1, v)); }
 
-    private static final class Filtro {
+    static final class Filtro {
         private double b0 = 1, b1, b2, a1, a2, z1, z2;
         void cero() { z1 = z2 = 0; }
         float paso(float x) {
@@ -107,6 +113,11 @@ public final class Efectos {
         void pasaAltos(int sr, double hz, double q) {
             double w = 2 * Math.PI * hz / sr, c = Math.cos(w), al = Math.sin(w) / (2 * q);
             poner((1 + c) / 2, -(1 + c), (1 + c) / 2, 1 + al, -2 * c, 1 - al);
+        }
+        /** Pasa bajos o pasa altos. */
+        void paso(int sr, double hz, double q, boolean altos) {
+            double w = 2 * Math.PI * hz / sr, c = Math.cos(w), al = Math.sin(w) / (2 * q), s = altos ? 1 + c : 1 - c;
+            poner(s / 2, altos ? -s : s, s / 2, 1 + al, -2 * c, 1 - al);
         }
         void campana(int sr, double hz, double q, double db) {
             double A = Math.pow(10, db / 40), w = 2 * Math.PI * hz / sr, c = Math.cos(w), al = Math.sin(w) / (2 * q);

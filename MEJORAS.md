@@ -132,4 +132,5 @@
 
 - [x] 2026-12-21: cortes por Bluetooth: efectos apagados no gastan, colchón de 0,17 s y avisos livianos a la radio (falta confirmar en el carro)
 - [x] 2026-12-23: motor de música nativo de Android en la pantalla principal para que no se trabe (falta confirmar en el celular)
-- [ ] Modo DJ y 8D también en el motor nativo (hoy siguen en la página)
+- [x] 2026-12-23 (noche): modo DJ y 8D en el motor nativo: eran la causa de que se trabara "después de un tiempo" (ajuste guardado) + 🩺 diagnóstico de cortes (falta confirmar en el celular)
+- [ ] Modo DJ nativo: volver a unir los golpes de las dos canciones

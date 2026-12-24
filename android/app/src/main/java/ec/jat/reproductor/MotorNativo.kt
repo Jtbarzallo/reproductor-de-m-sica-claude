@@ -4,6 +4,7 @@ import android.content.ContentUris
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.provider.MediaStore
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
@@ -31,12 +32,16 @@ import java.nio.ByteBuffer
  */
 object MotorNativo {
     private val main = Handler(Looper.getMainLooper())
-    private val efectos = Efectos()
-    private var player: ExoPlayer? = null
+    private var player: ExoPlayer? = null       // el que suena
+    private var sale: ExoPlayer? = null         // modo DJ: la canción que se va, bajando poco a poco
+    private var vol = 1f
+    private var orEst = floatArrayOf(1f, 1f, 0f, 0f, 1f); private var orEq = FloatArray(5); private var or8 = 0f
+    private val efectosDe = HashMap<ExoPlayer, Efectos>()
+    private val MUSICA = AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build()
     private var num = 0              // número de carga: la página ignora avisos de una canción anterior
     private var avisada = false      // ya se dijo que la canción cargó
 
-    private class Proceso : BaseAudioProcessor() {
+    private class Proceso(private val efectos: Efectos) : BaseAudioProcessor() {
         private var canales = 2
         private var buf = FloatArray(0)
         override fun onConfigure(f: AudioProcessor.AudioFormat): AudioProcessor.AudioFormat {
@@ -67,11 +72,16 @@ object MotorNativo {
 
     private fun crear(ctx: Context): ExoPlayer {
         player?.let { return it }
+        return nuevo(ctx, true).also { player = it }
+    }
+
+    private fun nuevo(ctx: Context, foco: Boolean): ExoPlayer {
         val app = ctx.applicationContext
+        val efectos = Efectos().apply { poner(orEst, orEq); ocho(or8) }
         val fabrica = object : DefaultRenderersFactory(app) {
             override fun buildAudioSink(c: Context, flotante: Boolean, params: Boolean): AudioSink =
                 DefaultAudioSink.Builder(c)
-                    .setAudioProcessors(arrayOf(Proceso()))
+                    .setAudioProcessors(arrayOf(Proceso(efectos)))
                     .setEnableFloatOutput(false)
                     .setEnableAudioTrackPlaybackParams(params)
                     .setAudioTrackBufferSizeProvider(
@@ -82,32 +92,77 @@ object MotorNativo {
         }
         val p = ExoPlayer.Builder(app, fabrica)
             .setMediaSourceFactory(DefaultMediaSourceFactory(app, DefaultExtractorsFactory().setConstantBitrateSeekingEnabled(true)))
-            .setAudioAttributes(
-                AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build(), true
-            )
+            .setAudioAttributes(MUSICA, foco)
             .setHandleAudioBecomingNoisy(true)
             .setWakeMode(C.WAKE_MODE_LOCAL)
             .build()
         p.addListener(object : Player.Listener {
             override fun onPlaybackStateChanged(estado: Int) {
+                if (p !== player) return            // la canción que se va ya no avisa
                 if (estado == Player.STATE_READY && !avisada) { avisada = true; avisar("lista") }
                 else if (estado == Player.STATE_ENDED) avisar("fin")
                 else avisar("pos")
             }
-            override fun onPlayWhenReadyChanged(si: Boolean, razon: Int) = avisar(if (si) "suena" else "pausa")
+            override fun onPlayWhenReadyChanged(si: Boolean, razon: Int) {
+                if (p !== player) return
+                if (!si) main.post { if (player?.playWhenReady == false) finFundido() }   // llamada o audífonos fuera: se callan las dos
+                avisar(if (si) "suena" else "pausa")
+            }
             override fun onIsPlayingChanged(si: Boolean) {
+                if (p !== player) return
                 avisar("pos")
                 main.removeCallbacks(reloj)
                 if (si) main.postDelayed(reloj, 250)
             }
             override fun onPlayerError(e: PlaybackException) {
+                if (p !== player) return
                 android.util.Log.w("ReproductorJAT", "Motor nativo: ${e.errorCodeName}", e)
                 avisar("error")
             }
         })
-        player = p
+        efectosDe[p] = efectos
+        Diario.vigilar(app, p, "nativo")
         return p
     }
+
+    // ---- Modo DJ: la nueva SUBE mientras la que termina BAJA, cada una con su propio motor
+    private var largo = 0L
+    private var t0 = 0L
+    private val fundido = object : Runnable {
+        override fun run() {
+            val n = player; val v = sale
+            if (n == null || v == null) return
+            if (t0 == 0L && n.isPlaying) t0 = SystemClock.elapsedRealtime()      // empieza cuando la nueva ya suena
+            val x = if (t0 == 0L) 0f else ((SystemClock.elapsedRealtime() - t0).toFloat() / largo).coerceIn(0f, 1f)
+            n.volume = vol * Math.sin(x * Math.PI / 2).toFloat()
+            v.volume = vol * Math.cos(x * Math.PI / 2).toFloat()
+            if (x >= 1f) finFundido() else main.postDelayed(this, 40)
+        }
+    }
+
+    private fun finFundido() {
+        main.removeCallbacks(fundido)
+        sale?.let { efectosDe.remove(it); it.release() }
+        sale = null
+        player?.volume = vol
+    }
+
+    private fun cruzar(ctx: Context, o: JSONObject) {
+        finFundido()
+        val v = crear(ctx)
+        v.setAudioAttributes(MUSICA, false)        // el permiso de sonar pasa a la nueva sin callar a la que se va
+        val n = nuevo(ctx, true)
+        sale = v; player = n
+        num = o.getInt("n"); avisada = false
+        largo = (o.getDouble("seg") * 1000).toLong().coerceAtLeast(500); t0 = 0L
+        n.volume = 0f
+        n.setMediaItem(cancion(o), (o.optDouble("pos", 0.0) * 1000).toLong())
+        n.prepare(); n.play()
+        main.post(fundido)
+    }
+
+    private fun cancion(o: JSONObject) =
+        MediaItem.fromUri(ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, o.getLong("mid")))
 
     private val reloj = object : Runnable {
         override fun run() {
@@ -127,14 +182,15 @@ object MotorNativo {
     fun orden(ctx: Context, j: String) {
         val o = JSONObject(j)
         when (o.getString("o")) {
+            "cruzar" -> cruzar(ctx, o)
             "cargar" -> {
+                finFundido()
                 val p = crear(ctx)
                 p.playWhenReady = false; p.stop()
                 num = o.getInt("n"); avisada = false
                 p.playbackParameters = PlaybackParameters(1f)
-                p.volume = o.optDouble("vol", 1.0).toFloat()
-                val uri = ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, o.getLong("mid"))
-                p.setMediaItem(MediaItem.fromUri(uri), (o.optDouble("pos", 0.0) * 1000).toLong())
+                vol = o.optDouble("vol", 1.0).toFloat(); p.volume = vol
+                p.setMediaItem(cancion(o), (o.optDouble("pos", 0.0) * 1000).toLong())
                 p.prepare()
             }
             "tocar" -> player?.let {
@@ -142,17 +198,18 @@ object MotorNativo {
                 if (it.playbackState == Player.STATE_ENDED) it.seekTo(0)
                 it.play()
             }
-            "pausa" -> player?.pause()
-            "ir" -> player?.seekTo((o.getDouble("pos") * 1000).toLong())
-            "vol" -> player?.volume = o.getDouble("vol").toFloat()
+            "pausa" -> { finFundido(); player?.pause() }
+            "ir" -> { finFundido(); player?.seekTo((o.getDouble("pos") * 1000).toLong()) }
+            "vol" -> { vol = o.getDouble("vol").toFloat(); if (sale == null) player?.volume = vol }
             "vel" -> player?.playbackParameters = PlaybackParameters(o.getDouble("vel").toFloat().coerceIn(0.25f, 4f))
-            "quitar" -> player?.let { num = -1; it.playWhenReady = false; it.stop(); it.clearMediaItems() }
+            "quitar" -> player?.let { finFundido(); num = -1; it.playWhenReady = false; it.stop(); it.clearMediaItems() }
             "efectos" -> {
                 fun lista(k: String) = o.getJSONArray(k).let { a -> FloatArray(5) { a.getDouble(it).toFloat() } }
-                efectos.poner(lista("est"), lista("eq"))
+                orEst = lista("est"); orEq = lista("eq"); or8 = o.optDouble("ocho", 0.0).toFloat()
+                efectosDe.values.forEach { it.poner(orEst, orEq); it.ocho(or8) }
             }
         }
     }
 
-    fun soltar() { main.removeCallbacks(reloj); player?.release(); player = null }
+    fun soltar() { main.removeCallbacks(reloj); finFundido(); player?.release(); player = null; efectosDe.clear() }
 }

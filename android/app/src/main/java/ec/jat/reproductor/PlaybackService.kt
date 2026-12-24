@@ -19,6 +19,7 @@ import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.exoplayer.audio.DefaultAudioSink
+import androidx.media3.exoplayer.audio.DefaultAudioTrackBufferSizeProvider
 import androidx.media3.session.CommandButton
 import androidx.media3.session.LibraryResult
 import androidx.media3.session.MediaLibraryService
@@ -287,6 +288,10 @@ class PlaybackService : MediaLibraryService() {
                 .setAudioProcessors(arrayOf(EstereoAmplio()))
                 .setEnableFloatOutput(false)
                 .setEnableAudioTrackPlaybackParams(params)
+                .setAudioTrackBufferSizeProvider(     // misma reserva que en la pantalla principal
+                    DefaultAudioTrackBufferSizeProvider.Builder()
+                        .setMinPcmBufferDurationUs(500_000).setMaxPcmBufferDurationUs(1_000_000).build()
+                )
                 .build()
     }
 
@@ -312,6 +317,7 @@ class PlaybackService : MediaLibraryService() {
             .setWakeMode(C.WAKE_MODE_LOCAL)
             .build()
         ayudante.volume = 0f
+        Diario.vigilar(this, player, "carro")
         main.post(vigilante)
         player.addListener(object : Player.Listener {
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
