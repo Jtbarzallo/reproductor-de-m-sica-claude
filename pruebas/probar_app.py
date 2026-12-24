@@ -20,7 +20,7 @@ def nodos():
 def halla(t):
     t = t.lower(); ns = [(n, (n.get('text', '') + '|' + n.get('content-desc', '')).lower()) for n in nodos()]
     ns = [n for n, x in ns if t in x.split('|')] or [n for n, x in ns if t in x and len(t) > 2]
-    if ns: return list(map(int, re.findall(r'\d+', ns[0].get('bounds'))))
+    if ns: return list(map(int, re.findall(r'\d+', ns[-1 if t == 'más opciones' else 0].get('bounds'))))
 def toca(t, baja=0):
     for _ in range(baja + 1):
         b = halla(t)
