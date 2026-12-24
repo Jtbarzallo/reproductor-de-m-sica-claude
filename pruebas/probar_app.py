@@ -38,10 +38,19 @@ sp.run('ffmpeg -v error -y -f lavfi -i color=c=0xd08030:s=500x500 -frames:v 1 /t
 for i, (n, f, d) in enumerate([('Canción uno', 440, 150), ('Balada dos', 330, 150), ('Zamba tres', 550, 20)]):
     sp.run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', f'sine=f={f}:d={d}', '-f', 'lavfi', '-i', f'anoisesrc=d={d}:a=0.05', '-filter_complex', 'amerge', '-ac', '2', '-metadata', f'title={n}', '-metadata', f'artist=Artista {i}', f'/tmp/c{i}.mp3'], check=True)
 sp.run('ffmpeg -v error -y -i /tmp/c0.mp3 -i /tmp/tapa.jpg -map 0 -map 1 -c copy -id3v2_version 3 -disposition:v attached_pic /tmp/c9.mp3 && mv /tmp/c9.mp3 /tmp/c0.mp3', shell=True)
+for _ in range(40):                      # la memoria tarda en estar lista al prender
+    if 'listo' in sh('touch /sdcard/Download/x && rm /sdcard/Download/x && echo listo'): break
+    time.sleep(2)
+time.sleep(8)
 sh('mkdir -p /sdcard/Music /sdcard/Download/Telegram "/sdcard/Music/WhatsApp Audio"')
 adb('push', '/tmp/c0.mp3', '/sdcard/Download/Telegram/uno.mp3'); adb('push', '/tmp/c1.mp3', '/sdcard/Music/dos.mp3'); adb('push', '/tmp/c2.mp3', '/sdcard/Music/tres.mp3')
 adb('push', '/tmp/c2.mp3', '/sdcard/Music/WhatsApp Audio/AUD-20261201-WA0001.mp3'); open('/tmp/rota.mp3', 'wb').write(b'no soy musica' * 5000); adb('push', '/tmp/rota.mp3', '/sdcard/Music/rota.mp3')
 sh('content call --uri content://media --method scan_volume --arg external_primary'); time.sleep(4)
+for _ in range(15):
+    q = sh('content query --uri content://media/external/audio/media --projection title:is_music')
+    if q.count('is_music=1') >= 4: break
+    sh('content call --uri content://media --method scan_volume --arg external_primary'); time.sleep(4)
+print('en el celular:', q)
 nodos(); print(adb('install', '-r', 'JAT8D.apk', t=180)); sh('svc wifi disable; svc data disable'); adb('logcat', '-c')      # TODO sin internet
 sh(f'am start -W -n {P}/.MainActivity'); time.sleep(4); foto('0_permiso')
 for _ in range(2):

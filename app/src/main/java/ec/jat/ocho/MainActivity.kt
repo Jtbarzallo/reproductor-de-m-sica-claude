@@ -256,8 +256,9 @@ class MainActivity : Activity() {
         vacio.setOnClickListener(null); vacio.isClickable = false
         val app = applicationContext
         Thread {
-            val l = try { Musica.leer(app) } catch (e: Exception) { emptyList() }
-            main.post { if (!isDestroyed) { val igual = cargadas && l.map { it.id } == todas.map { it.id }; todas = l; porId = l.associateBy { it.id.toString() }; cargadas = true; if (!igual) agrupar(porQue, grupo); reanudar(); estado() } }
+            var fallo = false
+            val l = try { Musica.leer(app) } catch (e: Exception) { android.util.Log.w("JAT8D", "Leer música", e); fallo = true; emptyList() }
+            main.post { if (!isDestroyed && fallo && !cargadas) { vacio.visibility = View.VISIBLE; vacio.text = "No pude leer tu música. Toca aquí para intentar otra vez."; vacio.setOnClickListener { leer() } } else if (!isDestroyed && !fallo) { val igual = cargadas && l.map { it.id } == todas.map { it.id }; todas = l; porId = l.associateBy { it.id.toString() }; cargadas = true; if (!igual) agrupar(porQue, grupo); reanudar(); estado() } }
         }.start()
     }
 
@@ -314,15 +315,20 @@ class MainActivity : Activity() {
         override fun onMediaItemTransition(m: MediaItem?, r: Int) { jug?.let { Ajustes.guardarUltima(this@MainActivity, it) } }
     }
 
+    /** Canción nueva o borrada en el celular: la lista se actualiza sola (espera a que terminen de llegar). */
+    private val otraVez = Runnable { leer() }
+    private val cambios = object : android.database.ContentObserver(main) { override fun onChange(s: Boolean) { main.removeCallbacks(otraVez); main.postDelayed(otraVez, 1500) } }
+
     override fun onStart() {
         super.onStart()
+        contentResolver.registerContentObserver(android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, true, cambios)
         jug = Sonido.jugador(this).also { it.addListener(oyente) }
         control = MediaController.Builder(this, SessionToken(this, ComponentName(this, Servicio::class.java))).buildAsync()   // prende el servicio de segundo plano
         (getSystemService(AUDIO_SERVICE) as AudioManager).registerAudioDeviceCallback(cambioAudio, main)
         leer(); estado(); reloj.run()
     }
     override fun onStop() {
-        main.removeCallbacks(reloj); mapa.girando = false
+        main.removeCallbacks(reloj); main.removeCallbacks(otraVez); contentResolver.unregisterContentObserver(cambios); mapa.girando = false
         (getSystemService(AUDIO_SERVICE) as AudioManager).unregisterAudioDeviceCallback(cambioAudio)
         jug?.let { it.removeListener(oyente); Ajustes.guardarUltima(this, it) }; jug = null
         control?.let { MediaController.releaseFuture(it) }; control = null
