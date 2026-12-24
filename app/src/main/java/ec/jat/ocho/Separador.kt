@@ -139,7 +139,7 @@ object Separador {
                             ses = env.createSession(modelo(ctx).path, OrtSession.SessionOptions().apply {
                                 setIntraOpNumThreads(hilos); setOptimizationLevel(OrtSession.SessionOptions.OptLevel.NO_OPT); setCPUArenaAllocator(false); setMemoryPatternOptimization(false) })
                         }
-                        val falta = if (i - a.getLong("pedazo") > 0) " · faltan unos ${Math.ceil(ms / 60000.0 / i * (pedazos - i)).toInt()} min" else ""
+                        val falta = if (i - a.getLong("pedazo") > 0) Math.ceil(ms / 60000.0 / i * (pedazos - i)).toInt().let { if (it <= 1) " · falta 1 min o menos" else " · faltan unos $it min" } else ""
                         decir("Separando \"${s.titulo}\": ${i * 100 / pedazos} %$falta")
                         val t0 = System.currentTimeMillis(); val ini = i * PASO; val ultimo = i == pedazos - 1
                         for (j in 0 until N) { x[j] = muestra(ini + j, 0); x[N + j] = muestra(ini + j, 1) }

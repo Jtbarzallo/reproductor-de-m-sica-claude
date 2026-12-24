@@ -17,7 +17,7 @@ import kotlin.math.sin
 class VistaEscenario(ctx: Context) : View(ctx) {
     companion object {
         val DIBUJO = arrayOf("🎙️", "🎸", "🥁", "🎹", "🎸", "🎻"); val NOMBRE = arrayOf("Voz", "Bajo", "Batería", "Teclado", "Guitarra", "Otros")
-        fun lado(g: Int) = when { g < -12 -> "Izquierda"; g <= 12 -> "Centro"; else -> "Derecha" }
+        fun lado(g: Int) = when { g < -12 -> "Izq."; g <= 12 -> "Centro"; else -> "Der." }
         fun lejos(a: Int) = when { a < 2 -> "cerca"; a < 4 -> "medio"; else -> "lejos" }
     }
     /** Seis grados y después seis arcos. */
@@ -33,6 +33,7 @@ class VistaEscenario(ctx: Context) : View(ctx) {
     private val letra = Paint(1).apply { textSize = 14 * den; isFakeBoldText = true }
     private val emoji = Paint(1).apply { textSize = 22 * den; textAlign = Paint.Align.CENTER }
     private val caja = RectF(); private val puestas = ArrayList<RectF>()
+    private val antes = IntArray(12)                 // cómo estaban al agarrarlo: se intercambia con uno solo, no se corren todos
     private var agarrado = false; private var ac = 0
 
     init { contentDescription = "Escenario: arrastra los instrumentos" }
@@ -83,14 +84,14 @@ class VistaEscenario(ctx: Context) : View(ctx) {
             MotionEvent.ACTION_DOWN -> {
                 val i = (0..5).minByOrNull { hypot(e.x - x(it), e.y - y(it)) }!!
                 if (hypot(e.x - x(i), e.y - y(i)) > 34 * den) return false
-                elegido = i; agarrado = true; parent.requestDisallowInterceptTouchEvent(true); alElegir(); invalidate()
+                elegido = i; agarrado = true; lugar.copyInto(antes); parent.requestDisallowInterceptTouchEvent(true); alElegir(); invalidate()
             }
             MotionEvent.ACTION_MOVE -> if (agarrado) {
                 val dx = e.x - cx(); val dy = maxOf(1f, base() - e.y); val r = hypot(dx, dy); val i = elegido; val g0 = lugar[i]; val a0 = lugar[i + 6]
                 var g = Math.toDegrees(atan2(dx, dy).toDouble()).toInt().coerceIn(-80, 80); if (abs(g) < 4) g = 0
                 lugar[i] = g
                 val a = (0..5).minByOrNull { abs(radio(it) - r) }!!
-                if (a != a0 && abs(radio(a) - r) < abs(radio(a0) - r) * .55f) cambiarArco(i, a)          // un poco de resistencia para no saltar de arco sin querer
+                if (a != a0 && abs(radio(a) - r) < abs(radio(a0) - r) * .55f) { antes.copyInto(lugar, 6, 6, 12); cambiarArco(i, a) }          // un poco de resistencia para no saltar de arco sin querer
                 if (g != g0 || lugar[i + 6] != a0) { alMover(); invalidate() }
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> if (agarrado) { agarrado = false; alSoltar(); invalidate() }

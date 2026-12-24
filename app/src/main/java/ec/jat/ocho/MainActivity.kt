@@ -482,7 +482,7 @@ class MainActivity : Activity() {
             alSoltar = { guardarEsc() }
         }
         pintores.add { esc.colores(it.tinta, it.tinta2, it.onF) }
-        ce.mas(esc, 4, d(236))
+        ce.mas(esc, 4, d(206))
         for (f in 0..1) ce.mas(fila().apply { for (i in f * 3..f * 3 + 2) chip("", 15f, 12) { esc.elegido = i; esc.invalidate(); nombrar() }.also { b ->
             b.setPadding(d(4), d(8), d(4), d(8)); fichas.add(b); addView(b, LinearLayout.LayoutParams(0, -1, 1f).apply { setMargins(d(3), d(3), d(3), d(3)) }) } }, if (f == 0) 4 else 0)
         elegidoT = tinta(texto("", 17f, TXT, true)).apply { gravity = Gravity.CENTER }; ce.mas(elegidoT, 12)
@@ -509,7 +509,7 @@ class MainActivity : Activity() {
         return t
     }
     private fun nombrar() {
-        for (i in 0..5) { fichas[i].text = "${VistaEscenario.DIBUJO[i]} ${VistaEscenario.NOMBRE[i]}\n" + if (esc.callado[i]) "callado" else "${VistaEscenario.lado(esc.lugar[i])}, ${VistaEscenario.lejos(esc.lugar[i + 6])}"
+        for (i in 0..5) { fichas[i].text = "${VistaEscenario.DIBUJO[i]} ${VistaEscenario.NOMBRE[i]}\n" + if (esc.callado[i]) "callado" else "${VistaEscenario.lado(esc.lugar[i])} · ${VistaEscenario.lejos(esc.lugar[i + 6])}"
             fichas[i].textSize = 13.5f; marcar(fichas[i], i == esc.elegido, pal, 12) }
         val e = esc.elegido; elegidoT.text = "Mover: ${VistaEscenario.NOMBRE[e]}"
         callar.text = if (esc.callado[e]) "🔈 Volver a oír: ${VistaEscenario.NOMBRE[e]}" else "🔇 Callar: ${VistaEscenario.NOMBRE[e]}"; marcar(callar, esc.callado[e], pal, 14)
