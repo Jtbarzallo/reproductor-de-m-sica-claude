@@ -7,11 +7,15 @@ def sh(c, t=90): return adb('shell', c, t=t)
 def ok(b, t):
     global mal; mal += not b; s = ('OK  ' if b else 'MAL ') + t; print(s, flush=True); L.write(s + '\n'); L.flush()
 def foto(n): open(f'capturas/{n}.png', 'wb').write(sp.run(['adb', 'exec-out', 'screencap', '-p'], capture_output=True).stdout)
+U = None
 def nodos():
+    global U
+    import uiautomator2                      # lee la pantalla aunque el reloj de la canción se mueva
     for _ in range(4):
-        x = adb('exec-out', 'uiautomator', 'dump', '/dev/tty'); i = x.find('<?xml'); j = x.rfind('</hierarchy>')
-        if i >= 0 and j > 0: return list(ET.fromstring(x[i:j + 12]).iter('node'))
-        time.sleep(1)
+        try:
+            U = U or uiautomator2.connect(); U.settings['wait_timeout'] = 1
+            return list(ET.fromstring(U.dump_hierarchy().encode()).iter('node'))
+        except Exception as e: print('pantalla:', e); U = None; time.sleep(2)
     return []
 def halla(t): 
     for n in nodos():
@@ -35,7 +39,7 @@ sh('mkdir -p /sdcard/Music /sdcard/Download/Telegram "/sdcard/Music/WhatsApp Aud
 adb('push', '/tmp/c0.mp3', '/sdcard/Download/Telegram/uno.mp3'); adb('push', '/tmp/c1.mp3', '/sdcard/Music/dos.mp3'); adb('push', '/tmp/c2.mp3', '/sdcard/Music/tres.mp3')
 adb('push', '/tmp/c2.mp3', '/sdcard/Music/WhatsApp Audio/AUD-20261201-WA0001.mp3'); open('/tmp/rota.mp3', 'wb').write(b'no soy musica' * 5000); adb('push', '/tmp/rota.mp3', '/sdcard/Music/rota.mp3')
 sh('content call --uri content://media --method scan_volume --arg external_primary'); time.sleep(4)
-print(adb('install', '-r', 'JAT8D.apk', t=180)); sh('svc wifi disable; svc data disable'); adb('logcat', '-c')      # TODO sin internet
+nodos(); print(adb('install', '-r', 'JAT8D.apk', t=180)); sh('svc wifi disable; svc data disable'); adb('logcat', '-c')      # TODO sin internet
 sh(f'am start -W -n {P}/.MainActivity'); time.sleep(4); foto('0_permiso')
 for _ in range(2):
     for n in nodos():
@@ -58,7 +62,7 @@ toca('Probar izquierda', 5); time.sleep(1); foto('7_prueba'); ok(not suena(), 'l
 for _ in range(4): sh('input swipe 100 1500 100 500 300')
 time.sleep(1); foto('8_final'); toca('Buscar actualización', 0); time.sleep(3); ok(bool(halla('No se pudo buscar')), 'sin internet avisa y no se cae'); foto('9_sin_red'); toca('OK')
 toca('Tocar'); sh('input keyevent HOME'); time.sleep(2); a = media(); sh('input keyevent 26'); time.sleep(60); b = media()
-ok(suena() and 55000 < b[1] or suena(), f'pantalla apagada 60 s: sigue ({a[1]} → {b[1]})'); sh('input keyevent 224; wm dismiss-keyguard'); time.sleep(1)
+ok(suena() and b[1] > a[1] + 50000, f'pantalla apagada 60 s: sigue ({a[1]} → {b[1]})'); sh('input keyevent 224; wm dismiss-keyguard'); time.sleep(1)
 sh('cmd media_session dispatch next'); time.sleep(3); c = media(); ok(suena() and c[2] != b[2], 'siguiente desde los audífonos: ' + c[2]); 
 sh('cmd media_session dispatch next'); time.sleep(4); d = media(); sh('cmd media_session dispatch next'); time.sleep(4); e = media(); ok(suena(), f'salta la canción dañada y sigue: {d[2]} → {e[2]}')
 sh('cmd statusbar expand-notifications'); time.sleep(2); foto('10_notificacion'); sh('cmd statusbar collapse')

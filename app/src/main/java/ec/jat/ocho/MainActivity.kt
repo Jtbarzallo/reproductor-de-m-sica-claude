@@ -249,7 +249,7 @@ class MainActivity : Activity() {
     private fun estado() {
         val j = jug ?: return; val m = j.mediaMetadata
         titulo.text = if (j.currentMediaItem == null) "Elige una canción" else listOf(m.title, m.artist).filter { !it.isNullOrBlank() }.joinToString("  ·  ")
-        play.text = if (j.playWhenReady && j.playbackState != Player.STATE_IDLE) "⏸" else "▶"
+        play.text = if (j.playWhenReady && j.playbackState != Player.STATE_IDLE) "⏸\uFE0E" else "▶\uFE0E"
         play.contentDescription = if (j.playWhenReady) "Pausar" else "Tocar"
         mapa.girando = j.isPlaying && Ajustes.ver(this, "encendido") == 1
         avance()
@@ -269,11 +269,11 @@ class MainActivity : Activity() {
             })
         }
         tiempo = texto("0:00 / 0:00", 15f, GRIS).apply { gravity = Gravity.CENTER }
-        play = boton("▶", 26f) { jug?.let { if (it.mediaItemCount == 0) pagina(0) else if (it.playWhenReady && it.playbackState != Player.STATE_IDLE) it.pause() else { it.prepare(); it.play() } } }
+        play = boton("▶\uFE0E", 26f) { jug?.let { if (it.mediaItemCount == 0) pagina(0) else if (it.playWhenReady && it.playbackState != Player.STATE_IDLE) it.pause() else { it.prepare(); it.play() } } }
         marcar(play, true)
         azar = boton("🔀", 20f) { val v = 1 - Ajustes.ver(this, "aleatorio"); Ajustes.poner(this, "aleatorio", v); jug?.shuffleModeEnabled = v == 1; pintar() }.apply { contentDescription = "Aleatorio" }
         c.mas(titulo); c.mas(barra); c.mas(tiempo)
-        c.mas(fila(azar, boton("⏮", 24f) { jug?.seekToPrevious() }.apply { contentDescription = "Anterior" }, play, boton("⏭", 24f) { jug?.seekToNext() }.apply { contentDescription = "Siguiente" }))
+        c.mas(fila(azar, boton("⏮\uFE0E", 24f) { jug?.seekToPrevious() }.apply { contentDescription = "Anterior" }, play, boton("⏭\uFE0E", 24f) { jug?.seekToNext() }.apply { contentDescription = "Siguiente" }))
         return c
     }
 
