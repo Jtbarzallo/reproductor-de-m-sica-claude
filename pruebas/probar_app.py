@@ -71,5 +71,5 @@ sh('cmd media_session dispatch pause'); time.sleep(1); u = media()[2]; sh(f'am f
 ok(any(u.split(',')[0].strip() in n.get('text', '') and '·' in n.get('text', '') for n in nodos()), 'al reabrir recuerda la canción: ' + u)
 sh(f'monkey -p {P} --throttle 60 --pct-syskeys 0 --pct-appswitch 0 -s 7 1500', t=300); time.sleep(2)
 log = adb('logcat', '-d'); open('capturas/log.txt', 'w').write('\n'.join(l for l in log.splitlines() if 'JAT8D' in l or 'AndroidRuntime' in l or P in l)[-60000:])
-ok('FATAL EXCEPTION' not in log and f'ANR in {P}' not in log, '1500 toques al azar: no se cierra'); print('cortes:', log.count('CORTE')); L.write(f"cortes en el simulador: {log.count('CORTE ')}\n")
+ok(f'Process: {P}' not in log and f'ANR in {P}' not in log, '1500 toques al azar: no se cierra'); print('cortes:', log.count('CORTE')); L.write(f"cortes en el simulador: {log.count('CORTE ')}\n")
 L.close(); sys.exit(1 if mal else 0)
