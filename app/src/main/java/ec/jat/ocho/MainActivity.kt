@@ -81,6 +81,7 @@ class MainActivity : Activity() {
     private lateinit var caja8: View; private lateinit var cajaEsc: View; private lateinit var mapa: Vista8D; private lateinit var esc: VistaEscenario
     private lateinit var ayuda: TextView; private lateinit var voz: TextView; private lateinit var estadoEsc: TextView; private lateinit var info: TextView
     private val grupos = HashMap<String, List<TextView>>(); private val fichas = ArrayList<TextView>()
+    private lateinit var callar: TextView; private lateinit var elegidoT: TextView; private lateinit var iaT: TextView; private lateinit var iaB: TextView; private lateinit var nocheB: TextView; private lateinit var iaC: TextView
 
     // ---------- piezas
     private val dp by lazy { resources.displayMetrics.density }
@@ -325,10 +326,11 @@ class MainActivity : Activity() {
         jug = Sonido.jugador(this).also { it.addListener(oyente) }
         control = MediaController.Builder(this, SessionToken(this, ComponentName(this, Servicio::class.java))).buildAsync()   // prende el servicio de segundo plano
         (getSystemService(AUDIO_SERVICE) as AudioManager).registerAudioDeviceCallback(cambioAudio, main)
+        Separador.alCambiar = { main.post { if (!isDestroyed) pintarIA() } }; Pistas.leer(this); Noche.revisar(this)
         leer(); estado(); reloj.run()
     }
     override fun onStop() {
-        main.removeCallbacks(reloj); main.removeCallbacks(otraVez); contentResolver.unregisterContentObserver(cambios); mapa.girando = false
+        Separador.alCambiar = null; main.removeCallbacks(reloj); main.removeCallbacks(otraVez); contentResolver.unregisterContentObserver(cambios); mapa.girando = false
         (getSystemService(AUDIO_SERVICE) as AudioManager).unregisterAudioDeviceCallback(cambioAudio)
         jug?.let { it.removeListener(oyente); Ajustes.guardarUltima(this, it) }; jug = null
         control?.let { MediaController.releaseFuture(it) }; control = null
@@ -357,7 +359,7 @@ class MainActivity : Activity() {
         for (v in listOf(miniFav, favP)) { v.setImageResource(if (fav) R.drawable.i_heart else R.drawable.i_heart_o); v.contentDescription = if (fav) "Quitar de favoritos" else "Favorita" }
         mapa.girando = j.isPlaying && Ajustes.ver(this, "efecto") == 1 && pantalla.visibility == View.VISIBLE
         if (pantalla.visibility == View.VISIBLE && s != null && pintada != id) {
-            pintada = id!!
+            pintada = id!!; pintarIA()
             Portadas.pedir(this, s, d(360), { pintada == id && !isDestroyed }) { b -> ponerPortada(disco, b, 0xD9FFFFFF.toInt(), 110); paleta(b?.let { Portadas.fondo(it) }) }
         }
         avance()
@@ -475,18 +477,29 @@ class MainActivity : Activity() {
         ce.addView(tinta(texto("🎶 Separación por Instrumentos", 18f, TXT, true)))
         estadoEsc = tinta2(texto("", 14f)); ce.mas(estadoEsc, 2)
         esc = VistaEscenario(this).apply {
-            alMover = { i, g -> Sonido.motor.lugar(i, g.toFloat()); fichas[i].text = ficha(i, g) }
-            alSoltar = { Ajustes.ponerEscenario(this@MainActivity, grados.clone()); pintar() }
+            alMover = { for (i in 0..5) Sonido.motor.lugar(i, lugar[i].toFloat(), lugar[i + 6], !callado[i]); nombrar() }
+            alElegir = { nombrar() }
+            alSoltar = { guardarEsc() }
         }
         pintores.add { esc.colores(it.tinta, it.tinta2, it.onF) }
-        ce.mas(esc, 4, d(214))
-        ce.mas(tinta(texto("Arrastra un instrumento, o toca su nombre para cambiarlo de lado.", 15f)), 4)
-        val filas = List(2) { fila() }
-        for (i in 0..7) chip("") { siguienteLugar(i) }.also { b -> fichas.add(b); pintores.add { marcar(b, false, it, 8) }; b.setPadding(d(10), d(8), d(10), d(8)); filas[i / 4].addView(b, LinearLayout.LayoutParams(-2, -2).apply { rightMargin = d(8) }) }
-        filas.forEach { ce.mas(deslizable(it), 8) }
+        ce.mas(esc, 4, d(236))
+        for (f in 0..1) ce.mas(fila().apply { for (i in f * 3..f * 3 + 2) chip("", 15f, 12) { esc.elegido = i; esc.invalidate(); nombrar() }.also { b ->
+            b.setPadding(d(4), d(8), d(4), d(8)); fichas.add(b); addView(b, LinearLayout.LayoutParams(0, -1, 1f).apply { setMargins(d(3), d(3), d(3), d(3)) }) } }, if (f == 0) 4 else 0)
+        elegidoT = tinta(texto("", 17f, TXT, true)).apply { gravity = Gravity.CENTER }; ce.mas(elegidoT, 12)
+        fun par(vararg b: TextView) = fila().apply { b.forEach { addView(it, LinearLayout.LayoutParams(0, -2, 1f).apply { setMargins(d(3), d(3), d(3), d(3)) }) } }
+        ce.mas(par(boton("⬅ Izquierda") { girar(-20) }, boton("Derecha ➡") { girar(20) }), 4)
+        ce.mas(par(boton("🔊 Acercar") { acercar(-1) }, boton("🔉 Alejar") { acercar(1) }))
+        callar = chip("", 16f, 14) { esc.callado[esc.elegido] = !esc.callado[esc.elegido]; Ajustes.poner(this, "callado${esc.elegido}", if (esc.callado[esc.elegido]) 1 else 0); pintar() }; ce.mas(par(callar))
         ce.mas(tinta2(texto("Presets de escenario", 15f, MUT, true)), 12)
-        grupos["preset"] = listOf("Orquesta", "Banda", "Acústico").mapIndexed { i, n -> chip(n) { Ajustes.ponerEscenario(this, Ajustes.ESCENARIOS[i]); pintar() } }
+        grupos["preset"] = listOf("Orquesta", "Banda", "Acústico").mapIndexed { i, n -> chip(n) { for (k in 0..5) Ajustes.poner(this, "callado$k", 0); Ajustes.ponerEscenario(this, Ajustes.ESCENARIOS[i]); pintar() } }
         ce.mas(fila().apply { grupos["preset"]!!.forEach { addView(it, LinearLayout.LayoutParams(0, -2, 1f).apply { setMargins(d(3), d(3), d(3), d(3)) }) } }, 3)
+        if (Pistas.disponible()) {
+            ce.mas(tinta(texto("🤖 Separación limpia (IA)", 17f, TXT, true)), 18)
+            iaT = tinta(texto("", 15f)); ce.mas(iaT, 4)
+            iaB = boton("") { botonIA() }; ce.mas(iaB, 8)
+            nocheB = chip("", 16f, 14) { Ajustes.poner(this, "noche", 1 - Ajustes.ver(this, "noche")); Noche.programar(this); pintar() }; ce.mas(nocheB, 8)
+            iaC = tinta2(texto("", 14f)); ce.mas(iaC, 6)
+        }
         t.mas(ce, 12)
 
         opciones(t, "Fuerza del efecto", "fuerza", "Suave", "Normal", "Máxima")
@@ -495,27 +508,60 @@ class MainActivity : Activity() {
         info = tinta2(texto("", 14f)).apply { gravity = Gravity.CENTER }; t.mas(info, 10)
         return t
     }
-    private fun ficha(i: Int, g: Int) = VistaEscenario.MUSICOS[i].let { "${it.dibujo} ${it.nombre}: ${VistaEscenario.lado(g)}" }
-    private fun siguienteLugar(i: Int) {
-        val pasos = intArrayOf(-75, -40, 0, 40, 75); val g = esc.grados.clone(); g[i] = pasos.firstOrNull { it > g[i] + 9 } ?: pasos[0]
-        Ajustes.ponerEscenario(this, g); pintar()
+    private fun nombrar() {
+        for (i in 0..5) { fichas[i].text = "${VistaEscenario.DIBUJO[i]} ${VistaEscenario.NOMBRE[i]}\n" + if (esc.callado[i]) "callado" else "${VistaEscenario.lado(esc.lugar[i])}, ${VistaEscenario.lejos(esc.lugar[i + 6])}"
+            fichas[i].textSize = 13.5f; marcar(fichas[i], i == esc.elegido, pal, 12) }
+        val e = esc.elegido; elegidoT.text = "Mover: ${VistaEscenario.NOMBRE[e]}"
+        callar.text = if (esc.callado[e]) "🔈 Volver a oír: ${VistaEscenario.NOMBRE[e]}" else "🔇 Callar: ${VistaEscenario.NOMBRE[e]}"; marcar(callar, esc.callado[e], pal, 14)
     }
-    private fun efecto(v: Int) { Ajustes.poner(this, "efecto", v); pintar(); estado() }
+    private fun guardarEsc() { Ajustes.ponerEscenario(this, esc.lugar.clone()); pintar() }
+    private fun girar(g: Int) { val e = esc.elegido; esc.lugar[e] = (esc.lugar[e] + g).coerceIn(-80, 80); guardarEsc() }
+    private fun acercar(a: Int) { val e = esc.elegido; val n = esc.lugar[e + 6] + a; if (n !in 0..5) Toast.makeText(this, if (a < 0) "Ya está lo más cerca" else "Ya está lo más lejos", Toast.LENGTH_SHORT).show() else { esc.cambiarArco(e, n); guardarEsc() } }
+
+    // ---------- separación con IA
+    private fun actual() = porId[jug?.currentMediaItem?.mediaId]
+    private fun botonIA() {
+        val app = applicationContext; val s = actual()
+        if (Separador.bajando || Separador.trabajando) { Separador.cancelar = true; return }
+        if (!Separador.hayModelo(this)) { Separador.bajar(app) { Noche.programar(app) }; return }
+        if (s == null) return
+        Toast.makeText(this, "Deja la app abierta mientras separa", Toast.LENGTH_LONG).show()
+        Thread { if (Separador.separar(app, s, 2) { true }) main.post { if (Ajustes.ver(app, "efecto") == 2 && Sonido.jugadorSiHay()?.currentMediaItem?.mediaId == s.id.toString()) Sonido.reabrir() } }.start()
+    }
+    private fun pintarIA() {
+        if (!Pistas.disponible()) { estadoEsc.text = "✔ Offline listo · Modo rápido (aproximado)"; return }
+        val s = actual(); val modelo = Separador.hayModelo(this); val hechas = Pistas.leer(this); val lista = s != null && s.clave in hechas
+        estadoEsc.text = if (lista) "✔ En caché · Separación limpia" else "✔ Offline listo · Modo rápido (aproximado)"
+        val ocupado = Separador.bajando || Separador.trabajando
+        iaT.text = if (ocupado || Separador.estado.isNotEmpty() && !lista) Separador.estado else if (!modelo) "Separa de verdad cada instrumento. Necesita un modelo que se descarga una sola vez; después funciona sin internet."
+            else if (lista) "✔ Esta canción ya está separada: al mover un instrumento, se mueve solo él." else "Esta canción todavía no está separada."
+        iaB.text = if (Separador.bajando) "✖ Cancelar descarga" else if (Separador.trabajando) "✖ Detener" else if (!modelo) "⬇️ Descargar modelo · 136 MB · solo WiFi" else "▶ Separar esta canción ahora"
+        iaB.visibility = if (lista && !ocupado) View.GONE else View.VISIBLE
+        val n = Ajustes.ver(this, "noche") == 1; nocheB.text = if (n) "🌙 De 12 a 7, cargando: SÍ" else "🌙 De 12 a 7, cargando: NO"; marcar(nocheB, n, pal, 14); nocheB.visibility = if (modelo) View.VISIBLE else View.GONE
+        val min = Separador.minutosUltima(this)
+        iaC.text = "Listas: ${todas.count { it.clave in hechas }} de ${todas.size} · ocupan ${Pistas.ocupa(this) / 1_000_000} MB de ${Pistas.LIMITE / 1_000_000_000} GB" + if (min > 0) "\nLa última tardó $min min" else ""
+        iaC.visibility = if (modelo) View.VISIBLE else View.GONE
+    }
+    private fun efecto(v: Int) {
+        val antes = Ajustes.ver(this, "efecto"); Ajustes.poner(this, "efecto", v)
+        if ((antes == 2) != (v == 2) && actual()?.clave in Pistas.leer(this)) Sonido.reabrir()
+        pintar(); estado()
+    }
 
     private fun pintar() {
         grupos.forEach { (k, bs) ->
-            val v = if (k == "preset") Ajustes.ESCENARIOS.indexOfFirst { e -> e.indices.all { e[it] == Ajustes.ver(this, "lugar$it") } } else Ajustes.ver(this, k)
+            val v = if (k == "preset") Ajustes.ESCENARIOS.indexOfFirst { e -> e.indices.all { e[it] == Ajustes.ver(this, "e$it") } } else Ajustes.ver(this, k)
             bs.forEachIndexed { i, b -> marcar(b, i == v, pal) }
         }
         val ef = Ajustes.ver(this, "efecto")
         caja8.visibility = if (ef == 1) View.VISIBLE else View.GONE; cajaEsc.visibility = if (ef == 2) View.VISIBLE else View.GONE
-        for (i in 0..7) { esc.grados[i] = Ajustes.ver(this, "lugar$i"); fichas[i].text = ficha(i, esc.grados[i]) }; esc.invalidate()
+        for (i in 0..11) esc.lugar[i] = Ajustes.ver(this, "e$i"); for (i in 0..5) esc.callado[i] = Ajustes.ver(this, "callado$i") == 1; nombrar(); esc.invalidate()
         ayuda.text = AYUDA[Ajustes.ver(this, "modo").coerceIn(0, 5)]
         val v = Ajustes.ver(this, "voz") == 1; voz.text = if (v) "🎤 Voz al centro: SÍ" else "🎤 Voz al centro: NO"; marcar(voz, v, pal)
         azar.imageAlpha = if (Ajustes.ver(this, "aleatorio") == 1) 255 else 110; tenir(azar, if (Ajustes.ver(this, "aleatorio") == 1) pal.onF else pal.tinta)
         repetir.imageAlpha = 255; tenir(repetir, if (Ajustes.ver(this, "repetir") == 2) pal.onF else pal.tinta); repetir.background = if (Ajustes.ver(this, "repetir") == 2) fondo(pal.btn, 26) else null
         azar.background = if (Ajustes.ver(this, "aleatorio") == 1) fondo(pal.btn, 26) else null
-        estadoEsc.text = "✔ Offline listo · Modo rápido (aproximado)\nEl giro 8D queda apagado mientras usas el escenario."
+        pintarIA()
         info.text = "100 % offline · WiFi opcional\nCortes de sonido: ${Sonido.cortes} · Versión 1.0.${Actualizador.versionActual(this)}"
     }
 

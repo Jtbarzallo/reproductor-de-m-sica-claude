@@ -24,6 +24,15 @@ public class Probar8D {
         }
         return new double[]{mx, mn, tx - tn, p, 10 * Math.log10(sal / ent)};
     }
+    /** {der-izq dB, volumen dB} del último segundo. */
+    static double[] pasa(Motor8D e, float[] lr, float[] p6, boolean real) {
+        int n = lr.length / 2; float[] o = lr.clone();
+        for (int i = 0; i < n; i += 1024) { int c = Math.min(1024, n - i); float[] s = new float[c * 2];
+            if (real) e.procesarPistas(java.util.Arrays.copyOfRange(p6, i * 6, (i + c) * 6), s, c); else { System.arraycopy(lr, i * 2, s, 0, c * 2); e.procesar(s, c * 2); }
+            System.arraycopy(s, 0, o, i * 2, c * 2); }
+        double l = 1e-14, r = 1e-14; for (int i = n - 44100; i < n; i++) { l += o[2 * i] * o[2 * i]; r += o[2 * i + 1] * o[2 * i + 1]; }
+        return new double[]{10 * Math.log10(r / l), 10 * Math.log10((l + r) / 44100)};
+    }
     static String f(double... v) { StringBuilder s = new StringBuilder(); for (double d : v) s.append(String.format(" %.1f", d)); return s.toString(); }
     static Motor8D nuevo(int sr, int modo) { Motor8D e = new Motor8D(); e.frecuencia(sr); e.modo(modo); e.vuelta(5); return e; }
 
@@ -60,19 +69,22 @@ public class Probar8D {
         Motor8D q = nuevo(sr, 0); float[] s = new float[sr * 40]; for (int i = 0; i < s.length; i += 2) s[i] = s[i + 1] = (float) (.4 * Math.sin(2 * Math.PI * 500 * i / 2 / sr));
         Random az = new Random(5); double salto = 0, normal = .95 * Math.pow(2 * Math.PI * 500 / sr, 2); float[] an = new float[4];
         for (int i = 0; i + 4096 <= s.length; i += 4096) {
-            q.modo(az.nextInt(6)); q.escenario(az.nextInt(3) == 0); q.lugar(az.nextInt(8), az.nextInt(181) - 90); q.dedo(az.nextFloat() * 2 - 1, az.nextFloat() * 2 - 1); q.vuelta(4 + az.nextInt(12)); q.encender(az.nextInt(4) > 0); q.vozAlCentro(az.nextBoolean()); q.fuerza(az.nextFloat()); q.sala(az.nextFloat());
+            q.modo(az.nextInt(6)); q.escenario(az.nextInt(3) == 0); q.lugar(az.nextInt(6), az.nextInt(181) - 90, az.nextInt(6), az.nextInt(4) > 0); q.dedo(az.nextFloat() * 2 - 1, az.nextFloat() * 2 - 1); q.vuelta(4 + az.nextInt(12)); q.encender(az.nextInt(4) > 0); q.vozAlCentro(az.nextBoolean()); q.fuerza(az.nextFloat()); q.sala(az.nextFloat());
             float[] b = java.util.Arrays.copyOfRange(s, i, i + 4096); q.procesar(b, 4096);
             for (int k = 0; k < 4096; k++) { int o1 = k & 1; if (i > 0) salto = Math.max(salto, Math.abs(b[k] - 2 * an[o1] + an[o1 + 2])); an[o1 + 2] = an[o1]; an[o1] = b[k]; }
         }
         ok(salto < normal * 2, "430 cambios al azar sin chasquidos: quiebre de la onda " + String.format("%.4f (normal %.4f)", salto, normal));
         // escenario: cada parte en su lado, quieta, en canción estéreo y en canción mono
-        int[] in = {Motor8D.VOZ, Motor8D.BAJO, Motor8D.TECLADO, Motor8D.GUITARRA1, Motor8D.VIENTO, Motor8D.CUERDAS}; double[] fr = {1000, 200, 300, 950, 3400, 7000}; String[] nm = {"voz", "bajo", "teclado", "guitarra 1", "viento", "cuerdas"}; int[] signo = {0, -1, -1, 1, 1, -1};
-        for (int j = 0; j < 6; j++) {
-            boolean lado = j > 1; float[] w2 = new float[sr * 2 * 6];
-            for (int i = 0; i < w2.length; i += 2) { double t = i / 2 / (double) sr, u = .2 * Math.sin(2 * Math.PI * fr[j] * t); w2[i] = (float) u; w2[i + 1] = (float) (lado ? -u : u); }
-            Motor8D e = nuevo(sr, 0); e.sala(0); e.escenario(true); r = medir(e, w2, sr); double med = (r[0] + r[1]) / 2;
-            ok(r[0] - r[1] < 1.5 && (signo[j] == 0 ? Math.abs(med) < 2.5 : med * signo[j] > 3), "escenario " + nm[j] + " quieto en su lado (dB der-izq)" + f(r[0], r[1]));
-            e.lugar(in[j], signo[j] == 1 ? -80 : 80); r = medir(e, w2.clone(), sr); ok(signo[j] == 1 ? r[0] < 0 : r[1] > 0, "   se puede mover al otro lado" + f(r[0], r[1]));
+        String[] nm = {"voz", "bajo", "batería", "teclado", "guitarra", "otros"}; double[] fr = {1000, 200, 7000, 300, 1200, 6000}; int[] signo = {0, 1, 0, -1, 1, -1};
+        for (int j = 0; j < 6; j++) for (int real = 0; real < 2; real++) {
+            boolean lado = j > 2; int n = sr * 6; float[] w2 = new float[n * 2], p6 = new float[n * 6];
+            for (int i = 0; i < n; i++) { float u = (float) (.1 * Math.sin(2 * Math.PI * fr[j] * i / sr)); w2[2 * i] = u; w2[2 * i + 1] = lado ? -u : u; p6[6 * i + j] = u; }
+            Motor8D e = nuevo(sr, 0); e.sala(0); e.escenario(true); r = pasa(e, w2, p6, real == 1); double med = r[0]; String q1 = (real == 1 ? "IA " : "rápido ") + nm[j];
+            ok(signo[j] == 0 ? Math.abs(med) < 2.5 : med * signo[j] > 3, "escenario " + q1 + " en su lado (dB der-izq)" + f(med));
+            e.lugar(j, signo[j] == 1 ? -80 : 80, 0, true); r = pasa(e, w2, p6, real == 1); double cerca = r[1]; ok(signo[j] == 1 ? r[0] < 0 : r[0] > 0, "   se mueve al otro lado" + f(r[0]));
+            double ant = cerca; boolean baja = true; for (int a2 = 1; a2 < 6; a2++) { e.lugar(j, signo[j] == 1 ? -80 : 80, a2, true); double c2 = pasa(e, w2, p6, real == 1)[1]; baja &= c2 < ant - .5; ant = c2; }
+            ok(baja && cerca - ant > 7, "   cada arco más lejos suena menos: " + f(cerca - ant) + " dB en total");
+            if (real == 1) { e.lugar(j, 0, 0, false); ok(pasa(e, w2, p6, true)[1] < -90, "   callado: silencio"); }
         }
         Motor8D em = nuevo(sr, 0); em.escenario(true); r = medir(em, voz(sr, 10, .1), sr); ok(r[2] < 2 && Math.abs(r[4]) < 4 && r[3] <= .96, "escenario: volumen parejo y sin giro" + f(r[2], r[4], r[3]));
         float[] fz = new float[sr * 10]; for (int i = 0; i < fz.length; i++) fz[i] = az.nextFloat() * 2 - 1; r = medir(nuevo(sr, 3), fz, sr); ok(r[3] <= .951, "volumen al tope: nunca revienta" + f(r[3]));
@@ -81,6 +93,9 @@ public class Probar8D {
         double ms = (System.nanoTime() - t0) / 1e6; ok(ms < 3000, "60 s de música en" + f(ms) + " ms");
         lar = voz(sr, 60, .1); t0 = System.nanoTime(); ve = nuevo(sr, 0); ve.escenario(true); for (int i = 0; i + 4096 <= lar.length; i += 4096) ve.procesar(java.util.Arrays.copyOfRange(lar, i, i + 4096), 4096);
         ms = (System.nanoTime() - t0) / 1e6; ok(ms < 3000, "60 s con escenario en" + f(ms) + " ms");
+        float[] p6 = new float[sr * 60 * 6], sal = new float[8192]; for (int i = 0; i < p6.length; i++) p6[i] = (az.nextFloat() - .5f) * .3f;
+        t0 = System.nanoTime(); ve = nuevo(sr, 0); double pk = 0; for (int i = 0; i + 4096 * 6 <= p6.length; i += 4096 * 6) { ve.procesarPistas(java.util.Arrays.copyOfRange(p6, i, i + 4096 * 6), sal, 4096); for (float z2 : sal) pk = Math.max(pk, Math.abs(z2)); }
+        ms = (System.nanoTime() - t0) / 1e6; ok(ms < 3000 && pk <= .951, "60 s con seis pistas en" + f(ms) + " ms, pico" + f(pk));
         System.out.println(mal == 0 ? "TODO BIEN" : mal + " FALLAS"); System.exit(mal == 0 ? 0 : 1);
     }
 }

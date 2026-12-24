@@ -1,5 +1,18 @@
 # Bitácora — JAT 8D
 
+## 23 dic 2026 (3) — 🤖 Un arco por instrumento y separación limpia con IA
+**Pedido de Jorge (por voz):** cada instrumento en su propia línea; poder acercar o alejar la voz y los instrumentos; que quede limpio; separar de 12 de la noche a 7 con el celular cargando.
+
+**Lluvia de ideas → elegido:** 6 instrumentos (los que la IA separa de verdad) en vez de 8 aproximados; al cambiar de arco intercambian lugares; botones grandes y "Callar"; trabajo nocturno por turnos de 8 min con avance anotado. **Descartado:** separar de noche mientras suena música (la trababa), y optimizar el modelo (pide más de 6 GB de memoria).
+
+**Checklist**
+- [x] Motor: distancia por arco (volumen, brillo y eco), callar, seis pistas reales (`procesarPistas`).
+- [x] Modelo HT-Demucs 6 (el del Separador de Pistas): botón manual, 136 MB, solo WiFi, cancelable.
+- [x] Las pistas se guardan en Descargas/JAT8D/Grabaciones separadas (respaldo: quedan aunque se desinstale). Límite 3 GB.
+- [x] De noche: `Noche.kt`. Para a las 7, si se desconecta, si suena música o si la batería pasa de 43 °C.
+- [x] Pruebas nuevas: descarga real, separación sin internet, corte a la mitad y seguir, hora de mañana.
+- [ ] Falta: medir en el Redmi cuánto tarda cada canción.
+
 ## 23 dic 2026 (2) — 🎶 Interfaz del Reproductor JAT + Separación por Instrumentos
 **Pedido de Jorge:** la misma interfaz del Reproductor JAT, con los cambios que pidió (semicírculo de instrumentos, offline, estados, 8D apagado al usar el escenario).
 

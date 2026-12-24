@@ -17,17 +17,17 @@ object Ajustes {
     private const val NOMBRE = "respaldo_jat8d.json"
     private fun p(ctx: Context) = ctx.getSharedPreferences("ocho", Context.MODE_PRIVATE)
 
-    /** Lugar de cada instrumento en grados: voz, bajo, batería, teclado, guitarra 1, guitarra 2, viento, cuerdas. */
-    val ESCENARIOS = listOf(intArrayOf(0, -40, 0, -75, 40, 52, 75, -52), intArrayOf(0, 28, 0, -70, 70, -50, -32, 52), intArrayOf(0, -30, 0, -70, 70, -52, 32, 52))
+    /** Cada escenario: grados de voz, bajo, batería, teclado, guitarra y otros; después el arco de cada uno (0 cerca … 5 lejos, sin repetir). */
+    val ESCENARIOS = listOf(intArrayOf(0, 25, 0, -50, 55, -25, 0, 3, 5, 2, 1, 4), intArrayOf(0, -45, 15, -30, 60, 40, 0, 2, 3, 4, 1, 5), intArrayOf(15, 40, 0, 50, -40, -30, 1, 3, 5, 2, 0, 4))
     /** efecto: 0 = original, 1 = 8D (gira), 2 = escenario fijo. */
-    val DE_FABRICA = mapOf("efecto" to 1, "modo" to Motor8D.GIRO, "velocidad" to 1, "fuerza" to 1, "sala" to 1, "voz" to 0, "aleatorio" to 0, "repetir" to 1, "rojo" to 0) + ESCENARIOS[0].mapIndexed { i, g -> "lugar$i" to g }
+    val DE_FABRICA = mapOf("efecto" to 1, "modo" to Motor8D.GIRO, "velocidad" to 1, "fuerza" to 1, "sala" to 1, "voz" to 0, "aleatorio" to 0, "repetir" to 1, "rojo" to 0) + mapOf("noche" to 1) + ESCENARIOS[0].mapIndexed { i, g -> "e$i" to g } + (0..5).map { "callado$it" to 0 }
     private val VELOCIDAD = floatArrayOf(14f, 9f, 5f)
     private val FUERZA = floatArrayOf(0.35f, 0.8f, 1f)
     private val SALA = floatArrayOf(0f, 0.35f, 0.9f)
 
     fun ver(ctx: Context, k: String) = p(ctx).getInt(k, DE_FABRICA.getValue(k))
     fun poner(ctx: Context, k: String, v: Int) { p(ctx).edit().putInt(k, v).apply(); aplicar(ctx); respaldar(ctx) }
-    fun ponerEscenario(ctx: Context, g: IntArray) { val e = p(ctx).edit(); g.forEachIndexed { i, v -> e.putInt("lugar$i", v) }; e.apply(); aplicar(ctx); respaldar(ctx) }
+    fun ponerEscenario(ctx: Context, g: IntArray) { val e = p(ctx).edit(); g.forEachIndexed { i, v -> e.putInt("e$i", v) }; e.apply(); aplicar(ctx); respaldar(ctx) }
     fun carpeta(ctx: Context) = p(ctx).getString("carpeta", "") ?: ""
     fun ponerCarpeta(ctx: Context, v: String) { p(ctx).edit().putString("carpeta", v).apply(); respaldar(ctx) }
     fun favoritas(ctx: Context): Set<String> = p(ctx).getStringSet("favoritas", null) ?: emptySet()
@@ -41,7 +41,7 @@ object Ajustes {
     }
 
     fun aplicar(ctx: Context) = Sonido.motor.run {
-        encender(ver(ctx, "efecto") > 0); escenario(ver(ctx, "efecto") == 2); for (i in 0..7) lugar(i, ver(ctx, "lugar$i").toFloat())
+        encender(ver(ctx, "efecto") > 0); escenario(ver(ctx, "efecto") == 2); for (i in 0..5) lugar(i, ver(ctx, "e$i").toFloat(), ver(ctx, "e${i + 6}"), ver(ctx, "callado$i") == 0)
         modo(ver(ctx, "modo")); vozAlCentro(ver(ctx, "voz") == 1)
         vuelta(VELOCIDAD[ver(ctx, "velocidad").coerceIn(0, 2)]); fuerza(FUERZA[ver(ctx, "fuerza").coerceIn(0, 2)]); sala(SALA[ver(ctx, "sala").coerceIn(0, 2)])
     }

@@ -14,6 +14,10 @@ android {
         minSdk = 26
         targetSdk = 34
         versionCode = numero
+        // la IA solo trae su motor para celulares de 64 bits (como el Redmi); el simulador de pruebas usa x86_64
+        val abi = (project.findProperty("abi") as String?) ?: "arm64-v8a"
+        ndk { abiFilters += abi }
+        buildConfigField("boolean", "PRUEBA", (abi != "arm64-v8a").toString())
         versionName = "1.0.$numero"
     }
 
@@ -31,13 +35,15 @@ android {
         getByName("release") {
             isMinifyEnabled = true
             isShrinkResources = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.getByName("jat")
         }
         getByName("debug") {
             signingConfig = signingConfigs.getByName("jat")
         }
     }
+
+    buildFeatures { buildConfig = true }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -52,6 +58,7 @@ android {
 }
 
 dependencies {
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.20.0")   // motor de la IA, trabaja sin internet
     implementation("androidx.media3:media3-exoplayer:1.5.1")
     implementation("androidx.media3:media3-session:1.5.1")
 }
