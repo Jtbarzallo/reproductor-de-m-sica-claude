@@ -7,6 +7,8 @@ package ec.jat.ocho;
  */
 public final class Motor8D {
     public static final int GIRO = 0, PENDULO = 1, INFINITO = 2, ESPIRAL = 3, ERRANTE = 4, DEDO = 5;
+    /** Escenario fijo: cada instrumento en su lugar y sin giro (modo rápido: centro/lados + bandas, sirve en cualquier canción). */
+    public static final int VOZ = 0, BAJO = 1, BATERIA = 2, TECLADO = 3, GUITARRA1 = 4, GUITARRA2 = 5, VIENTO = 6, CUERDAS = 7;
     private static final int PASO = 32;                     // la posición se recalcula cada 32 muestras
     private static final double DOSPI = 2 * Math.PI, ABRE = Math.toRadians(22);
     private static final double[][] SALA = {{.0297, .0371, .0411, .0437}, {.0307, .0361, .0423, .0453}};
@@ -15,6 +17,17 @@ public final class Motor8D {
     private volatile boolean encendido = true, vozCentro = false;
     private volatile int modo = GIRO;
     private volatile float vuelta = 8, fuerza = 1, sala = 0.35f, dedoX = 0, dedoZ = 1;
+
+    private volatile boolean escenario = false;
+    private final float[] grados = {0, -40, 0, -72, 40, 60, 75, -60};      // -90 izquierda … 90 derecha
+    private static final double[] LEJOS = {1, 1, 1.35, 1, 1, 1, 1.1, 1.1};  // la batería va al fondo
+    private volatile boolean moverEsc = true;
+    private final Fuente[] musico = new Fuente[8];
+    private final Filtro[][] partes = new Filtro[6][4];                     // cortes: bajo | platillos | 4 de los lados (2 pasos abajo, 2 arriba)
+    private final float[] arriba = new float[1];
+    private final double[] gAct = {0, -40, 0, -72, 40, 60, 75, -60};
+    private final float[] banda = new float[8];
+    private float esc = 0;                                                  // 0 = 8D, 1 = escenario
 
     // --- estado del sonido
     private int sr = 0, k = 0, pp = 0;
@@ -36,8 +49,11 @@ public final class Motor8D {
     private volatile int hi = 0;
     private long cuadros = 0;
 
-    public Motor8D() { frecuencia(44100); }
+    public Motor8D() {
+        for (int i = 0; i < 8; i++) musico[i] = new Fuente(); for (int i = 0; i < 6; i++) for (int j = 0; j < 4; j++) partes[i][j] = new Filtro(); frecuencia(44100); }
 
+    public void escenario(boolean v) { escenario = v; }
+    public void lugar(int instrumento, float g) { grados[instrumento] = Math.max(-90, Math.min(90, g)); moverEsc = true; }
     public void encender(boolean v) { encendido = v; }
     public void vozAlCentro(boolean v) { vozCentro = v; }
     public void modo(int m) { modo = m; }
@@ -56,6 +72,9 @@ public final class Motor8D {
             }
             bajos[0].corte(sr, 140, false); bajos[1].corte(sr, 140, false);
             for (Filtro[] f : altos) for (Filtro x : f) x.corte(sr, 140, true);
+            double[] cortes = {300, 5000, 600, 1500, 2700, 4300};
+            for (int i = 0; i < 6; i++) for (int j = 0; j < 4; j++) partes[i][j].corte(sr, Math.min(cortes[i], sr * 0.4), j > 1);
+            moverEsc = true;
             suelta = (float) (1 - Math.exp(-1 / (0.15 * sr)));
             sua = (float) (1 - Math.exp(-PASO / (0.09 * sr)));
         }
@@ -66,7 +85,7 @@ public final class Motor8D {
     public synchronized void limpiar() {
         for (Filtro f : bajos) f.cero();
         for (Filtro[] f : altos) for (Filtro x : f) x.cero();
-        for (Fuente f : fuente) f.cero();
+        for (Fuente f : fuente) f.cero(); for (Fuente f : musico) f.cero(); for (Filtro[] f : partes) for (Filtro x : f) x.cero(); esc = escenario ? 1 : 0;
         java.util.Arrays.fill(pre, 0); pp = k = 0; env = 0; nivel = 1; eM = eS = 0; mezcla = encendido ? 1 : 0;
         for (int o = 0; o < 2; o++) for (int c = 0; c < 4; c++) { java.util.Arrays.fill(comb[o][c], 0); cPos[o][c] = 0; cLp[o][c] = 0; }
     }
@@ -75,6 +94,13 @@ public final class Motor8D {
     public boolean activo() { return encendido || mezcla > 0 || nivel < 1; }
 
     private void mover() {
+        if (moverEsc || Math.abs(fz - fuerza) > 0.001f) {
+            moverEsc = false;
+            for (int i = 0; i < 8; i++) {                                   // se desliza hasta su lugar, sin saltos
+                gAct[i] += (grados[i] - gAct[i]) * sua; if (Math.abs(grados[i] - gAct[i]) > 0.05) moverEsc = true;
+                double g = Math.toRadians(gAct[i]); musico[i].poner(sr, (float) Math.sin(g), (float) Math.cos(g), (float) LEJOS[i], fz);
+            }
+        }
         int m = modo; float qx, qz, qd = 1;
         t += PASO / (double) (sr * vuelta);
         double a = DOSPI * t;
@@ -99,7 +125,7 @@ public final class Motor8D {
         int i = (hi + 1) % H; hN[i] = cuadros; hX[i] = x * (0.35f + 0.65f * dist / 1.75f) / 0.72f; hZ[i] = z * (0.35f + 0.65f * dist / 1.75f) / 0.72f; hi = i;
         // voz al centro: solo si la canción trae estéreo de verdad; si es casi mono, gira toda
         float q = (float) Math.sqrt(eS / Math.max(eM, 1e-8f));
-        float v = vozCentro ? lim((q - 0.06f) / 0.14f) : 0;
+        float v = vozCentro || escenario ? lim((q - 0.06f) / 0.14f) : 0;
         vozAct += (v - vozAct) * sua * 0.3f;
     }
 
@@ -118,10 +144,19 @@ public final class Motor8D {
             float v = vozAct, a, b;
             if (v > 0.001f) { a = al * (1 - v) + 1.5f * v * s; b = ar * (1 - v) + 1.5f * v * s; } else { a = al; b = ar; }
 
-            dir[0] = dir[1] = bajo + 0.9f * v * m;
-            fuente[0].paso(a * 0.5f, dir); fuente[1].paso(b * 0.5f, dir);
-
-            env = pre[pp]; pre[pp] = (a + b) * 0.5f; if (++pp == pre.length) pp = 0;
+            float qe = escenario ? 1 : 0; esc += (qe - esc) * 0.0004f; if (Math.abs(qe - esc) < 1e-3f) esc = qe;
+            float g8 = 1 - esc, seco = 0;
+            dir[0] = dir[1] = bajo + 0.9f * v * m * g8;
+            if (g8 > 0) { fuente[0].paso(a * 0.5f * g8, dir); fuente[1].paso(b * 0.5f * g8, dir); seco = (a + b) * 0.5f * g8; }
+            if (esc > 0) {
+                // centro → voz, bajo y batería; lados → los demás
+                banda[BAJO] = partir(0, m); banda[VOZ] = partir(1, arriba[0]) * (0.85f + 0.15f * v); float pl = banda[BATERIA] = arriba[0];
+                banda[TECLADO] = partir(2, 1.4f * s + (1 - v) * 0.2f * m);  // canción casi mono: los lados salen del centro
+                banda[GUITARRA1] = partir(3, arriba[0]); banda[GUITARRA2] = partir(4, arriba[0]); banda[VIENTO] = partir(5, arriba[0]); banda[CUERDAS] = arriba[0];
+                for (int j = 0; j < 8; j++) musico[j].pasoFijo(banda[j] * esc, dir);
+                seco += (m * 0.4f + pl + s * 0.8f) * esc;
+            }
+            env = pre[pp]; pre[pp] = seco; if (++pp == pre.length) pp = 0;
             float moja = sl * 0.07f * (0.6f + 0.4f * dist);
             for (int o = 0; o < 2; o++) {
                 float eco = 0;
@@ -140,6 +175,9 @@ public final class Motor8D {
             lr[i] = el * nivel; lr[i + 1] = er * nivel;
         }
     }
+
+    /** Corta en dos: devuelve lo de abajo y deja lo de arriba en arriba[0]. */
+    private float partir(int i, float x) { Filtro[] f = partes[i]; arriba[0] = f[3].paso(f[2].paso(x)); return f[1].paso(f[0].paso(x)); }
 
     /** Dónde se oye el sonido ahora, contando los segundos que Android tiene en reserva. salida = {x, z}. */
     public void posicion(float reserva, float[] salida) {
@@ -177,8 +215,12 @@ public final class Motor8D {
             }
         }
 
-        void paso(float v, float[] dir) {
-            ret[r] = nuca.paso(frente.paso(brillo.paso(v)));
+        void paso(float v, float[] dir) { oidos(nuca.paso(frente.paso(brillo.paso(v))), dir); }
+        /** Adelante y quieto: no hace falta el color de atrás. */
+        void pasoFijo(float v, float[] dir) { oidos(v, dir); }
+
+        private void oidos(float v, float[] dir) {
+            ret[r] = v;
             for (int o = 0; o < 2; o++) {
                 dA[o] += (dQ[o] - dA[o]) * 0.01f; gA[o] += (gQ[o] - gA[o]) * 0.01f;       // sin escalones
                 int e = (int) dA[o]; float f = dA[o] - e;

@@ -8,7 +8,7 @@ import android.provider.MediaStore
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 
-class Cancion(val id: Long, val titulo: String, val artista: String, val album: Long, val carpeta: String) {
+class Cancion(val id: Long, val titulo: String, val artista: String, val album: Long, val nomAlbum: String, val carpeta: String, val archivo: String) {
     fun item(): MediaItem = MediaItem.Builder().setMediaId(id.toString())
         .setUri(ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, id))
         .setMediaMetadata(MediaMetadata.Builder().setTitle(titulo).setArtist(artista)
@@ -25,7 +25,7 @@ object Musica {
         val M = MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
         val ruta = if (Build.VERSION.SDK_INT >= 29) MediaStore.Audio.Media.RELATIVE_PATH else MediaStore.Audio.Media.DATA
         val col = arrayOf(MediaStore.Audio.Media._ID, MediaStore.Audio.Media.TITLE, MediaStore.Audio.Media.ARTIST,
-            MediaStore.Audio.Media.ALBUM_ID, MediaStore.Audio.Media.DISPLAY_NAME, ruta)
+            MediaStore.Audio.Media.ALBUM_ID, MediaStore.Audio.Media.DISPLAY_NAME, ruta, MediaStore.Audio.Media.ALBUM)
         val lista = ArrayList<Cancion>()
         ctx.contentResolver.query(M, col, "${MediaStore.Audio.Media.IS_MUSIC} != 0", null, "${MediaStore.Audio.Media.TITLE} COLLATE NOCASE")?.use { c ->
             while (c.moveToNext()) {
@@ -35,7 +35,8 @@ object Musica {
                 if (VOZ.containsMatchIn(carpeta) || ARCHIVO_VOZ.containsMatchIn(archivo)) continue
                 val art = c.getString(2).orEmpty()
                 lista.add(Cancion(c.getLong(0), c.getString(1).orEmpty().ifBlank { archivo.substringBeforeLast('.') },
-                    if (art == "<unknown>") "" else art, c.getLong(3), carpeta.ifEmpty { "Carpeta principal" }))
+                    if (art == "<unknown>") "" else art, c.getLong(3),
+                    c.getString(6).orEmpty().let { if (it == carpeta.substringAfterLast('/') || it == "<unknown>") "" else it }, carpeta.ifEmpty { "Carpeta principal" }, archivo))
             }
         }
         return lista

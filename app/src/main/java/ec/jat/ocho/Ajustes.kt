@@ -6,6 +6,7 @@ import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
 import androidx.media3.common.Player
+import org.json.JSONArray
 import org.json.JSONObject
 
 /**
@@ -16,15 +17,23 @@ object Ajustes {
     private const val NOMBRE = "respaldo_jat8d.json"
     private fun p(ctx: Context) = ctx.getSharedPreferences("ocho", Context.MODE_PRIVATE)
 
-    val DE_FABRICA = mapOf("encendido" to 1, "modo" to Motor8D.GIRO, "velocidad" to 1, "fuerza" to 1, "sala" to 1, "voz" to 0, "aleatorio" to 0)
+    /** Lugar de cada instrumento en grados: voz, bajo, batería, teclado, guitarra 1, guitarra 2, viento, cuerdas. */
+    val ESCENARIOS = listOf(intArrayOf(0, -40, 0, -72, 40, 60, 75, -60), intArrayOf(0, 15, 0, -60, 70, -30, 40, -80), intArrayOf(0, 0, 0, -30, 60, -60, 30, -45))
+    /** efecto: 0 = original, 1 = 8D (gira), 2 = escenario fijo. */
+    val DE_FABRICA = mapOf("efecto" to 1, "modo" to Motor8D.GIRO, "velocidad" to 1, "fuerza" to 1, "sala" to 1, "voz" to 0, "aleatorio" to 0, "repetir" to 1, "rojo" to 0) + ESCENARIOS[0].mapIndexed { i, g -> "lugar$i" to g }
     private val VELOCIDAD = floatArrayOf(14f, 9f, 5f)
     private val FUERZA = floatArrayOf(0.35f, 0.8f, 1f)
     private val SALA = floatArrayOf(0f, 0.35f, 0.9f)
 
     fun ver(ctx: Context, k: String) = p(ctx).getInt(k, DE_FABRICA.getValue(k))
     fun poner(ctx: Context, k: String, v: Int) { p(ctx).edit().putInt(k, v).apply(); aplicar(ctx); respaldar(ctx) }
+    fun ponerEscenario(ctx: Context, g: IntArray) { val e = p(ctx).edit(); g.forEachIndexed { i, v -> e.putInt("lugar$i", v) }; e.apply(); aplicar(ctx); respaldar(ctx) }
     fun carpeta(ctx: Context) = p(ctx).getString("carpeta", "") ?: ""
     fun ponerCarpeta(ctx: Context, v: String) { p(ctx).edit().putString("carpeta", v).apply(); respaldar(ctx) }
+    fun favoritas(ctx: Context): Set<String> = p(ctx).getStringSet("favoritas", null) ?: emptySet()
+    fun favorita(ctx: Context, archivo: String) {
+        val f = favoritas(ctx); p(ctx).edit().putStringSet("favoritas", if (archivo in f) f - archivo else f + archivo).apply(); respaldar(ctx)
+    }
     fun ultima(ctx: Context) = p(ctx).getLong("ultima", -1) to p(ctx).getLong("donde", 0)
     fun guardarUltima(ctx: Context, j: Player) {
         val id = j.currentMediaItem?.mediaId?.toLongOrNull() ?: return
@@ -32,12 +41,13 @@ object Ajustes {
     }
 
     fun aplicar(ctx: Context) = Sonido.motor.run {
-        encender(ver(ctx, "encendido") == 1); modo(ver(ctx, "modo")); vozAlCentro(ver(ctx, "voz") == 1)
+        encender(ver(ctx, "efecto") > 0); escenario(ver(ctx, "efecto") == 2); for (i in 0..7) lugar(i, ver(ctx, "lugar$i").toFloat())
+        modo(ver(ctx, "modo")); vozAlCentro(ver(ctx, "voz") == 1)
         vuelta(VELOCIDAD[ver(ctx, "velocidad").coerceIn(0, 2)]); fuerza(FUERZA[ver(ctx, "fuerza").coerceIn(0, 2)]); sala(SALA[ver(ctx, "sala").coerceIn(0, 2)])
     }
 
     private fun respaldar(ctx: Context) {
-        val o = JSONObject().put("app", "JAT 8D").put("carpeta", carpeta(ctx))
+        val o = JSONObject().put("app", "JAT 8D").put("carpeta", carpeta(ctx)).put("favoritas", JSONArray(favoritas(ctx)))
         DE_FABRICA.keys.forEach { o.put(it, ver(ctx, it)) }
         val app = ctx.applicationContext
         hilo.execute { escribir(app, o.toString(2).toByteArray()) }
@@ -67,6 +77,8 @@ object Ajustes {
         if (o.optString("app") != "JAT 8D") false else {
             val e = p(ctx).edit().putString("carpeta", o.optString("carpeta"))
             DE_FABRICA.forEach { (k, d) -> e.putInt(k, o.optInt(k, d)) }
+            val a = o.optJSONArray("favoritas") ?: JSONArray()
+            e.putStringSet("favoritas", favoritas(ctx) + (0 until a.length()).map { a.getString(it) })
             e.apply(); aplicar(ctx); respaldar(ctx); true
         }
     } catch (e: Exception) { false }

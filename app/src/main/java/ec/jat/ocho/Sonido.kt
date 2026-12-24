@@ -67,7 +67,8 @@ object Sonido {
             .setHandleAudioBecomingNoisy(true)          // si se salen los audífonos, pausa
             .setWakeMode(C.WAKE_MODE_LOCAL)
             .build()
-        p.repeatMode = Player.REPEAT_MODE_ALL
+        p.repeatMode = if (Ajustes.ver(app, "repetir") == 2) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_ALL
+        p.shuffleModeEnabled = Ajustes.ver(app, "aleatorio") == 1
         var malas = 0
         p.addAnalyticsListener(object : AnalyticsListener {
             override fun onAudioUnderrun(e: AnalyticsListener.EventTime, tam: Int, ms: Long, desde: Long) {

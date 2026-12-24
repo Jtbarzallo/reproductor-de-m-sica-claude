@@ -1,5 +1,15 @@
 # Bitácora — JAT 8D
 
+## 23 dic 2026 (2) — 🎶 Interfaz del Reproductor JAT + Separación por Instrumentos
+**Pedido de Jorge:** la misma interfaz del Reproductor JAT, con los cambios que pidió (semicírculo de instrumentos, offline, estados, 8D apagado al usar el escenario).
+
+**Checklist**
+- [x] Interfaz igual (lista con portadas, mini reproductor oscuro, menú de abajo, "Reproduciendo" con el color de la carátula), nativa.
+- [x] Escenario: 8 instrumentos que se arrastran, presets y nombres con su lado. Con el escenario el giro 8D se apaga.
+- [x] Modo rápido: centro/lados + bandas de frecuencia. Es aproximado, no separa de verdad. 100 % offline.
+- [x] Favoritas y lugares también quedan en el respaldo.
+- [ ] Separación con IA (stems reales, caché por hash con límite LRU, modelo con botón manual): pendiente.
+
 ## 23 dic 2026 — 🎧 Primera versión
 **Pedido de Jorge:** otro reproductor, especializado en 8D.
 
