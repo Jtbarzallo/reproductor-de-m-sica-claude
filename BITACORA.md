@@ -3,6 +3,18 @@
 > 📌 **Regla fija de Jorge (24 dic 2026), para todas las aplicaciones:** estar siempre a la vanguardia.
 > En cada cambio: hacer lluvia de ideas, buscar mejoras en cualquier aspecto (no solo las que pide Jorge), avisarle y proponerle innovaciones. Lo propuesto se anota en la lista de mejoras y lo hecho, aquí.
 
+## 24 dic 2026 — 🔌 Separa a cualquier hora, no solo de noche
+**Pedido de Jorge (por voz):** revisó y en la noche no se separó nada: faltaba bajar el modelo con el botón. Pidió que sea automático y a cualquier hora, mientras el celular carga y no lo usa.
+
+**Decisiones:** "sin usar" = pantalla apagada y sin música. El modelo se baja solo, una vez, por WiFi y cargando (cambia la regla anterior de "solo con botón"; el botón sigue). Si Jorge cancela la descarga, no insiste en 12 horas. Nunca datos móviles.
+
+**Checklist**
+- [x] `Noche.kt`: sin horario; se detiene al encender la pantalla y sigue después donde quedó. Con todo hecho, vuelve a mirar cada 3 horas.
+- [x] Descarga automática, con aviso al terminar; si se corta, sigue desde donde iba.
+- [x] El turno nocturno de la versión anterior se borra solo al abrir la app.
+- [x] Pruebas nuevas: descarga sola, descarga cortada, pantalla encendida no separa, a las 3 de la tarde sí.
+- [ ] Falta: ver en el Redmi si Xiaomi lo deja trabajar por detrás.
+
 ## 23 dic 2026 (3) — 🤖 Un arco por instrumento y separación limpia con IA
 **Pedido de Jorge (por voz):** cada instrumento en su propia línea; poder acercar o alejar la voz y los instrumentos; que quede limpio; separar de 12 de la noche a 7 con el celular cargando.
 

@@ -60,18 +60,23 @@ object Separador {
         return cm.getNetworkCapabilities(cm.activeNetwork)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED) == true
     }
 
-    /** Solo con el botón y solo por WiFi. Si el WiFi se va a la mitad, se detiene. */
+    @Volatile var cancelada = false; private set
+    /** Solo por WiFi: con el botón, o sola al cargar (Noche.kt). Si el WiFi se va a la mitad, se detiene y después sigue desde ahí. */
     fun bajar(ctx: Context, listo: () -> Unit) {
         if (bajando || hayModelo(ctx)) return
         if (!hayWifi(ctx)) { decir("Conéctate a WiFi para descargar el modelo. Nunca uso tus datos móviles."); return }
-        bajando = true; cancelar = false; decir("Descargando el modelo: 0 %")
+        bajando = true; cancelar = false; cancelada = false; decir("Descargando el modelo: 0 %")
         Thread {
             val tmp = File(modelo(ctx).path + ".bajando")
             try {
                 val c = URL(URL_MODELO).openConnection() as HttpURLConnection; c.connectTimeout = 15000; c.readTimeout = 30000
-                if (c.responseCode != 200) throw java.io.IOException("servidor ${c.responseCode}")
+                if (tmp.length() >= TAM) tmp.delete()
+                val ya = tmp.length(); if (ya > 0) c.setRequestProperty("Range", "bytes=$ya-")
+                val sigue = ya > 0 && c.responseCode == 206
+                if (!sigue && c.responseCode != 200) throw java.io.IOException("servidor ${c.responseCode}")
                 val md = MessageDigest.getInstance("SHA-256"); var van = 0L; var ult = 0L
-                c.inputStream.use { e -> FileOutputStream(tmp).use { s ->
+                if (sigue) { tmp.inputStream().use { e -> val b = ByteArray(1 shl 16); while (true) { val k = e.read(b); if (k < 0) break; md.update(b, 0, k) } }; van = ya; android.util.Log.i("JAT8D", "Modelo: sigue desde $ya") }
+                c.inputStream.use { e -> FileOutputStream(tmp, sigue).use { s ->
                     val b = ByteArray(1 shl 16)
                     while (true) {
                         if (cancelar) throw InterruptedException()
@@ -80,11 +85,12 @@ object Separador {
                         if (van - ult > 1_500_000) { ult = van; if (!hayWifi(ctx)) throw java.io.IOException("sin WiFi"); decir("Descargando el modelo: ${van * 100 / TAM} % de 136 MB") }
                     }
                 } }
-                if (van != TAM || md.digest().joinToString("") { "%02x".format(it) } != SHA) throw java.io.IOException("incompleto")
-                tmp.renameTo(modelo(ctx)); decir("✔ Modelo listo. Ya puedes separar sin internet."); listo()
-            } catch (e: InterruptedException) { decir("Descarga cancelada.") }
+                if (van < TAM) throw java.io.IOException("cortado en $van")
+                if (van != TAM || md.digest().joinToString("") { "%02x".format(it) } != SHA) { tmp.delete(); throw java.io.IOException("incompleto") }
+                tmp.renameTo(modelo(ctx)); android.util.Log.i("JAT8D", "Modelo listo"); decir("✔ Modelo listo. Ya puedes separar sin internet."); listo()
+            } catch (e: InterruptedException) { tmp.delete(); cancelada = true; decir("Descarga cancelada.") }
             catch (e: Exception) { android.util.Log.w("JAT8D", "Modelo", e); decir("No se pudo descargar. Revisa el WiFi e intenta otra vez.") }
-            finally { tmp.delete(); bajando = false; cancelar = false; alCambiar?.invoke() }
+            finally { bajando = false; cancelar = false; alCambiar?.invoke() }
         }.start()
     }
 

@@ -533,13 +533,13 @@ class MainActivity : Activity() {
         val s = actual(); val modelo = Separador.hayModelo(this); val hechas = Pistas.leer(this); val lista = s != null && s.clave in hechas
         estadoEsc.text = if (lista) "✔ En caché · Separación limpia" else "✔ Offline listo · Modo rápido (aproximado)"
         val ocupado = Separador.bajando || Separador.trabajando
-        iaT.text = if (ocupado || Separador.estado.isNotEmpty() && !lista) Separador.estado else if (!modelo) "Separa de verdad cada instrumento. Necesita un modelo que se descarga una sola vez; después funciona sin internet."
+        iaT.text = if (ocupado || Separador.estado.isNotEmpty() && !lista) Separador.estado else if (!modelo) "Separa de verdad cada instrumento. Necesita un modelo que se descarga una sola vez" + (if (Ajustes.ver(this, "noche") == 1) ": se baja solo al cargar con WiFi, o ahora con el botón." else ".") + " Después funciona sin internet."
             else if (lista) "✔ Esta canción ya está separada: al mover un instrumento, se mueve solo él." else "Esta canción todavía no está separada."
         iaB.text = if (Separador.bajando) "✖ Cancelar descarga" else if (Separador.trabajando) "✖ Detener" else if (!modelo) "⬇️ Descargar modelo · 136 MB · solo WiFi" else "▶ Separar esta canción ahora"
         iaB.visibility = if (lista && !ocupado) View.GONE else View.VISIBLE
-        val n = Ajustes.ver(this, "noche") == 1; nocheB.text = if (n) "🌙 De 12 a 7, cargando: SÍ" else "🌙 De 12 a 7, cargando: NO"; marcar(nocheB, n, pal, 14); nocheB.visibility = if (modelo) View.VISIBLE else View.GONE
+        val n = Ajustes.ver(this, "noche") == 1; nocheB.text = if (n) "🔌 Separar solas al cargar: SÍ" else "🔌 Separar solas al cargar: NO"; marcar(nocheB, n, pal, 14)
         val min = Separador.minutosUltima(this)
-        iaC.text = "Listas: ${todas.count { it.clave in hechas }} de ${todas.size} · ocupan ${Pistas.ocupa(this) / 1_000_000} MB de ${Pistas.LIMITE / 1_000_000_000} GB" + if (min > 0) "\nLa última tardó $min min" else ""
+        iaC.text = "Listas: ${todas.count { it.clave in hechas }} de ${todas.size} · ocupan ${Pistas.ocupa(this) / 1_000_000} MB de ${Pistas.LIMITE / 1_000_000_000} GB" + (if (min > 0) "\nLa última tardó $min min" else "") + (if (n) "\nTrabaja a cualquier hora: cargando, con la pantalla apagada y sin música." else "")
         iaC.visibility = if (modelo) View.VISIBLE else View.GONE
     }
     private fun efecto(v: Int) {

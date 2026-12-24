@@ -7,6 +7,7 @@
 - [ ] Guardar una canción ya convertida a 8D como archivo
 - [x] Un arco por instrumento, acercar/alejar y callar
 - [ ] Separar guitarra 1 y 2 (hoy el modelo da una sola guitarra)
+- [x] Separar a cualquier hora al cargar y sin usar; el modelo se baja solo por WiFi
 
 ## Propuestas de Claude (24 dic 2026, falta que Jorge elija)
 - [ ] 🎤 Modo karaoke: voz callada + letra sincronizada, con un botón

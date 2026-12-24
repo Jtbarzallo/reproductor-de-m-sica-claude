@@ -99,7 +99,7 @@ def espera(f, seg):
         time.sleep(4)
     return False
 toca('Zamba tres'); time.sleep(1); toca('Abrir reproductor'); time.sleep(1); [sh('input swipe 100 700 100 1900 250') for _ in range(6)]; time.sleep(1); toca('Repetir'); toca('Descargar modelo', 6); time.sleep(1); ok(bool(halla('Conéctate a WiFi')), 'sin WiFi no baja nada'); foto('12_ia_sin_red')
-sh('svc wifi enable'); time.sleep(15); toca('Descargar modelo'); time.sleep(3); foto('12b_bajando'); ok(espera(lambda: halla('Separar esta canción'), 240), 'baja el modelo por WiFi'); sh('svc wifi disable; svc data disable')
+sh('svc wifi enable'); time.sleep(8); foto('12b_bajando'); ok(espera(lambda: halla('Separar esta canción'), 420), 'con WiFi y cargando baja sola el modelo, sin tocar nada'); ok('Modelo listo' in sh('dumpsys notification --noredact'), 'avisa que el modelo está listo'); sh('svc wifi disable; svc data disable')
 toca('Separar esta canción', 2); time.sleep(25); foto('12c_separando'); ok(suena(), 'la música sigue mientras separa'); ok(espera(lambda: logs('SEPARADA Zamba'), 400), 'separa sin internet: ' + ' '.join(logs('SEPARADA Zamba')[-1:])[-90:])
 time.sleep(4); foto('12d_lista'); ok(suena() and bool(logs('pistas de sonido: 6')) and bool(halla('ya está separada')), 'al terminar pasa sola a las seis pistas')
 n0 = len(logs('CORTE')); sh('input swipe 100 700 100 1900 250'); 
@@ -114,12 +114,16 @@ for k in range(3): P6.append(np.frombuffer(sp.run(['ffmpeg', '-v', 'error', '-i'
 P6 = np.concatenate([q[:min(map(len, P6))] for q in P6], 1); rm = np.sqrt((P6 ** 2).mean(0)); print('fuerza de cada pista (voz bajo batería teclado guitarra otros):', rm.round(3)); L.write(f'pistas {rm.round(3)}\n')
 ok(rm[1] > .1 and rm[2] > .02 and max(rm[0], *rm[3:]) < rm[2] / 2, 'el bajo y la batería quedan cada uno en su pista'); mz = (bj + bt)[:len(P6)]; su = P6.sum(1); w_ = np.fft.irfft(np.fft.rfft(su[:R*10], R*20) * np.conj(np.fft.rfft(mz[:R*10], R*20))); at = int(np.argmax(w_)); at -= R*20 if at > R*10 else 0
 co = np.corrcoef(su[max(at,0)+R:max(at,0)+R*15], mz[R:R*15])[0, 1]; ok(co > .93, f'las seis juntas son la canción entera: parecido {co:.3f}, desfase {at} muestras')
-sh('cmd media_session dispatch pause'); print(adb('root')); time.sleep(6); sh('settings put global auto_time 0; date 122400102026; dumpsys battery set ac 1; dumpsys battery set status 2'); time.sleep(2)
-sh(f'am force-stop {P}'); sh(f'am start -W -n {P}/.MainActivity'); time.sleep(4); sh('input keyevent HOME'); adb('logcat', '-c'); js = sh(f'cmd jobscheduler run -f {P} 80'); print(js)
-ok(espera(lambda: logs('pedazo 3 de'), 200), 'de noche separa sola: ' + js.strip()); sh(f'am force-stop {P}'); n3 = logs('pedazo')[-1]; time.sleep(2)
-sh(f'am start -W -n {P}/.MainActivity'); time.sleep(3); sh('input keyevent HOME'); sh(f'cmd jobscheduler run -f {P} 80'); ok(espera(lambda: logs('pedazo')[-1] != n3, 120), 'se interrumpe y sigue: ' + n3.split('JAT8D')[-1] + ' →' + logs('pedazo')[-1].split('JAT8D')[-1]); ok('pedazo 1 de' not in logs('pedazo')[-1], 'no empezó de nuevo')
+sh('cmd media_session dispatch pause'); print(adb('root')); time.sleep(6); MO = f'/data/data/{P}/no_backup/modelos/seis_pistas.onnx'
+sh(f'am force-stop {P}; mv {MO} {MO}.bajando; truncate -s 90000000 {MO}.bajando; svc wifi enable'); time.sleep(12); adb('logcat', '-c'); sh(f'am start -W -n {P}/.MainActivity'); time.sleep(3); sh(f'cmd jobscheduler run -f {P} 81')
+ok(espera(lambda: logs('Modelo listo'), 240) and bool(logs('sigue desde 90000000')), 'una descarga cortada sigue desde donde quedó'); sh('svc wifi disable; svc data disable')
+sh('settings put global auto_time 0; date 122415002026; dumpsys battery set ac 1; dumpsys battery set status 2'); time.sleep(2)
+sh(f'am force-stop {P}'); sh(f'am start -W -n {P}/.MainActivity'); time.sleep(4); sh('input keyevent HOME'); adb('logcat', '-c'); sh(f'cmd jobscheduler run -f {P} 81'); time.sleep(25); ok(not logs('pedazo'), 'con la pantalla encendida no separa')
+sh('input keyevent 223'); time.sleep(2); js = sh(f'cmd jobscheduler run -f {P} 81'); print(js)
+ok(espera(lambda: logs('pedazo 3 de'), 200), 'a las 3 de la tarde, cargando y sin usar, separa sola: ' + js.strip()); sh(f'am force-stop {P}'); n3 = logs('pedazo')[-1]; time.sleep(2)
+sh(f'am start -W -n {P}/.MainActivity'); time.sleep(3); sh('input keyevent HOME; input keyevent 223'); sh(f'cmd jobscheduler run -f {P} 81'); ok(espera(lambda: logs('pedazo')[-1] != n3, 120), 'se interrumpe y sigue: ' + n3.split('JAT8D')[-1] + ' →' + logs('pedazo')[-1].split('JAT8D')[-1]); ok('pedazo 1 de' not in logs('pedazo')[-1], 'no empezó de nuevo')
 ok(espera(lambda: logs('SEPARADA') and logs('SEPARADA'), 700), 'termina la segunda: ' + ' '.join(logs('SEPARADA')[-1:])[-90:])
-sh(f'date 122409002026'); sh(f'am force-stop {P}'); n4 = len(logs('pedazo')); sh(f'am start -W -n {P}/.MainActivity'); time.sleep(3); sh(f'cmd jobscheduler run -f {P} 80'); time.sleep(25); ok(len(logs('pedazo')) == n4, 'a las 9 de la mañana no separa')
+sh('input keyevent 224; wm dismiss-keyguard'); time.sleep(1); sh(f'am start -W -n {P}/.MainActivity'); time.sleep(3)
 ok(sum('Pistas' in (n.get('text') or '') for n in nodos()) == 0, 'las pistas no salen como canciones'); foto('13_fin_ia'); toca('Canción uno'); toca('Abrir reproductor'); [sh('input swipe 100 700 100 1900 250') for _ in range(6)]; time.sleep(1); toca('Repetir'); sh('input keyevent 4'); time.sleep(2)
 sh('input keyevent HOME'); time.sleep(2); a = media(); sh('input keyevent 26'); time.sleep(60); b = media()
 ok(suena() and b[1] > a[1] + 50000, f'pantalla apagada 60 s: sigue ({a[1]} → {b[1]})'); sh('input keyevent 224; wm dismiss-keyguard'); time.sleep(1)
