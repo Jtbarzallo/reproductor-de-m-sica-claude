@@ -249,7 +249,7 @@ class MainActivity : Activity() {
     private fun estado() {
         val j = jug ?: return; val m = j.mediaMetadata
         titulo.text = if (j.currentMediaItem == null) "Elige una canción" else listOf(m.title, m.artist).filter { !it.isNullOrBlank() }.joinToString("  ·  ")
-        play.text = if (j.playWhenReady && j.playbackState != Player.STATE_IDLE) "⏸\uFE0E" else "▶\uFE0E"
+        play.text = if (j.playWhenReady && j.playbackState != Player.STATE_IDLE) "❚❚" else "▶\uFE0E"
         play.contentDescription = if (j.playWhenReady) "Pausar" else "Tocar"
         mapa.girando = j.isPlaying && Ajustes.ver(this, "encendido") == 1
         avance()
