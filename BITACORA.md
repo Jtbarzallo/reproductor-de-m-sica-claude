@@ -1,5 +1,8 @@
 # Bitácora — JAT 8D
 
+> 📌 **Regla fija de Jorge (24 dic 2026), para todas las aplicaciones:** estar siempre a la vanguardia.
+> En cada cambio: hacer lluvia de ideas, buscar mejoras en cualquier aspecto (no solo las que pide Jorge), avisarle y proponerle innovaciones. Lo propuesto se anota en la lista de mejoras y lo hecho, aquí.
+
 ## 23 dic 2026 (3) — 🤖 Un arco por instrumento y separación limpia con IA
 **Pedido de Jorge (por voz):** cada instrumento en su propia línea; poder acercar o alejar la voz y los instrumentos; que quede limpio; separar de 12 de la noche a 7 con el celular cargando.
 
