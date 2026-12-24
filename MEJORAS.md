@@ -134,3 +134,5 @@
 - [x] 2026-12-23: motor de música nativo de Android en la pantalla principal para que no se trabe (falta confirmar en el celular)
 - [x] 2026-12-23 (noche): modo DJ y 8D en el motor nativo: eran la causa de que se trabara "después de un tiempo" (ajuste guardado) + 🩺 diagnóstico de cortes (falta confirmar en el celular)
 - [ ] Modo DJ nativo: volver a unir los golpes de las dos canciones
+
+- [x] 2026-12-23 (noche): 8D más marcado (14 a 16 dB entre oídos) y prueba izquierda/derecha por la salida de Android (falta confirmar con audífonos)

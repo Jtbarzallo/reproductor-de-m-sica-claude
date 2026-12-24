@@ -45,6 +45,14 @@ public class ProbarEfectos {
             }
             double dB = 10 * Math.log10(sal / ent); ok(mx > 3 && mn < .34, sr + " 8D gira: " + 10 * Math.log10(mx) + " / " + 10 * Math.log10(mn) + " dB");
             ok(Math.abs(dB) < 5 && pico <= .91, sr + " 8D nivel " + dB + " dB, pico " + pico);
+            double my = 0, me = 9; float[] vz = new float[sr * 2 * 10];       // voz y guitarra: 300 + 700 + 1200 Hz
+            for (int i = 0; i < vz.length; i += 2) { double t = i / 2 / (double) sr; vz[i] = vz[i + 1] = (float) (.15 * (Math.sin(1885 * t) + Math.sin(4398 * t) + Math.sin(7540 * t))); }
+            Efectos ev = new Efectos(); ev.frecuencia(sr); ev.poner(N, P); ev.ocho(5);
+            for (int i = 0; i < vz.length; i += sr / 10 * 2) {
+                float[] b = java.util.Arrays.copyOfRange(vz, i, Math.min(vz.length, i + sr / 10 * 2)); ev.procesar(b, b.length); if (i < sr) continue;
+                double l = 0, r = 0; for (int k = 0; k + 1 < b.length; k += 2) { l += b[k] * b[k]; r += b[k + 1] * b[k + 1]; } my = Math.max(my, r / l); me = Math.min(me, r / l);
+            }
+            ok(my > 8 && me < .125, sr + " 8D se nota en voz y guitarra: " + 10 * Math.log10(my) + " / " + 10 * Math.log10(me) + " dB");
             float[] g = onda(45, .4, .4, sr); e.ocho(0); e.ocho(5); e.procesar(g, g.length); double l = 0, r = 0;
             for (int i = 0; i + 1 < g.length; i += 2) { l += g[i] * g[i]; r += g[i + 1] * g[i + 1]; } ok(Math.abs(l / r - 1) < .1, sr + " 8D graves al centro");
             e.ocho(0); ok(!e.activo(), sr + " 8D apagado no calcula");

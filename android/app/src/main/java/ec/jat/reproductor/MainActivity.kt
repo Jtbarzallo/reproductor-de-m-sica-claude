@@ -291,6 +291,34 @@ class MainActivity : Activity() {
             }
         }
 
+        /** Prueba de parlantes: un pitido solo a la izquierda y otro solo a la derecha, por la misma salida que la música. */
+        @JavascriptInterface
+        fun pitidos() {
+            Thread {
+                try {
+                    val hz = 44100; val n = (hz * 2.4).toInt(); val s = ShortArray(n * 2)
+                    fun tono(canal: Int, ini: Double, f: Double) {
+                        val a = (ini * hz).toInt(); val m = (hz * 0.9).toInt(); val borde = hz * 0.03
+                        for (i in 0 until m) {
+                            val g = minOf(1.0, i / borde, (m - i) / borde)
+                            s[(a + i) * 2 + canal] = (Math.sin(2 * Math.PI * f * i / hz) * 9800 * g).toInt().toShort()
+                        }
+                    }
+                    tono(0, 0.1, 660.0); tono(1, 1.4, 880.0)
+                    val t = android.media.AudioTrack.Builder()
+                        .setAudioAttributes(android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_MEDIA)
+                            .setContentType(android.media.AudioAttributes.CONTENT_TYPE_MUSIC).build())
+                        .setAudioFormat(android.media.AudioFormat.Builder().setSampleRate(hz)
+                            .setEncoding(android.media.AudioFormat.ENCODING_PCM_16BIT)
+                            .setChannelMask(android.media.AudioFormat.CHANNEL_OUT_STEREO).build())
+                        .setTransferMode(android.media.AudioTrack.MODE_STATIC).setBufferSizeInBytes(s.size * 2).build()
+                    t.write(s, 0, s.size); t.play()
+                    Diario.anotar(this@MainActivity, "prueba izquierda/derecha: ${t.channelCount} canales, sale por ${t.routedDevice?.productName}")
+                    Thread.sleep(2800); t.release()
+                } catch (e: Exception) { Diario.anotar(this@MainActivity, "prueba izquierda/derecha falló: ${e.message}") }
+            }.start()
+        }
+
         /** Diario de cortes de sonido: anotar algo / copiarlo para mandarlo. */
         @JavascriptInterface
         fun anotar(t: String) = Diario.anotar(this@MainActivity, t)

@@ -1071,6 +1071,15 @@ setInterval(() => {
 // --- Prueba: un pitido solo por la izquierda y luego solo por la derecha ---
 $('bProbar').onclick = async () => {
   if(probando) return;
+  if(NATIVO && AndroidJAT.pitidos){          // por la salida de Android, la misma de la música
+    const el = $('estEstado'); probando = true; $('bProbar').disabled = true;
+    decks.forEach(d => d.volume = 0.08); AndroidJAT.pitidos();
+    el.textContent = '◀◀ Ahora debe sonar SOLO por la IZQUIERDA'; await espera(1400);
+    el.textContent = 'Ahora debe sonar SOLO por la DERECHA ▶▶'; await espera(1300);
+    decks.forEach(d => d.volume = +$('vol').value);
+    el.textContent = 'Primero izquierda y después derecha. Con audífonos se nota mejor.'; await espera(5000);
+    probando = false; $('bProbar').disabled = false; pintarEstadoEstereo(); return;
+  }
   despertarAudio(); if(nat.d){ armarAudio(); if(ctxA) ctxA.resume().catch(() => {}); natOrden('vol', {vol: 0.08}); }
   const el = $('estEstado');
   if(!ctxA){ el.textContent = '⚠ No se pudo iniciar el audio en este celular.'; return; }
@@ -1135,7 +1144,7 @@ function armar8D(c, fuente){
     const ret = c.createDelay(0.01); ret.delayTime.value = 0.00035;
     const itd = g(-signo * 0.00032); x.connect(itd); itd.connect(ret.delayTime);   // oído lejano: hasta 0,67 ms tarde
     const sombra = filtro('highshelf', 1600); sombra.gain.value = 0; forma.connect(sombra.gain);
-    const nivel = g(1); const ild = g(signo * 0.18); x.connect(ild); ild.connect(nivel.gain);   // ±1,5 dB en todo el sonido
+    const nivel = g(1); const ild = g(signo * 0.6); x.connect(ild); ild.connect(nivel.gain);   // de un lado a otro ±12 dB en todo el sonido
     cerca.connect(ret); ret.connect(sombra); sombra.connect(nivel);
     return nivel;
   };

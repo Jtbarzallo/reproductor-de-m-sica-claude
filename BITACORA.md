@@ -5,6 +5,19 @@ Antes de cada cambio se revisa esta bitácora y la lista [MEJORAS.md](MEJORAS.md
 
 ---
 
+## 23 dic 2026 (noche, 2) — 🌀 El 8D no se nota y la prueba izquierda/derecha suena igual
+**Reporte de Jorge:** el 8D no funciona, tampoco con audífonos; la prueba de lados suena igual. En YouTube el 8D sí se oye (el celular NO está en mono).
+
+**Encontrado:** (1) el 8D casi no movía la voz ni la guitarra: 4 a 5 dB entre oídos (la prueba vieja usaba ruido con muchos agudos y salía bien); (2) los pitidos salían por la página, no por la salida de Android. En PC la página los separa bien; no está confirmado por qué en el Redmi suenan iguales.
+
+**Checklist**
+- [x] 8D más marcado: 14 a 16 dB entre oídos en voz y guitarra (Android y página). Los graves siguen al centro.
+- [x] Prueba izquierda/derecha por la salida de Android; anota en el diario canales y por dónde sale.
+- [x] Prueba nueva con sonido parecido a voz y guitarra.
+- [ ] Falta: que Jorge lo pruebe con audífonos.
+
+---
+
 ## 23 dic 2026 (noche) — 🔁 Recién instalada va bien y después se traba
 **Reporte de Jorge:** sigue el corte (6 o 7 arreglos); recién instalada funciona bien y después vuelve a fallar.
 

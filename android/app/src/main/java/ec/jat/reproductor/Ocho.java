@@ -48,8 +48,8 @@ final class Ocho {
                 pres.campana(sr, 2800, 1, 2 * zAct);
                 for (int o = 0; o < 2; o++) {
                     float s = o == 0 ? -1 : 1, lado = -s * x;          // > 0: el sonido está del otro lado
-                    sombra[o].repisa(sr, 1600, lado > 0 ? -11 * lado : -2 * lado, true);
-                    dAnt[o] = (0.00035f - s * 0.00032f * x) * sr; gAnt[o] = 1 + s * 0.18f * x;
+                    sombra[o].repisa(sr, 1600, lado > 0 ? -7 * lado : -2 * lado, true);
+                    dAnt[o] = (0.00035f - s * 0.00032f * x) * sr; gAnt[o] = lado > 0 ? 1 - 0.75f * lado : 1 - 0.25f * lado;   // el oído lejano baja 12 dB: se nota también en la voz
                 }
             }
             if (++k == PASO) k = 0;
