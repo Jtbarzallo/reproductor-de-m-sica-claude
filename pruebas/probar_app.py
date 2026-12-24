@@ -78,7 +78,7 @@ toca('Banda', 3); ok(bool(halla('Voz: Centro')), 'preset Banda'); ok(suena(), 's
 r = sh('cat /sdcard/Download/JAT8D/respaldo_jat8d.json'); ok('"fuerza": 2' in r and '"voz": 1' in r and '"efecto": 2' in r and '"lugar4": 70' in r, 'respaldo en Descargas/JAT8D: ' + ' '.join(r.split()))
 toca('Probar izquierda', 5); time.sleep(1); foto('7_prueba'); ok(not suena(), 'la prueba de lados pausa la música'); toca('Entendido')
 for _ in range(4): sh('input swipe 100 1500 100 500 300')
-time.sleep(1); foto('8_final'); toca('Más opciones'); toca('Buscar actualización'); time.sleep(3); ok(bool(halla('No se pudo buscar')), 'sin internet avisa y no se cae'); foto('9_sin_red'); toca('OK')
+time.sleep(1); foto('8_final'); toca('Más opciones'); foto('8b_menu'); print('menu:', [(n.get('text'), n.get('bounds')) for n in nodos() if n.get('text')]); toca('Buscar actualización'); time.sleep(3); ok(bool(halla('No se pudo buscar')), 'sin internet avisa y no se cae'); foto('9_sin_red'); toca('OK')
 sh('input keyevent 4'); time.sleep(1); toca('Favorita'); toca('Favoritos'); foto('9b_favoritos'); ok(bool(halla('Canción uno')) and not halla('Zamba tres'), 'favoritos')
 toca('Explorar'); foto('9c_explorar'); toca('Artistas'); time.sleep(1); foto('9d_artistas'); ok(bool(halla('Artista 1')), 'agrupa por artista'); toca('Todas')
 toca('Búsqueda'); sh('input text cancion'); time.sleep(1); foto('9e_busqueda'); ok(bool(halla('Canción uno')) and not halla('Zamba tres'), 'búsqueda sin tilde'); sh('input keyevent 4'); toca('Inicio')
