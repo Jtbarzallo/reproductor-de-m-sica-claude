@@ -19,7 +19,7 @@ class VistaEscenario(ctx: Context) : View(ctx) {
     companion object {
         // mismo orden que Motor8D: voz, bajo, batería, teclado, guitarra 1, guitarra 2, viento, cuerdas
         val MUSICOS = listOf(Musico("🎙️", "Voz", 1f), Musico("🎸", "Bajo", 1f), Musico("🥁", "Batería", .16f), Musico("🎹", "Teclado", 1f),
-            Musico("🎸", "Guitarra 1", 1f), Musico("🎸", "Guitarra 2", .58f), Musico("🎺", "Viento", 1f), Musico("🎻", "Cuerdas", .58f))
+            Musico("🎸", "Guitarra 1", 1f), Musico("🎸", "Guitarra 2", .52f), Musico("🎺", "Viento", 1f), Musico("🎻", "Cuerdas", .52f))
         fun lado(g: Int) = when { g < -65 -> "Izq."; g < -12 -> "Izq. medio"; g <= 12 -> "Centro"; g <= 65 -> "Der. medio"; else -> "Der." }
     }
     val grados = IntArray(8)
@@ -44,7 +44,7 @@ class VistaEscenario(ctx: Context) : View(ctx) {
 
     override fun onDraw(c: Canvas) {
         val r = radio(); val b = base()
-        for (k in floatArrayOf(1f, .58f)) { caja.set(cx() - r * k, b - r * k, cx() + r * k, b + r * k); c.drawArc(caja, 180f, 180f, true, linea) }
+        for (k in floatArrayOf(1f, .52f)) { caja.set(cx() - r * k, b - r * k, cx() + r * k, b + r * k); c.drawArc(caja, 180f, 180f, true, linea) }
         lleno.color = linea.color; lleno.alpha = 60; caja.set(cx() - r * .36f, b - r * .36f, cx() + r * .36f, b + r * .36f); c.drawArc(caja, 180f, 180f, true, lleno)
         c.drawText("Izquierda", cx() - r + 12 * den, b + 20 * den, letra); c.drawText("Centro", cx(), b + 20 * den, letra); c.drawText("Derecha", cx() + r - 12 * den, b + 20 * den, letra)
         for (i in MUSICOS.indices) {

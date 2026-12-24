@@ -378,6 +378,7 @@ class MainActivity : Activity() {
 
     // ---------- Reproduciendo
     private fun abrir(si: Boolean) {
+        (pantalla.parent as? ViewGroup)?.let { for (v in listOf(it.getChildAt(0), mini)) v.importantForAccessibility = if (si) View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO }
         val ya = pantalla.visibility == View.VISIBLE; val alto = resources.displayMetrics.heightPixels.toFloat()
         if (si) { pantalla.visibility = View.VISIBLE; if (!ya) { pantalla.translationY = alto; pantalla.animate().translationY(0f).setDuration(220).withEndAction(null) } }
         else if (ya) pantalla.animate().translationY(alto).setDuration(200).withEndAction { pantalla.visibility = View.GONE; mapa.girando = false }
@@ -478,7 +479,7 @@ class MainActivity : Activity() {
             alSoltar = { Ajustes.ponerEscenario(this@MainActivity, grados.clone()); pintar() }
         }
         pintores.add { esc.colores(it.tinta, it.tinta2, it.onF) }
-        ce.mas(esc, 8, d(270))
+        ce.mas(esc, 4, d(214))
         ce.mas(tinta(texto("Arrastra un instrumento, o toca su nombre para cambiarlo de lado.", 15f)), 4)
         val filas = List(2) { fila() }
         for (i in 0..7) chip("") { siguienteLugar(i) }.also { b -> fichas.add(b); pintores.add { marcar(b, false, it, 8) }; b.setPadding(d(10), d(8), d(10), d(8)); filas[i / 4].addView(b, LinearLayout.LayoutParams(-2, -2).apply { rightMargin = d(8) }) }

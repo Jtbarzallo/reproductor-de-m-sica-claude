@@ -18,7 +18,7 @@ object Ajustes {
     private fun p(ctx: Context) = ctx.getSharedPreferences("ocho", Context.MODE_PRIVATE)
 
     /** Lugar de cada instrumento en grados: voz, bajo, batería, teclado, guitarra 1, guitarra 2, viento, cuerdas. */
-    val ESCENARIOS = listOf(intArrayOf(0, -40, 0, -72, 40, 60, 75, -60), intArrayOf(0, 15, 0, -60, 70, -30, 40, -80), intArrayOf(0, 0, 0, -30, 60, -60, 30, -45))
+    val ESCENARIOS = listOf(intArrayOf(0, -40, 0, -75, 40, 52, 75, -52), intArrayOf(0, 28, 0, -70, 70, -50, -32, 52), intArrayOf(0, -30, 0, -70, 70, -52, 32, 52))
     /** efecto: 0 = original, 1 = 8D (gira), 2 = escenario fijo. */
     val DE_FABRICA = mapOf("efecto" to 1, "modo" to Motor8D.GIRO, "velocidad" to 1, "fuerza" to 1, "sala" to 1, "voz" to 0, "aleatorio" to 0, "repetir" to 1, "rojo" to 0) + ESCENARIOS[0].mapIndexed { i, g -> "lugar$i" to g }
     private val VELOCIDAD = floatArrayOf(14f, 9f, 5f)
