@@ -98,7 +98,7 @@ def espera(f, seg):
         if f(): return True
         time.sleep(4)
     return False
-toca('Zamba tres'); time.sleep(1); toca('Abrir reproductor'); time.sleep(1); toca('Repetir'); toca('Descargar modelo', 6); time.sleep(1); ok(bool(halla('Conéctate a WiFi')), 'sin WiFi no baja nada'); foto('12_ia_sin_red')
+toca('Zamba tres'); time.sleep(1); toca('Abrir reproductor'); time.sleep(1); [sh('input swipe 100 700 100 1900 250') for _ in range(6)]; time.sleep(1); toca('Repetir'); toca('Descargar modelo', 6); time.sleep(1); ok(bool(halla('Conéctate a WiFi')), 'sin WiFi no baja nada'); foto('12_ia_sin_red')
 sh('svc wifi enable'); time.sleep(15); toca('Descargar modelo'); time.sleep(3); foto('12b_bajando'); ok(espera(lambda: halla('Separar esta canción'), 240), 'baja el modelo por WiFi'); sh('svc wifi disable; svc data disable')
 toca('Separar esta canción', 2); time.sleep(25); foto('12c_separando'); ok(suena(), 'la música sigue mientras separa'); ok(espera(lambda: logs('SEPARADA Zamba'), 400), 'separa sin internet: ' + ' '.join(logs('SEPARADA Zamba')[-1:])[-90:])
 time.sleep(4); foto('12d_lista'); ok(bool(halla('En caché')) and suena() and bool(logs('pistas de sonido: 6')), 'usa las seis pistas de verdad')
@@ -120,7 +120,7 @@ ok(espera(lambda: logs('pedazo 3 de'), 200), 'de noche separa sola: ' + js.strip
 sh(f'am start -W -n {P}/.MainActivity'); time.sleep(3); sh('input keyevent HOME'); sh(f'cmd jobscheduler run -f {P} 80'); ok(espera(lambda: logs('pedazo')[-1] != n3, 120), 'se interrumpe y sigue: ' + n3.split('JAT8D')[-1] + ' →' + logs('pedazo')[-1].split('JAT8D')[-1]); ok('pedazo 1 de' not in logs('pedazo')[-1], 'no empezó de nuevo')
 ok(espera(lambda: logs('SEPARADA') and logs('SEPARADA'), 300), 'termina la segunda: ' + ' '.join(logs('SEPARADA')[-1:])[-90:])
 sh(f'date 122409002026'); sh(f'am force-stop {P}'); n4 = len(logs('pedazo')); sh(f'am start -W -n {P}/.MainActivity'); time.sleep(3); sh(f'cmd jobscheduler run -f {P} 80'); time.sleep(25); ok(len(logs('pedazo')) == n4, 'a las 9 de la mañana no separa')
-ok(sum('Pistas' in (n.get('text') or '') for n in nodos()) == 0, 'las pistas no salen como canciones'); foto('13_fin_ia'); toca('Canción uno'); toca('Abrir reproductor'); toca('Repetir'); sh('input keyevent 4'); time.sleep(2)
+ok(sum('Pistas' in (n.get('text') or '') for n in nodos()) == 0, 'las pistas no salen como canciones'); foto('13_fin_ia'); toca('Canción uno'); toca('Abrir reproductor'); [sh('input swipe 100 700 100 1900 250') for _ in range(6)]; time.sleep(1); toca('Repetir'); sh('input keyevent 4'); time.sleep(2)
 sh('input keyevent HOME'); time.sleep(2); a = media(); sh('input keyevent 26'); time.sleep(60); b = media()
 ok(suena() and b[1] > a[1] + 50000, f'pantalla apagada 60 s: sigue ({a[1]} → {b[1]})'); sh('input keyevent 224; wm dismiss-keyguard'); time.sleep(1)
 sh('cmd media_session dispatch next'); time.sleep(3); c = media(); ok(suena() and c[2] != b[2], 'siguiente desde los audífonos: ' + c[2]); 
