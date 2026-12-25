@@ -188,7 +188,7 @@ class MainActivity : Activity() {
     private val adaptador = object : BaseAdapter() {
         override fun getCount() = vistas.size
         override fun getItem(i: Int) = vistas[i]
-        override fun getItemId(i: Int) = vistas[i].id
+        override fun getItemId(i: Int) = vistas.getOrNull(i)?.id ?: -1L       // la lista puede estar vacía
         override fun getView(i: Int, v: View?, p: ViewGroup): View {
             val f = v ?: fila().apply {
                 setPadding(d(16), d(12), d(4), d(12)); descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS

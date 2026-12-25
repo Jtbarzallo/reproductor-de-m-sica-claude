@@ -17,6 +17,7 @@
 - [x] El dibujo muestra la melodía (punto lleno, crece al subir), el acompañamiento (círculo vacío) y "Arriba / Abajo".
 - [x] Pruebas nuevas en `Probar8D.java`: lados contrarios, ningún oído se apaga, adelante/atrás, arriba/abajo, nada se pierde.
 - [x] Ícono: ya tenía el sello de cera. El Escenario no cambió.
+- [x] Error viejo que salió en la prueba de 1500 toques: la app se cerraba al cambiar a una lista vacía (por ejemplo, Favoritos sin canciones). Corregido y con prueba propia.
 - [ ] Falta: que Jorge lo oiga con audífonos en el Redmi. La altura es aproximada: cada oreja la percibe distinto.
 
 ## 24 dic 2026 — 🔌 Separa a cualquier hora, no solo de noche
