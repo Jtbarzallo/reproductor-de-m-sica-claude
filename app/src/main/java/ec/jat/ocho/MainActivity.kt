@@ -454,8 +454,8 @@ class MainActivity : Activity() {
         }
     }
 
-    private val AYUDA = arrayOf("Da vueltas completas a tu cabeza.", "Va y viene por delante, de un oído al otro.", "Dibuja un ocho y pasa por el centro.",
-        "Gira y además se acerca y se aleja.", "Se mueve sin repetirse, como volando.", "Arrastra el punto. El sonido te sigue medio segundo después.")
+    private val AYUDA = arrayOf("Da vueltas a tu cabeza: una por arriba y otra por abajo.", "Se mece por delante: baja en el centro y sube a los lados.", "Dibuja un ocho, subiendo y bajando.",
+        "Gira mientras sube y baja, y se acerca y se aleja.", "Se mueve sin repetirse, como volando.", "Arrastra el punto. El sonido te sigue medio segundo después.")
 
     private fun armarSonido(): View {
         val t = tarjeta()
@@ -468,6 +468,7 @@ class MainActivity : Activity() {
         ayuda = tinta(texto("", 16f)).apply { gravity = Gravity.CENTER }
         c8.mas(mapa, 8, d(280))
         opciones(c8, "🌀 Audio 8D — cómo se mueve", "modo", "Giro", "Péndulo", "Infinito", "Espiral", "Vuelo", "Mi dedo"); c8.mas(ayuda, 6)
+        c8.mas(tinta2(texto("Punto lleno: la melodía. Círculo vacío: lo que la acompaña, siempre al otro lado. Los dos oídos suenan todo el tiempo.", 14f)), 6)
         opciones(c8, "Velocidad", "velocidad", "Lento", "Normal", "Rápido")
         voz = chip("") { Ajustes.poner(this, "voz", 1 - Ajustes.ver(this, "voz")); pintar() }; c8.mas(voz, 12)
         c8.mas(tinta2(texto("La voz casi siempre se queda quieta y lo demás gira. Es aproximado.", 14f)), 4)

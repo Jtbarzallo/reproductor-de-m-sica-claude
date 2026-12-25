@@ -22,7 +22,7 @@ class Vista8D(ctx: Context) : View(ctx) {
     private var acento = 0; private var cabeza = 0
     fun colores(tinta2: Int, linea2: Int, ac: Int, cab: Int) { letra.color = tinta2; linea.color = linea2; acento = ac; cabeza = cab; invalidate() }
     private val nariz = Path()
-    private val pos = FloatArray(2)
+    private val pos = FloatArray(3)
     private var tx = 0f; private var tz = 0f; private var tocando = false
 
     init { contentDescription = "Mapa del sonido: arrastra el punto con el dedo" }
@@ -45,7 +45,9 @@ class Vista8D(ctx: Context) : View(ctx) {
         val x = cx + pos[0] * u; val y = cy - pos[1] * u
         if (tocando) c.drawCircle(cx + tx * u, cy - tz * u, 22 * den, linea)
         lleno.color = acento
-        lleno.alpha = 60; c.drawCircle(x, y, 26 * den, lleno); lleno.alpha = 255; c.drawCircle(x, y, 15 * den, lleno)
+        lleno.alpha = 60; c.drawCircle(x, y, 26 * den, lleno); lleno.alpha = 255; c.drawCircle(x, y, 15 * den * (1 + pos[2] * .35f), lleno)       // más grande = más arriba
+        val o = Sonido.motor.acompana(); if (o < 0) c.drawCircle(cx + (x - cx) * o, cy + (y - cy) * o, 13 * den, linea)      // el acompañamiento, enfrente
+        c.drawText(if (pos[2] > .3f) "▲ Arriba" else if (pos[2] < -.3f) "▼ Abajo" else "A tu altura", cx, cy + h * 1.7f, letra)
         if (girando || tocando) postInvalidateDelayed(33)
     }
 

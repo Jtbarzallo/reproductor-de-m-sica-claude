@@ -36,22 +36,50 @@ public class Probar8D {
     static String f(double... v) { StringBuilder s = new StringBuilder(); for (double d : v) s.append(String.format(" %.1f", d)); return s.toString(); }
     static Motor8D nuevo(int sr, int modo) { Motor8D e = new Motor8D(); e.frecuencia(sr); e.modo(modo); e.vuelta(5); return e; }
 
+    /** dB de un tono en cada oído, en el tramo [ini, ini + w) */
+    static double[] tono(float[] b, int sr, double hz, int ini, int w) {
+        double[] h = new double[4]; for (int k = 0; k < w; k++) { double q = 2 * Math.PI * hz * k / sr; for (int o = 0; o < 2; o++) { h[o * 2] += b[2 * (ini + k) + o] * Math.cos(q); h[o * 2 + 1] += b[2 * (ini + k) + o] * Math.sin(q); } }
+        return new double[]{20 * Math.log10(Math.hypot(h[0], h[1]) / w + 1e-9), 20 * Math.log10(Math.hypot(h[2], h[3]) / w + 1e-9)};
+    }
+    static float[] corre(Motor8D e, float[] x) { float[] o = x.clone(); for (int i = 0; i < o.length; i += 4096) { float[] b = java.util.Arrays.copyOfRange(o, i, Math.min(o.length, i + 4096)); e.procesar(b, b.length); System.arraycopy(b, 0, o, i, b.length); } return o; }
+    /** Energía en una banda (dB), los dos oídos juntos. */
+    static double banda(float[] b, int sr, double lo, double hi, int ini, int w) { double s = 0; int n = 0; for (double f = lo; f < hi; f *= 1.01) { double[] t = tono(b, sr, f, ini, w); s += Math.pow(10, t[0] / 10) + Math.pow(10, t[1] / 10); n++; } return 10 * Math.log10(s / n); }
+    /** Lo que pidió Jorge el 25 dic 2026: los dos oídos siempre suenan, se turnan, y se distingue adelante/atrás y arriba/abajo. */
+    static void nuevas() {
+        int sr = 44100, w = sr / 10; double fm = 700, fs = 520; float[] x = new float[sr * 2 * 30];
+        for (int i = 0; i < x.length / 2; i++) { double m = .15 * Math.sin(2 * Math.PI * fm * i / sr), s = .15 * Math.sin(2 * Math.PI * fs * i / sr); x[2 * i] = (float) (m + s); x[2 * i + 1] = (float) (m - s); }
+        float[] y = corre(nuevo(sr, 0), x); int van = 0, enf = 0;
+        for (int i = sr * 2; i + w < sr * 30; i += w) { double[] a = tono(y, sr, fm, i, w), b = tono(y, sr, fs, i, w); double dm = a[1] - a[0], ds = b[1] - b[0]; if (Math.abs(dm) > 3) { van++; if (dm * ds < 0) enf++; } }
+        ok(van > 80 && enf > van * .95, "la melodía y el acompañamiento van en lados contrarios: " + enf + " de " + van + " tramos");
+        double[] t = new double[2]; for (int c = 0; c < 2; c++) { float[] u = new float[sr * 2 * 24]; Random a = new Random(8); for (int i = c; i < u.length; i += 2) u[i] = (float) (a.nextGaussian() * .1); u = corre(nuevo(sr, 0), u); for (float v : u) t[c] += v * v; }
+        ok(Math.abs(10 * Math.log10(t[0] / t[1])) < 1, "un instrumento grabado solo a la izquierda o solo a la derecha no se pierde" + f(10 * Math.log10(t[0] / t[1])));
+        float[] ru = new float[sr * 2 * 13]; Random a = new Random(9); for (int i = 0; i < ru.length; i += 2) ru[i] = ru[i + 1] = i < sr * 10 ? (float) (a.nextGaussian() * .1) : ru[i - sr * 10];   // se repite cada 5 s: se comparan momentos iguales
+        double[] ad = new double[2]; for (int c = 0; c < 2; c++) { Motor8D d = nuevo(sr, Motor8D.DEDO); d.dedo(0, c == 0 ? 1 : -1); float[] o = corre(d, ru); ad[c] = banda(o, sr, 2500, 4500, sr * 5, sr * 2) - banda(o, sr, 800, 1200, sr * 5, sr * 2); }
+        ok(ad[0] - ad[1] > 4, "adelante y atrás tienen color distinto (dB)" + f(ad[0] - ad[1]));
+        float[] o = corre(nuevo(sr, 0), ru); int[] en = {sr * 5 / 2 - w, sr * 15 / 2 - w}; double[] al = new double[2];
+        for (int c = 0; c < 2; c++) al[c] = banda(o, sr, 5000, 6200, en[c], 2 * w) - banda(o, sr, 400, 800, en[c], 2 * w);
+        ok(al[0] - al[1] > 4, "arriba y abajo tienen color distinto (dB)" + f(al[0] - al[1]));
+        float lp = 0; float[] mu = ru.clone(); for (int i = 0; i < mu.length; i += 2) { lp += (mu[i] - lp) * .12f; mu[i] = mu[i + 1] = 3 * lp; } o = corre(nuevo(sr, 0), mu);   // como la música: menos agudos
+        double[] mx = {-99, -99}, mn = {99, 99}; for (int i = sr * 2; i + w < sr * 13; i += w) for (int c = 0; c < 2; c++) { double e = 0; for (int k = 0; k < w; k++) e += o[2 * (i + k) + c] * o[2 * (i + k) + c]; e = 10 * Math.log10(e / w); mx[c] = Math.max(mx[c], e); mn[c] = Math.min(mn[c], e); }
+        ok(mx[0] - mn[0] < 9 && mx[1] - mn[1] < 9, "cada oído: de su momento más fuerte al más suave (dB)" + f(mx[0] - mn[0], mx[1] - mn[1]));
+    }
+
     public static void main(String[] z) {
         String[] N = {"giro", "péndulo", "infinito", "espiral", "errante"};
         for (int sr : new int[]{22050, 44100, 48000, 96000}) {
             for (int m = 0; m < 5; m++) {
                 double[] r = medir(nuevo(sr, m), voz(sr, 40, 0), sr);
-                ok(r[0] > 12 && r[1] < -12, sr + " " + N[m] + ": la voz va de lado a lado (dB)" + f(r[0], r[1]));
-                ok(r[3] <= .96 && Math.abs(r[4]) < 4 && (m > 2 || r[2] < 5), sr + " " + N[m] + ": vaivén, pico, nivel" + f(r[2], r[3], r[4]));
+                ok(r[0] > 3.5 && r[1] < -3.5 && Math.max(r[0], -r[1]) < (m > 2 ? 12.5 : 11), sr + " " + N[m] + ": se nota el lado y el otro oído NUNCA se apaga (dB)" + f(r[0], r[1]));
+                ok(r[3] <= .96 && Math.abs(r[4]) < 4 && (m > 2 ? r[2] < 11 : r[2] < 5.5), sr + " " + N[m] + ": vaivén, pico, nivel" + f(r[2], r[3], r[4]));
             }
             Motor8D g = nuevo(sr, 0); float[] b = new float[sr * 20]; for (int i = 0; i < b.length; i += 2) b[i] = b[i + 1] = (float) (.5 * Math.sin(2 * Math.PI * 50 * i / 2 / sr));
             double[] r = medir(g, b, sr); ok(Math.max(r[0], -r[1]) < 1, sr + " graves quietos al centro" + f(r[0], r[1]));
             // dedo: a cada lado y quieto
-            for (int s = -1; s <= 1; s += 2) { Motor8D d = nuevo(sr, Motor8D.DEDO); d.dedo(s, 0); r = medir(d, voz(sr, 6, 0), sr); ok(s * (s > 0 ? r[1] : r[0]) > 12, sr + " dedo a la " + (s > 0 ? "derecha" : "izquierda") + f(r[0], r[1])); }
+            for (int s = -1; s <= 1; s += 2) { Motor8D d = nuevo(sr, Motor8D.DEDO); d.dedo(s, 0); r = medir(d, voz(sr, 6, 0), sr); ok(s * (s > 0 ? r[1] : r[0]) > 3.5, sr + " dedo a la " + (s > 0 ? "derecha" : "izquierda") + f(r[0], r[1])); }
         }
         int sr = 44100;
         Motor8D su = nuevo(sr, 0), fu = nuevo(sr, 0); su.fuerza(0.2f); double a = medir(su, voz(sr, 20, 0), sr)[0], c = medir(fu, voz(sr, 20, 0), sr)[0];
-        ok(c > a + 5, "la fuerza cambia el efecto: suave / fuerte" + f(a, c));
+        ok(c > a + 2.5, "la fuerza cambia el efecto: suave / fuerte" + f(a, c));
         // voz al centro
         Motor8D v = nuevo(sr, 0); v.vozAlCentro(true); float[] est = voz(sr, 20, .12); medir(v, est.clone(), sr);
         double qv = 0, qs = 0; int w = sr / 10 * 2;
@@ -60,8 +88,9 @@ public class Probar8D {
             for (int n = 0; n < 2; n++) { for (int k = 0; k < w; k += 2) { double q = 2 * Math.PI * hz[n] * k / 2 / sr; for (int o = 0; o < 2; o++) { h[n][o * 2] += b[k + o] * Math.cos(q); h[n][o * 2 + 1] += b[k + o] * Math.sin(q); } }
                 double d = Math.abs(20 * Math.log10(Math.hypot(h[n][2], h[n][3]) / Math.hypot(h[n][0], h[n][1]))); if (n == 0) qv = Math.max(qv, d); else qs = Math.max(qs, d); }
         }
-        ok(qv < 3 && qs > 12, "voz al centro: voz quieta, lo demás gira (dB)" + f(qv, qs));
-        Motor8D vm = nuevo(sr, 0); vm.vozAlCentro(true); double[] r = medir(vm, voz(sr, 20, 0), sr); ok(r[0] > 12, "voz al centro en canción mono: gira toda, no se queda muerta" + f(r[0]));
+        ok(qv < 3 && qs > 5, "voz al centro: voz quieta, lo demás gira (dB)" + f(qv, qs));
+        Motor8D vm = nuevo(sr, 0); vm.vozAlCentro(true); double[] r = medir(vm, voz(sr, 20, 0), sr); ok(r[0] > 3.5, "voz al centro en canción mono: gira toda, no se queda muerta" + f(r[0]));
+        nuevas();
         // apagado = intacto
         Motor8D ap = nuevo(sr, 0); ap.encender(false); float[] o = voz(sr, 4, .1), x = o.clone(); ap.procesar(x, x.length); float[] y = o.clone(); ap.procesar(y, y.length);
         ok(java.util.Arrays.equals(o, y) && !ap.activo(), "apagado: la canción sale intacta y no calcula");

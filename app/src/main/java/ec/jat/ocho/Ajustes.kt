@@ -21,7 +21,7 @@ object Ajustes {
     val ESCENARIOS = listOf(intArrayOf(0, 25, 0, -50, 55, -25, 0, 3, 5, 2, 1, 4), intArrayOf(0, -45, 15, -30, 60, 40, 0, 2, 3, 4, 1, 5), intArrayOf(15, 40, 0, 50, -40, -30, 1, 3, 5, 2, 0, 4))
     /** efecto: 0 = original, 1 = 8D (gira), 2 = escenario fijo. */
     val DE_FABRICA = mapOf("efecto" to 1, "modo" to Motor8D.GIRO, "velocidad" to 1, "fuerza" to 1, "sala" to 1, "voz" to 0, "aleatorio" to 0, "repetir" to 1, "rojo" to 0) + mapOf("noche" to 1) + ESCENARIOS[0].mapIndexed { i, g -> "e$i" to g } + (0..5).map { "callado$it" to 0 }
-    private val VELOCIDAD = floatArrayOf(14f, 9f, 5f)
+    private val VELOCIDAD = floatArrayOf(16f, 11f, 7f)          // segundos por vuelta: más rápido, el oído ya no distingue adelante y atrás
     private val FUERZA = floatArrayOf(0.35f, 0.8f, 1f)
     private val SALA = floatArrayOf(0f, 0.35f, 0.9f)
 

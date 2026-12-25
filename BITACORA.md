@@ -3,6 +3,22 @@
 > 📌 **Regla fija de Jorge (24 dic 2026), para todas las aplicaciones:** estar siempre a la vanguardia.
 > En cada cambio: hacer lluvia de ideas, buscar mejoras en cualquier aspecto (no solo las que pide Jorge), avisarle y proponerle innovaciones. Lo propuesto se anota en la lista de mejoras y lo hecho, aquí.
 
+## 25 dic 2026 — 🌀 8D de verdad: los dos oídos suenan siempre
+**Pedido de Jorge (por voz):** el 8D solo se sentía ir de izquierda a derecha. Quiere que un lado mantenga la melodía y el otro la resalte, turnándose arriba, abajo, izquierda y derecha, sin que un lado deje de sonar.
+
+**Causa (medida):** toda la canción se iba a un solo punto y el otro oído quedaba 20 a 25 dB más bajo; adelante y atrás casi iguales; no había altura.
+
+**Lluvia de ideas → elegido:** la melodía (centro) gira y el acompañamiento (lados) va siempre enfrente; piso para el oído contrario; altura con el hueco que hace la oreja; color más fuerte adelante/atrás; las dos partes a 90° para que no se borren. **Descartado:** rebote fuerte de pared (borraba notas largas) y copiar la canción entera de fondo (sonaba hueca).
+
+**Checklist**
+- [x] Oído contrario: máximo unos 10 dB menos (antes 25).
+- [x] Giro: una vuelta por arriba y otra por abajo. Los demás movimientos también suben y bajan.
+- [x] Velocidades 16, 11 y 7 s por vuelta (antes 14, 9 y 5): muy rápido, el oído no distingue adelante y atrás.
+- [x] El dibujo muestra la melodía (punto lleno, crece al subir), el acompañamiento (círculo vacío) y "Arriba / Abajo".
+- [x] Pruebas nuevas en `Probar8D.java`: lados contrarios, ningún oído se apaga, adelante/atrás, arriba/abajo, nada se pierde.
+- [x] Ícono: ya tenía el sello de cera. El Escenario no cambió.
+- [ ] Falta: que Jorge lo oiga con audífonos en el Redmi. La altura es aproximada: cada oreja la percibe distinto.
+
 ## 24 dic 2026 — 🔌 Separa a cualquier hora, no solo de noche
 **Pedido de Jorge (por voz):** revisó y en la noche no se separó nada: faltaba bajar el modelo con el botón. Pidió que sea automático y a cualquier hora, mientras el celular carga y no lo usa.
 
