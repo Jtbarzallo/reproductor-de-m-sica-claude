@@ -66,7 +66,7 @@ for _ in range(2):
 time.sleep(2); foto('1_canciones')
 ok(all(halla(t) for t in ('Canción uno', 'Balada dos', 'Zamba tres')), 'salen las canciones de las dos carpetas')
 todo = ' '.join(n.get('text', '') for n in nodos()); ok(todo.count('Zamba tres') == 1, 'no sale el audio de WhatsApp')
-toca('Favoritos'); toca('Búsqueda'); sh('input text zzzz'); time.sleep(1); sh('input keyevent 4'); toca('Favoritos'); toca('Inicio'); ok(bool(halla('Canción uno')) and f'Process: {P}' not in adb('logcat', '-d'), 'tocar listas vacías no cierra la app')
+toca('Favoritos'); toca('Búsqueda'); sh('input text zzzz'); time.sleep(1); sh('input keyevent 67 67 67 67'); sh('input keyevent 4'); toca('Favoritos'); toca('Inicio'); ok(bool(halla('Canción uno')) and f'Process: {P}' not in adb('logcat', '-d'), 'tocar listas vacías no cierra la app')
 t0 = time.time(); toca('Canción uno'); time.sleep(3); a = media(); time.sleep(4); b = media(); ok(suena() and 'uno' in b[2], f'suena sin internet: {a} {b}')
 toca('Abrir reproductor'); time.sleep(1.5); foto('2_reproduciendo'); toca('🌀 8D', 3)
 for _ in range(1): sh('input swipe 100 1500 100 1000 500')
