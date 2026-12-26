@@ -1,0 +1,326 @@
+d/JAT8D/Grabaciones separadas/Pistas 0733d67394ce - Canción uno.m4a. Uid: 10174
+12-24 15:06:22.182  1034  1034 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:22.183  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=6, position=0, buffered position=0, speed=0.0, updated=708523, actions=7339703, custom actions=[], active item id=0, error=null}
+12-24 15:06:22.183  1034  1034 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:22.183  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=6, position=0, buffered position=0, speed=0.0, updated=708524, actions=7339703, custom actions=[], active item id=0, error=null}
+12-24 15:06:22.184  1034  1034 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:22.184  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=6, position=0, buffered position=0, speed=0.0, updated=708525, actions=7339703, custom actions=[], active item id=0, error=null}
+12-24 15:06:22.184  1034  1034 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:22.184  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=6, position=0, buffered position=0, speed=0.0, updated=708525, actions=7339703, custom actions=[], active item id=0, error=null}
+12-24 15:06:22.184  1034  1034 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:22.329  1034  1034 V AudioMediaPlayerWrapper: onQueueChanged(): ec.jat.ocho
+12-24 15:06:22.329  1034  1034 W AudioMediaPlayerWrapper: onQueueChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:22.339  1694  6041 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/JAT8D/Grabaciones separadas/Pistas 0733d67394ce - Canción uno.m4a. Uid: 10174
+12-24 15:06:22.365  1694  6041 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/JAT8D/Grabaciones separadas/Pistas 0733d67394ce - Canción uno.m4a. Uid: 10174
+12-24 15:06:22.366  1034  1034 D AudioMediaPlayerWrapper: ec.jat.ocho Only Title and Artist info sync for metadata
+12-24 15:06:22.367  1034  1034 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for ec.jat.ocho
+12-24 15:06:22.461  9525  9550 I JAT8D   : pistas de sonido: 6
+12-24 15:06:22.841  1034  1034 V AudioMediaPlayerWrapper: onQueueChanged(): ec.jat.ocho
+12-24 15:06:22.841  1034  1034 W AudioMediaPlayerWrapper: onQueueChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:22.843  1034  1034 D AudioMediaPlayerWrapper: ec.jat.ocho Only Title and Artist info sync for metadata
+12-24 15:06:22.864  1034  1034 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for ec.jat.ocho
+12-24 15:06:22.864  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=6, position=0, buffered position=0, speed=0.0, updated=709180, actions=7340031, custom actions=[], active item id=0, error=null}
+12-24 15:06:22.865  1034  1034 D AudioMediaPlayerWrapper: ec.jat.ocho Only Title and Artist info sync for metadata
+12-24 15:06:22.865  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=3, position=241, buffered position=2200, speed=1.0, updated=709186, actions=7340031, custom actions=[], active item id=0, error=null}
+12-24 15:06:22.866  1034  1034 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:22.866  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=3, position=251, buffered position=2300, speed=1.0, updated=709195, actions=7340031, custom actions=[], active item id=0, error=null}
+12-24 15:06:22.866  1034  1034 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:22.893  1590  1590 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=ec.jat.ocho fieldId=-1 fieldName=null extras=null}, false)
+12-24 15:06:22.966  1590  1590 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=ec.jat.ocho fieldId=-1 fieldName=null extras=null}, false)
+12-24 15:06:23.132  1590  1590 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=ec.jat.ocho fieldId=-1 fieldName=null extras=null}, false)
+12-24 15:06:23.154  1590  1590 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=ec.jat.ocho fieldId=-1 fieldName=null extras=null}, false)
+12-24 15:06:23.270  1590  1590 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=ec.jat.ocho fieldId=-1 fieldName=null extras=null}, false)
+12-24 15:06:23.706  1590  1590 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=ec.jat.ocho fieldId=-1 fieldName=null extras=null}, false)
+12-24 15:06:23.791  9525  9534 I ec.jat.ocho: Background concurrent copying GC freed 126458(5781KB) AllocSpace objects, 231(13MB) LOS objects, 49% free, 6195KB/12MB, paused 126us,11us total 151.566ms
+12-24 15:06:24.042  1590  1590 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=ec.jat.ocho fieldId=-1 fieldName=null extras=null}, false)
+12-24 15:06:24.170  1590  1590 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=ec.jat.ocho fieldId=-1 fieldName=null extras=null}, false)
+12-24 15:06:24.259   511   819 D CoreBackPreview: startBackNavigation currentTask=Task{5ab4349 #13 type=standard A=10174:ec.jat.ocho}, topRunningActivity=ActivityRecord{3c6996f u0 ec.jat.ocho/.MainActivity} t13}, callbackInfo=OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@ea3e8d1, mPriority=0}, currentFocus=Window{fcf975b u0 ec.jat.ocho/ec.jat.ocho.MainActivity}
+12-24 15:06:24.708  1590  1590 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=ec.jat.ocho fieldId=-1 fieldName=null extras=null}, false)
+12-24 15:06:24.777  1694  6041 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/JAT8D/respaldo_jat8d.json. Uid: 10174
+12-24 15:06:24.780  1034  1034 V AudioMediaPlayerWrapper: onQueueChanged(): ec.jat.ocho
+12-24 15:06:24.781  1034  1034 W AudioMediaPlayerWrapper: onQueueChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:24.781  1694  1732 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/JAT8D/Grabaciones separadas/Pistas 0733d67394ce - Canción uno.m4a. Uid: 10174
+12-24 15:06:24.793  1034  1034 D AudioMediaPlayerWrapper: ec.jat.ocho Only Title and Artist info sync for metadata
+12-24 15:06:24.793  1034  1034 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for ec.jat.ocho
+12-24 15:06:24.793  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=6, position=0, buffered position=0, speed=0.0, updated=711133, actions=7339703, custom actions=[], active item id=0, error=null}
+12-24 15:06:24.793  1034  1034 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:24.794  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=6, position=0, buffered position=0, speed=0.0, updated=711133, actions=7339703, custom actions=[], active item id=0, error=null}
+12-24 15:06:24.794  1034  1034 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:24.794  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=6, position=0, buffered position=0, speed=0.0, updated=711134, actions=7339703, custom actions=[], active item id=0, error=null}
+12-24 15:06:24.794  1034  1034 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:24.794  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=6, position=0, buffered position=0, speed=0.0, updated=711134, actions=7339703, custom actions=[], active item id=0, error=null}
+12-24 15:06:24.794  1034  1034 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:24.794  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=6, position=0, buffered position=0, speed=0.0, updated=711134, actions=7339703, custom actions=[], active item id=0, error=null}
+12-24 15:06:24.794  1034  1034 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:24.805  1034  1034 V AudioMediaPlayerWrapper: onQueueChanged(): ec.jat.ocho
+12-24 15:06:24.806  1034  1034 W AudioMediaPlayerWrapper: onQueueChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:24.840  1694  1732 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/JAT8D/Grabaciones separadas/Pistas 0733d67394ce - Canción uno.m4a. Uid: 10174
+12-24 15:06:24.890  1694  1732 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/JAT8D/Grabaciones separadas/Pistas 0733d67394ce - Canción uno.m4a. Uid: 10174
+12-24 15:06:24.934  1034  1034 V AudioMediaPlayerWrapper: onQueueChanged(): ec.jat.ocho
+12-24 15:06:24.934  1034  1034 W AudioMediaPlayerWrapper: onQueueChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:24.935  1034  1034 D AudioMediaPlayerWrapper: ec.jat.ocho Only Title and Artist info sync for metadata
+12-24 15:06:24.937  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=6, position=0, buffered position=0, speed=0.0, updated=711275, actions=7340031, custom actions=[], active item id=0, error=null}
+12-24 15:06:24.937  1034  1034 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:24.991  1590  1590 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=ec.jat.ocho fieldId=-1 fieldName=null extras=null}, false)
+12-24 15:06:25.002  9525  9550 I JAT8D   : pistas de sonido: 6
+12-24 15:06:25.158  1590  1590 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=ec.jat.ocho fieldId=-1 fieldName=null extras=null}, false)
+12-24 15:06:25.182  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=3, position=0, buffered position=500, speed=1.0, updated=711521, actions=7340031, custom actions=[], active item id=0, error=null}
+12-24 15:06:25.183  1034  1034 D AudioMediaPlayerWrapper: ec.jat.ocho Only Title and Artist info sync for metadata
+12-24 15:06:25.183  1034  1034 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for ec.jat.ocho
+12-24 15:06:25.183  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=3, position=0, buffered position=500, speed=1.0, updated=711521, actions=7340031, custom actions=[], active item id=0, error=null}
+12-24 15:06:25.183  1034  1034 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:25.185  1590  1590 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=ec.jat.ocho fieldId=-1 fieldName=null extras=null}, false)
+12-24 15:06:25.273  1590  1590 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=ec.jat.ocho fieldId=-1 fieldName=null extras=null}, false)
+12-24 15:06:25.355  1590  1590 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=ec.jat.ocho fieldId=-1 fieldName=null extras=null}, false)
+12-24 15:06:25.670  1590  1590 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=ec.jat.ocho fieldId=-1 fieldName=null extras=null}, false)
+12-24 15:06:25.932   511   617 W InputDispatcher: Waiting because no window has focus but ActivityRecord{3c6996f u0 ec.jat.ocho/.MainActivity} t13} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-24 15:06:28.192  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=3, position=2561, buffered position=13300, speed=1.0, updated=714530, actions=7340031, custom actions=[], active item id=0, error=null}
+12-24 15:06:28.194  1034  1034 D AudioMediaPlayerWrapper: ec.jat.ocho Only Title and Artist info sync for metadata
+12-24 15:06:28.194  1034  1034 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for ec.jat.ocho
+12-24 15:06:29.124   511  2515 I MediaSessionService: tempAllowlistTargetPkgIfPossible callingPackage:com.android.systemui targetPackage:ec.jat.ocho reason:MediaSessionRecord:next [WIU] [FGS]
+12-24 15:06:29.132  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=6, position=0, buffered position=0, speed=0.0, updated=715471, actions=7340031, custom actions=[], active item id=0, error=null}
+12-24 15:06:29.132  1034  1034 D AudioMediaPlayerWrapper: ec.jat.ocho Only Title and Artist info sync for metadata
+12-24 15:06:29.132  1034  1034 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for ec.jat.ocho
+12-24 15:06:29.138  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=6, position=0, buffered position=0, speed=0.0, updated=715477, actions=7340031, custom actions=[], active item id=0, error=null}
+12-24 15:06:29.139  1034  1034 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:29.140  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=6, position=0, buffered position=0, speed=0.0, updated=715480, actions=7340031, custom actions=[], active item id=0, error=null}
+12-24 15:06:29.140  1034  1034 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:29.145  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=6, position=0, buffered position=0, speed=0.0, updated=715483, actions=7340031, custom actions=[], active item id=0, error=null}
+12-24 15:06:29.145  1034  1034 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:29.170  1694  1732 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/JAT8D/Grabaciones separadas/Pistas 0733d67394ce - Canción uno.m4a. Uid: 10174
+12-24 15:06:29.418  1694  1732 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/JAT8D/Grabaciones separadas/Pistas 0733d67394ce - Canción uno.m4a. Uid: 10174
+12-24 15:06:29.474  1694  1732 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/JAT8D/Grabaciones separadas/Pistas 0733d67394ce - Canción uno.m4a. Uid: 10174
+12-24 15:06:29.807   511   617 W InputDispatcher: Waiting because no window has focus but ActivityRecord{3c6996f u0 ec.jat.ocho/.MainActivity} t13} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-24 15:06:29.875  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=3, position=0, buffered position=500, speed=1.0, updated=716204, actions=7340031, custom actions=[], active item id=0, error=null}
+12-24 15:06:29.876  1034  1034 D AudioMediaPlayerWrapper: ec.jat.ocho Only Title and Artist info sync for metadata
+12-24 15:06:29.876  1034  1034 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for ec.jat.ocho
+12-24 15:06:29.877  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=3, position=0, buffered position=500, speed=1.0, updated=716205, actions=7340031, custom actions=[], active item id=0, error=null}
+12-24 15:06:29.877  1034  1034 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:29.919   511  1824 I MediaSessionService: tempAllowlistTargetPkgIfPossible callingPackage:com.android.systemui targetPackage:ec.jat.ocho reason:MediaSessionRecord:seekTo [WIU] [FGS]
+12-24 15:06:29.934  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=6, position=118576, buffered position=118576, speed=0.0, updated=716270, actions=7340031, custom actions=[], active item id=0, error=null}
+12-24 15:06:29.935  1034  1034 D AudioMediaPlayerWrapper: ec.jat.ocho Only Title and Artist info sync for metadata
+12-24 15:06:29.938  1034  1034 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for ec.jat.ocho
+12-24 15:06:29.938  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=6, position=118576, buffered position=118576, speed=0.0, updated=716271, actions=7340031, custom actions=[], active item id=0, error=null}
+12-24 15:06:29.944  1034  1034 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:29.945  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=6, position=118576, buffered position=118576, speed=0.0, updated=716271, actions=7340031, custom actions=[], active item id=0, error=null}
+12-24 15:06:29.945  1034  1034 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:30.032  1694  1732 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/JAT8D/Grabaciones separadas/Pistas 0733d67394ce - Canción uno.m4a. Uid: 10174
+12-24 15:06:30.156  1694  1732 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/JAT8D/Grabaciones separadas/Pistas 0733d67394ce - Canción uno.m4a. Uid: 10174
+12-24 15:06:30.369  1694  1732 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/JAT8D/Grabaciones separadas/Pistas 0733d67394ce - Canción uno.m4a. Uid: 10174
+12-24 15:06:30.943  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=3, position=118576, buffered position=119076, speed=1.0, updated=717277, actions=7340031, custom actions=[], active item id=0, error=null}
+12-24 15:06:30.943  1034  1034 D AudioMediaPlayerWrapper: ec.jat.ocho Only Title and Artist info sync for metadata
+12-24 15:06:30.944  1034  1034 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for ec.jat.ocho
+12-24 15:06:30.944  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=3, position=118576, buffered position=119076, speed=1.0, updated=717277, actions=7340031, custom actions=[], active item id=0, error=null}
+12-24 15:06:30.950  1034  1034 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:31.135   511  2515 D MediaSessionService: Sending KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_MEDIA_REWIND, scanCode=0, metaState=0, flags=0x8, repeatCount=0, eventTime=716945000000, downTime=716945000000, deviceId=-1, source=0x101, displayId=-1 } to ec.jat.ocho/androidx.media3.session.id. (userId=0)
+12-24 15:06:31.136   511  2515 I MediaSessionService: tempAllowlistTargetPkgIfPossible callingPackage:com.android.systemui targetPackage:ec.jat.ocho reason:action=ACTION_DOWN;code=KEYCODE_MEDIA_REWIND [WIU] [FGS]
+12-24 15:06:31.147   511  1802 D MediaSessionService: Sending KeyEvent { action=ACTION_UP, keyCode=KEYCODE_MEDIA_REWIND, scanCode=0, metaState=0, flags=0x8, repeatCount=0, eventTime=716959000000, downTime=716959000000, deviceId=-1, source=0x101, displayId=-1 } to ec.jat.ocho/androidx.media3.session.id. (userId=0)
+12-24 15:06:31.147   511  1802 I MediaSessionService: tempAllowlistTargetPkgIfPossible callingPackage:com.android.systemui targetPackage:ec.jat.ocho reason:action=ACTION_UP;code=KEYCODE_MEDIA_REWIND [WIU] [FGS]
+12-24 15:06:31.150  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=6, position=113754, buffered position=113754, speed=0.0, updated=717489, actions=7340031, custom actions=[], active item id=0, error=null}
+12-24 15:06:31.150  1034  1034 D AudioMediaPlayerWrapper: ec.jat.ocho Only Title and Artist info sync for metadata
+12-24 15:06:31.154  1034  1034 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for ec.jat.ocho
+12-24 15:06:31.154  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=6, position=113754, buffered position=113754, speed=0.0, updated=717490, actions=7340031, custom actions=[], active item id=0, error=null}
+12-24 15:06:31.154  1034  1034 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:31.154  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=6, position=113754, buffered position=113754, speed=0.0, updated=717490, actions=7340031, custom actions=[], active item id=0, error=null}
+12-24 15:06:31.154  1034  1034 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:31.270  1694  1732 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/JAT8D/Grabaciones separadas/Pistas 0733d67394ce - Canción uno.m4a. Uid: 10174
+12-24 15:06:31.383  1694  1732 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/JAT8D/Grabaciones separadas/Pistas 0733d67394ce - Canción uno.m4a. Uid: 10174
+12-24 15:06:31.425  1694  1732 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/JAT8D/Grabaciones separadas/Pistas 0733d67394ce - Canción uno.m4a. Uid: 10174
+12-24 15:06:32.227  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=3, position=113886, buffered position=114454, speed=1.0, updated=718549, actions=7340031, custom actions=[], active item id=0, error=null}
+12-24 15:06:32.228  1034  1034 D AudioMediaPlayerWrapper: ec.jat.ocho Only Title and Artist info sync for metadata
+12-24 15:06:32.228  1034  1034 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for ec.jat.ocho
+12-24 15:06:32.238  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=3, position=113904, buffered position=114454, speed=1.0, updated=718569, actions=7340031, custom actions=[], active item id=0, error=null}
+12-24 15:06:32.238  1034  1034 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:35.277  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=3, position=116498, buffered position=123754, speed=1.0, updated=721581, actions=7340031, custom actions=[], active item id=0, error=null}
+12-24 15:06:35.283  1034  1034 D AudioMediaPlayerWrapper: ec.jat.ocho Only Title and Artist info sync for metadata
+12-24 15:06:35.289  1034  1034 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for ec.jat.ocho
+12-24 15:06:35.680   511  1800 I ActivityTaskManager: START u0 {cmp=ec.jat.ocho/.MainActivity} from uid 10174
+12-24 15:06:35.681   511  1800 W ActivityTaskManager: startActivity called from non-Activity context; forcing Intent.FLAG_ACTIVITY_NEW_TASK for: Intent { cmp=ec.jat.ocho/.MainActivity }
+12-24 15:06:35.907  1590  1590 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=ec.jat.ocho fieldId=-1 fieldName=null extras=null}, false)
+12-24 15:06:36.394  1590  1590 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=ec.jat.ocho fieldId=-1 fieldName=null extras=null}, false)
+12-24 15:06:36.592  1590  1590 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=ec.jat.ocho fieldId=-1 fieldName=null extras=null}, false)
+12-24 15:06:36.673  1590  1590 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=ec.jat.ocho fieldId=-1 fieldName=null extras=null}, false)
+12-24 15:06:36.849  1034  1034 V AudioMediaPlayerWrapper: onQueueChanged(): ec.jat.ocho
+12-24 15:06:36.850  1034  1034 W AudioMediaPlayerWrapper: onQueueChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:36.858  1694  6041 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/JAT8D/Grabaciones separadas/Pistas 0733d67394ce - Canción uno.m4a. Uid: 10174
+12-24 15:06:36.899  1034  1034 D AudioMediaPlayerWrapper: ec.jat.ocho Only Title and Artist info sync for metadata
+12-24 15:06:36.899  1034  1034 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for ec.jat.ocho
+12-24 15:06:36.901  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=6, position=0, buffered position=0, speed=0.0, updated=723202, actions=7339703, custom actions=[], active item id=0, error=null}
+12-24 15:06:36.901  1034  1034 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:36.901  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=6, position=0, buffered position=0, speed=0.0, updated=723203, actions=7339703, custom actions=[], active item id=0, error=null}
+12-24 15:06:36.901  1034  1034 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:36.901  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=6, position=0, buffered position=0, speed=0.0, updated=723203, actions=7339703, custom actions=[], active item id=0, error=null}
+12-24 15:06:36.901  1034  1034 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:36.901  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=6, position=0, buffered position=0, speed=0.0, updated=723203, actions=7339703, custom actions=[], active item id=0, error=null}
+12-24 15:06:36.901  1034  1034 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:36.901  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=6, position=0, buffered position=0, speed=0.0, updated=723203, actions=7339703, custom actions=[], active item id=0, error=null}
+12-24 15:06:36.901  1034  1034 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:36.901  1034  1034 V AudioMediaPlayerWrapper: onQueueChanged(): ec.jat.ocho
+12-24 15:06:36.901  1034  1034 W AudioMediaPlayerWrapper: onQueueChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:37.068  1590  1590 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=ec.jat.ocho fieldId=-1 fieldName=null extras=null}, false)
+12-24 15:06:37.066  1694  1732 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/JAT8D/Grabaciones separadas/Pistas 0733d67394ce - Canción uno.m4a. Uid: 10174
+12-24 15:06:37.228  1694  1732 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/JAT8D/Grabaciones separadas/Pistas 0733d67394ce - Canción uno.m4a. Uid: 10174
+12-24 15:06:37.334  1034  1034 V AudioMediaPlayerWrapper: onQueueChanged(): ec.jat.ocho
+12-24 15:06:37.334  1034  1034 W AudioMediaPlayerWrapper: onQueueChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:37.339  1034  1034 D AudioMediaPlayerWrapper: ec.jat.ocho Only Title and Artist info sync for metadata
+12-24 15:06:37.341  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=6, position=0, buffered position=0, speed=0.0, updated=723675, actions=7340031, custom actions=[], active item id=0, error=null}
+12-24 15:06:37.341  1034  1034 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:37.407  9525  9550 I JAT8D   : pistas de sonido: 6
+12-24 15:06:37.436  1590  1590 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=ec.jat.ocho fieldId=-1 fieldName=null extras=null}, false)
+12-24 15:06:37.454  1590  1590 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=ec.jat.ocho fieldId=-1 fieldName=null extras=null}, false)
+12-24 15:06:37.519  1694  9365 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/JAT8D/Grabaciones separadas/Pistas 5a93579e64ad - Zamba tres.m4a. Uid: 10174
+12-24 15:06:37.536  1034  1034 V AudioMediaPlayerWrapper: onQueueChanged(): ec.jat.ocho
+12-24 15:06:37.539  1034  1034 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for ec.jat.ocho
+12-24 15:06:37.539  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=6, position=0, buffered position=0, speed=0.0, updated=723877, actions=7339703, custom actions=[], active item id=3, error=null}
+12-24 15:06:37.539  1034  1034 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:37.553  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=6, position=0, buffered position=0, speed=0.0, updated=723889, actions=7339703, custom actions=[], active item id=3, error=null}
+12-24 15:06:37.553  1034  1034 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:37.554  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=6, position=0, buffered position=0, speed=0.0, updated=723889, actions=7339703, custom actions=[], active item id=3, error=null}
+12-24 15:06:37.567  1034  1034 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:37.610  1694  1732 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/JAT8D/Grabaciones separadas/Pistas 5a93579e64ad - Zamba tres.m4a. Uid: 10174
+12-24 15:06:37.610  1590  1590 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=ec.jat.ocho fieldId=-1 fieldName=null extras=null}, false)
+12-24 15:06:37.630  1034  1034 V AudioMediaPlayerWrapper: onQueueChanged(): ec.jat.ocho
+12-24 15:06:37.630  1034  1034 W AudioMediaPlayerWrapper: onQueueChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:37.669  1694  1732 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/JAT8D/Grabaciones separadas/Pistas 5a93579e64ad - Zamba tres.m4a. Uid: 10174
+12-24 15:06:37.720   511   617 W InputDispatcher: Waiting because no window has focus but ActivityRecord{3c6996f u0 ec.jat.ocho/.MainActivity} t13} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-24 15:06:37.763  1590  1590 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=ec.jat.ocho fieldId=-1 fieldName=null extras=null}, false)
+12-24 15:06:37.944  9525  9550 I JAT8D   : pistas de sonido: 6
+12-24 15:06:37.955  1034  1034 V AudioMediaPlayerWrapper: onQueueChanged(): ec.jat.ocho
+12-24 15:06:37.955  1034  1034 W AudioMediaPlayerWrapper: onQueueChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:37.956  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=6, position=0, buffered position=0, speed=0.0, updated=724275, actions=7340031, custom actions=[], active item id=3, error=null}
+12-24 15:06:37.956  1034  1034 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:38.104  1590  1590 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=ec.jat.ocho fieldId=-1 fieldName=null extras=null}, false)
+12-24 15:06:38.203  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=3, position=0, buffered position=500, speed=1.0, updated=724526, actions=7340031, custom actions=[], active item id=3, error=null}
+12-24 15:06:38.207  1034  1034 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for ec.jat.ocho
+12-24 15:06:38.207  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=3, position=0, buffered position=500, speed=1.0, updated=724526, actions=7340031, custom actions=[], active item id=3, error=null}
+12-24 15:06:38.215  1034  1034 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:38.287  1694  9365 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/JAT8D/Grabaciones separadas/Pistas 0733d67394ce - Canción uno.m4a. Uid: 10174
+12-24 15:06:38.291  1694  6041 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/JAT8D/respaldo_jat8d.json. Uid: 10174
+12-24 15:06:38.327  1034  1034 V AudioMediaPlayerWrapper: onQueueChanged(): ec.jat.ocho
+12-24 15:06:38.327  1034  1034 W AudioMediaPlayerWrapper: onQueueChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:38.330  1034  1034 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for ec.jat.ocho
+12-24 15:06:38.330  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=6, position=0, buffered position=0, speed=0.0, updated=724669, actions=7339703, custom actions=[], active item id=1, error=null}
+12-24 15:06:38.330  1034  1034 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:38.330  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=6, position=0, buffered position=0, speed=0.0, updated=724669, actions=7339703, custom actions=[], active item id=1, error=null}
+12-24 15:06:38.330  1034  1034 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:38.330  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=6, position=0, buffered position=0, speed=0.0, updated=724670, actions=7339703, custom actions=[], active item id=1, error=null}
+12-24 15:06:38.330  1034  1034 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:38.330  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=6, position=0, buffered position=0, speed=0.0, updated=724670, actions=7339703, custom actions=[], active item id=1, error=null}
+12-24 15:06:38.330  1034  1034 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:38.331  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=6, position=0, buffered position=0, speed=0.0, updated=724670, actions=7339703, custom actions=[], active item id=1, error=null}
+12-24 15:06:38.332  1034  1034 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:38.334  1694  2312 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/JAT8D/Grabaciones separadas/Pistas 0733d67394ce - Canción uno.m4a. Uid: 10174
+12-24 15:06:38.352  1034  1034 V AudioMediaPlayerWrapper: onQueueChanged(): ec.jat.ocho
+12-24 15:06:38.352  1034  1034 W AudioMediaPlayerWrapper: onQueueChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:38.353  1034  1034 D AudioMediaPlayerWrapper: ec.jat.ocho Only Title and Artist info sync for metadata
+12-24 15:06:38.353  1034  1034 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for ec.jat.ocho
+12-24 15:06:38.399  1590  1590 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x1(Normal) imeOptions=0x6 privateImeOptions=null actionName=DONE actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=non-empty label=null packageName=ec.jat.ocho fieldId=-1 fieldName=null extras=null}, false)
+12-24 15:06:38.403  1590  1590 I GoogleInputMethodService: GoogleInputMethodService.onStartInputView():1995 onStartInputView(EditorInfo{inputType=0x1(Normal) imeOptions=0x6 privateImeOptions=null actionName=DONE actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=non-empty label=null packageName=ec.jat.ocho fieldId=-1 fieldName=null extras=null}, false)
+12-24 15:06:38.410  1590  1590 I AndroidIME: AbstractIme.onActivate():86 LatinIme.onActivate() : EditorInfo = inputType=0x1(Normal) imeOptions=0x6 privateImeOptions=null actionName=DONE actionLabel=null actionId=0 initialSelStart=0 initialSelEnd=0 initialCapsMode=0x0 hintText=non-empty label=null packageName=ec.jat.ocho fieldId=-1 fieldName=null extras=null, IncognitoMode = false, DeviceLocked = false
+12-24 15:06:38.500  1694  1732 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/JAT8D/Grabaciones separadas/Pistas 0733d67394ce - Canción uno.m4a. Uid: 10174
+12-24 15:06:38.523   511  1303 D ContentCapturePerUserService: Notified activity assist data for activity: Token{be2144e ActivityRecord{3c6996f u0 ec.jat.ocho/.MainActivity} t13}} without a session Id
+12-24 15:06:38.658   511  1800 D CoreBackPreview: Window{fcf975b u0 ec.jat.ocho/ec.jat.ocho.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@70cd3bc, mPriority=0}
+12-24 15:06:38.757  1034  1034 V AudioMediaPlayerWrapper: onQueueChanged(): ec.jat.ocho
+12-24 15:06:38.757  1034  1034 W AudioMediaPlayerWrapper: onQueueChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:38.838  1034  1034 D AudioMediaPlayerWrapper: ec.jat.ocho Only Title and Artist info sync for metadata
+12-24 15:06:38.839  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=6, position=0, buffered position=0, speed=0.0, updated=725175, actions=7340031, custom actions=[], active item id=1, error=null}
+12-24 15:06:38.839  1034  1034 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:38.917  9525  9550 I JAT8D   : pistas de sonido: 6
+12-24 15:06:39.046  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=3, position=0, buffered position=500, speed=1.0, updated=725385, actions=7340031, custom actions=[], active item id=1, error=null}
+12-24 15:06:39.046  1034  1034 D AudioMediaPlayerWrapper: ec.jat.ocho Only Title and Artist info sync for metadata
+12-24 15:06:39.046  1034  1034 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for ec.jat.ocho
+12-24 15:06:39.047  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=3, position=0, buffered position=500, speed=1.0, updated=725385, actions=7340031, custom actions=[], active item id=1, error=null}
+12-24 15:06:39.047  1034  1034 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:39.797   511   617 W InputDispatcher: Waiting because no window has focus but ActivityRecord{3c6996f u0 ec.jat.ocho/.MainActivity} t13} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-24 15:06:40.228   511   913 D CoreBackPreview: Window{fcf975b u0 ec.jat.ocho/ec.jat.ocho.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@67c1cac, mPriority=0}
+12-24 15:06:40.229   511   913 D CoreBackPreview: Window{fcf975b u0 ec.jat.ocho/ec.jat.ocho.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@c9ccd75, mPriority=0}
+12-24 15:06:40.529  1694  6041 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/JAT8D/Grabaciones separadas/Pistas 5a93579e64ad - Zamba tres.m4a. Uid: 10174
+12-24 15:06:40.530  1034  1034 V AudioMediaPlayerWrapper: onQueueChanged(): ec.jat.ocho
+12-24 15:06:40.530  1034  1034 W AudioMediaPlayerWrapper: onQueueChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:40.539  1034  1034 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for ec.jat.ocho
+12-24 15:06:40.539  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=6, position=0, buffered position=0, speed=0.0, updated=726871, actions=7339703, custom actions=[], active item id=3, error=null}
+12-24 15:06:40.539  1034  1034 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:40.540  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=6, position=0, buffered position=0, speed=0.0, updated=726871, actions=7339703, custom actions=[], active item id=3, error=null}
+12-24 15:06:40.540  1034  1034 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:40.540  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=6, position=0, buffered position=0, speed=0.0, updated=726875, actions=7339703, custom actions=[], active item id=3, error=null}
+12-24 15:06:40.540  1034  1034 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:40.543  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=6, position=0, buffered position=0, speed=0.0, updated=726881, actions=7339703, custom actions=[], active item id=3, error=null}
+12-24 15:06:40.543  1034  1034 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:40.555  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=6, position=0, buffered position=0, speed=0.0, updated=726882, actions=7339703, custom actions=[], active item id=3, error=null}
+12-24 15:06:40.555  1034  1034 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:40.602  1034  1034 V AudioMediaPlayerWrapper: onQueueChanged(): ec.jat.ocho
+12-24 15:06:40.602  1034  1034 W AudioMediaPlayerWrapper: onQueueChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:40.687  1694  4300 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/JAT8D/Grabaciones separadas/Pistas 5a93579e64ad - Zamba tres.m4a. Uid: 10174
+12-24 15:06:40.757  1694  4300 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/JAT8D/Grabaciones separadas/Pistas 5a93579e64ad - Zamba tres.m4a. Uid: 10174
+12-24 15:06:40.860  1034  1034 V AudioMediaPlayerWrapper: onQueueChanged(): ec.jat.ocho
+12-24 15:06:40.863  1034  1034 W AudioMediaPlayerWrapper: onQueueChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:40.863  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=6, position=0, buffered position=0, speed=0.0, updated=727202, actions=7340031, custom actions=[], active item id=3, error=null}
+12-24 15:06:40.864  1034  1034 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:40.981  1034  1034 V AudioMediaPlayerWrapper: onQueueChanged(): ec.jat.ocho
+12-24 15:06:40.981  1034  1034 W AudioMediaPlayerWrapper: onQueueChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:40.991  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=6, position=0, buffered position=0, speed=0.0, updated=727328, actions=7339703, custom actions=[], active item id=0, error=null}
+12-24 15:06:40.991  1034  1034 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for ec.jat.ocho
+12-24 15:06:40.991  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=6, position=0, buffered position=0, speed=0.0, updated=727328, actions=7339703, custom actions=[], active item id=0, error=null}
+12-24 15:06:40.991  1034  1034 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:40.991  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=6, position=0, buffered position=0, speed=0.0, updated=727328, actions=7339703, custom actions=[], active item id=0, error=null}
+12-24 15:06:40.992  1034  1034 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:41.041  1034  1034 V AudioMediaPlayerWrapper: onQueueChanged(): ec.jat.ocho
+12-24 15:06:41.041  1034  1034 W AudioMediaPlayerWrapper: onQueueChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:41.140  1034  1034 V AudioMediaPlayerWrapper: onQueueChanged(): ec.jat.ocho
+12-24 15:06:41.153  1034  1034 W AudioMediaPlayerWrapper: onQueueChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:41.158  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=6, position=0, buffered position=0, speed=0.0, updated=727493, actions=7340031, custom actions=[], active item id=0, error=null}
+12-24 15:06:41.158  1034  1034 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:41.163  1694  4300 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/JAT8D/Grabaciones separadas/Pistas 0733d67394ce - Canción uno.m4a. Uid: 10174
+12-24 15:06:41.177  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=3, position=0, buffered position=40019, speed=1.0, updated=727515, actions=7340031, custom actions=[], active item id=0, error=null}
+12-24 15:06:41.177  1034  1034 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for ec.jat.ocho
+12-24 15:06:41.183  9525  9550 I JAT8D   : pistas de sonido: 2
+12-24 15:06:41.193  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=3, position=0, buffered position=40019, speed=1.0, updated=727518, actions=7340031, custom actions=[], active item id=0, error=null}
+12-24 15:06:41.193  1034  1034 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:41.200  1034  1034 V AudioMediaPlayerWrapper: onQueueChanged(): ec.jat.ocho
+12-24 15:06:41.201  1034  1034 W AudioMediaPlayerWrapper: onQueueChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:41.266  1694  4300 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/JAT8D/Grabaciones separadas/Pistas 0733d67394ce - Canción uno.m4a. Uid: 10174
+12-24 15:06:41.312  1694  4300 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/JAT8D/Grabaciones separadas/Pistas 0733d67394ce - Canción uno.m4a. Uid: 10174
+12-24 15:06:41.428   511   544 E NotificationService: Package enqueue rate is 5.49319. Shedding 0|ec.jat.ocho|1001|null|10174. package=ec.jat.ocho
+12-24 15:06:41.443  1034  1034 V AudioMediaPlayerWrapper: onQueueChanged(): ec.jat.ocho
+12-24 15:06:41.443  1034  1034 W AudioMediaPlayerWrapper: onQueueChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:41.695  1034  1034 V AudioMediaPlayerWrapper: onQueueChanged(): ec.jat.ocho
+12-24 15:06:41.695  1034  1034 W AudioMediaPlayerWrapper: onQueueChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:41.696  1034  1034 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for ec.jat.ocho
+12-24 15:06:41.696  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=6, position=0, buffered position=0, speed=0.0, updated=728033, actions=7339703, custom actions=[], active item id=0, error=null}
+12-24 15:06:41.696  1034  1034 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:41.700  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=6, position=0, buffered position=0, speed=0.0, updated=728038, actions=7339703, custom actions=[], active item id=0, error=null}
+12-24 15:06:41.701  1034  1034 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:41.701  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=6, position=0, buffered position=0, speed=0.0, updated=728038, actions=7339703, custom actions=[], active item id=0, error=null}
+12-24 15:06:41.701  1034  1034 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:41.701  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=6, position=0, buffered position=0, speed=0.0, updated=728038, actions=7339703, custom actions=[], active item id=0, error=null}
+12-24 15:06:41.702  1034  1034 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:41.702  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=6, position=0, buffered position=0, speed=0.0, updated=728038, actions=7339703, custom actions=[], active item id=0, error=null}
+12-24 15:06:41.702  1034  1034 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:41.723  1034  1034 V AudioMediaPlayerWrapper: onQueueChanged(): ec.jat.ocho
+12-24 15:06:41.723  1034  1034 W AudioMediaPlayerWrapper: onQueueChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:41.747  1034  1034 V AudioMediaPlayerWrapper: onQueueChanged(): ec.jat.ocho
+12-24 15:06:41.747  1034  1034 W AudioMediaPlayerWrapper: onQueueChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:41.751  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=6, position=0, buffered position=0, speed=0.0, updated=728089, actions=7340031, custom actions=[], active item id=0, error=null}
+12-24 15:06:41.752  1034  1034 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:41.798  9525  9550 I JAT8D   : pistas de sonido: 2
+12-24 15:06:41.808  1694  4300 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/JAT8D/Grabaciones separadas/Pistas 0733d67394ce - Canción uno.m4a. Uid: 10174
+12-24 15:06:41.808  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=3, position=0, buffered position=17084, speed=1.0, updated=728132, actions=7340031, custom actions=[], active item id=0, error=null}
+12-24 15:06:41.808  1034  1034 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for ec.jat.ocho
+12-24 15:06:41.828  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=3, position=0, buffered position=17084, speed=1.0, updated=728139, actions=7340031, custom actions=[], active item id=0, error=null}
+12-24 15:06:41.828  1034  1034 W AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:41.836  1034  1034 V AudioMediaPlayerWrapper: onQueueChanged(): ec.jat.ocho
+12-24 15:06:41.836  1034  1034 W AudioMediaPlayerWrapper: onQueueChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:42.029  1694  6041 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/JAT8D/Grabaciones separadas/Pistas 0733d67394ce - Canción uno.m4a. Uid: 10174
+12-24 15:06:42.211  1694  6041 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/JAT8D/Grabaciones separadas/Pistas 0733d67394ce - Canción uno.m4a. Uid: 10174
+12-24 15:06:42.382  1034  1034 V AudioMediaPlayerWrapper: onQueueChanged(): ec.jat.ocho
+12-24 15:06:42.382  1034  1034 W AudioMediaPlayerWrapper: onQueueChanged(): ec.jat.ocho tried to update with no new data
+12-24 15:06:44.286   511   617 W InputDispatcher: Waiting because no window has focus but ActivityRecord{3c6996f u0 ec.jat.ocho/.MainActivity} t13} may eventually add a window when it finishes starting up. Will wait for 5000ms
+12-24 15:06:45.382  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=3, position=2923, buffered position=40045, speed=1.0, updated=731722, actions=7340031, custom actions=[], active item id=0, error=null}
+12-24 15:06:45.383  1034  1034 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for ec.jat.ocho
+12-24 15:06:45.621   511   932 D CoreBackPreview: Window{fcf975b u0 ec.jat.ocho/ec.jat.ocho.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@260741a, mPriority=0}
+12-24 15:06:45.621   511   932 D CoreBackPreview: Window{fcf975b u0 ec.jat.ocho/ec.jat.ocho.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@c8d8b4b, mPriority=0}
+12-24 15:06:48.382  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=3, position=5920, buffered position=40045, speed=1.0, updated=734722, actions=7340031, custom actions=[], active item id=0, error=null}
+12-24 15:06:48.383  1034  1034 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for ec.jat.ocho
+12-24 15:06:51.385  1034  1034 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): ec.jat.ocho : PlaybackState {state=3, position=8920, buffered position=40045, speed=1.0, updated=737726, actions=7340031, custom actions=[], active item id=0, error=null}
+12-24 15:06:51.386  1034  1034 V AudioMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for ec.jat.ocho
+12-24 15:06:52.165  9597  9597 I AndroidRuntime: VM exiting with result code 0.

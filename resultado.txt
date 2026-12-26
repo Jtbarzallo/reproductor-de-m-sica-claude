@@ -1,0 +1,43 @@
+OK  salen las canciones de las dos carpetas
+OK  no sale el audio de WhatsApp
+OK  tocar listas vacías no cierra la app
+OK  suena sin internet: ('3', 2766, 'Canción uno, Artista 0, null') ('3', 5769, 'Canción uno, Artista 0, null')
+OK  el punto se mueve
+OK  sigue sonando después de cambiar todo
+OK  escenario: sale el semicírculo y se apaga el giro 8D
+OK  arrastro la voz a la derecha y al arco más lejano
+OK  la batería tomó el arco de la voz
+OK  callar un instrumento
+OK  preset Banda
+OK  sigue sonando con el escenario
+OK  respaldo en Descargas/JAT8D: { "app": "JAT 8D", "carpeta": "", "favoritas": [], "efecto": 2, "modo": 0, "velocidad": 2, "fuerza": 2, "sala": 2, "voz": 1, "aleatorio": 0, "repetir": 1, "rojo": 0, "noche": 1, "e0": 0, "e1": -45, "e2": 15, "e3": -30, "e4": 60, "e5": 40, "e6": 0, "e7": 2, "e8": 3, "e9": 4, "e10": 1, "e11": 5, "callado0": 0, "callado1": 0, "callado2": 0, "callado3": 0, "callado4": 0, "callado5": 0 }
+OK  la prueba de lados pausa la música
+OK  sin internet avisa y no se cae
+OK  favoritos
+OK  agrupa por artista
+OK  búsqueda sin tilde
+OK  sin WiFi no baja nada
+OK  con WiFi y cargando baja sola el modelo, sin tocar nada
+OK  avisa que el modelo está listo
+OK  la música sigue mientras separa
+OK  separa sin internet:  23:54:40.421  5427  7976 I JAT8D   : SEPARADA Zamba tres: 20 s de música en 41 s, 1215 KB
+OK  al terminar pasa sola a las seis pistas
+OK  pasa de original a separada y vuelve
+OK  saltos dentro de la canción separada
+OK  archivo en Descargas: ['Pistas 5a93579e64ad - Zamba tres.m4a']
+pistas [0.    0.161 0.03  0.    0.    0.   ]
+OK  el bajo y la batería quedan cada uno en su pista
+OK  las seis juntas son la canción entera: parecido 0.992, desfase 2048 muestras
+OK  una descarga cortada sigue desde donde quedó
+OK  con la pantalla encendida no separa
+OK  a las 3 de la tarde, cargando y sin usar, separa sola: Running job [FORCED]
+OK  se interrumpe y sigue:    : pedazo 3 de 26 en 8331 ms →   : pedazo 4 de 26 en 7961 ms
+OK  no empezó de nuevo
+OK  termina la segunda: :04:38.576  8790  8857 I JAT8D   : SEPARADA Canción uno: 150 s de música en 207 s, 9084 KB
+OK  las pistas no salen como canciones
+OK  pantalla apagada 60 s: sigue (9370 → 69468)
+OK  siguiente desde los audífonos: Zamba tres, Artista 2, null
+OK  salta la canción dañada y sigue: Balada dos, Artista 1, null → Canción uno, Artista 0, null
+OK  al reabrir recuerda la canción: Canción uno, Artista 0, null
+OK  1500 toques al azar: no se cierra
+cortes en el simulador: 0
