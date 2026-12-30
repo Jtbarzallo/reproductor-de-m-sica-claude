@@ -24,8 +24,32 @@ object LetraCarro {
     const val ENCONTRADA = 0
     const val NO_HAY = 1
     const val SIN_INTERNET = 2
+    const val SIN_CANCION = 3
+    const val SIN_BUSCAR = 4
 
-    private val hilo = Executors.newSingleThreadExecutor()
+    // Hilos de poca prioridad: la música siempre va primero. Uno lee del celular y otro busca en internet.
+    private fun hiloSuave() = Executors.newSingleThreadExecutor { r ->
+        Thread { android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND); r.run() }
+    }
+    private val hilo = hiloSuave()
+    private val lector = hiloSuave()
+    private val main = android.os.Handler(android.os.Looper.getMainLooper())
+
+    /** Lee la letra guardada de una canción de la cola, fuera del hilo principal. */
+    fun cargar(ctx: Context, mediaId: String, listo: (Int, List<Linea>) -> Unit) {
+        val app = ctx.applicationContext
+        lector.execute {
+            var l: List<Linea> = emptyList()
+            val r = try {
+                val c = Biblioteca.cancionDe(app, mediaId)
+                val g = c?.let { guardada(app, it) }
+                if (g != null) l = parsear(g)
+                if (c == null) SIN_CANCION else if (g == null) SIN_BUSCAR else if (l.isEmpty()) NO_HAY else ENCONTRADA
+            } catch (e: Exception) { NO_HAY }
+            main.post { listo(r, l) }
+        }
+    }
+
     private val buscando = HashSet<String>()
 
     /** "[01:23.45] texto" -> líneas ordenadas por tiempo. */
@@ -63,13 +87,14 @@ object LetraCarro {
     }
 
     /** Busca la letra en internet sin trabar el audio; al terminar llama listo(resultado) en el hilo principal. */
-    fun buscarEnFondo(ctx: Context, c: Cancion, listo: (Int) -> Unit) {
+    fun buscarEnFondo(ctx: Context, mediaId: String, listo: (Int) -> Unit) {
         val app = ctx.applicationContext
-        synchronized(buscando) { if (!buscando.add(c.nombreArchivo)) return }
+        synchronized(buscando) { if (!buscando.add(mediaId)) return }
         hilo.execute {
             var r = SIN_INTERNET
             try {
-                if (hayInternet(app)) {
+                val c = Biblioteca.cancionDe(app, mediaId)
+                if (c != null && hayInternet(app)) {
                     val lrc = buscar(c)
                     if (lrc != null) {                       // null = falló la conexión: se reintenta otra vez
                         Respaldo.guardarLetraCarro(app, c.nombreArchivo, lrc)
@@ -78,10 +103,10 @@ object LetraCarro {
                 }
             } catch (e: Exception) {
             } finally {
-                synchronized(buscando) { buscando.remove(c.nombreArchivo) }
+                synchronized(buscando) { buscando.remove(mediaId) }
             }
             val res = r
-            android.os.Handler(android.os.Looper.getMainLooper()).post { listo(res) }
+            main.post { listo(res) }
         }
     }
 

@@ -32,10 +32,14 @@ object Diario {
         return "Reproductor JAT $v · ${Build.MODEL} · Android ${Build.VERSION.RELEASE}\n" + lineas.joinToString("\n")
     }
 
-    fun vigilar(ctx: Context, p: ExoPlayer, quien: String) {
+    fun vigilar(ctx: Context, p: ExoPlayer, quien: String, detalle: () -> String = { "" }) {
         p.addAnalyticsListener(object : AnalyticsListener {
+            private var desdeCuando = 0L       // para saber si falla enseguida o "después de un rato"
+            override fun onIsPlayingChanged(e: AnalyticsListener.EventTime, si: Boolean) {
+                if (si && desdeCuando == 0L) desdeCuando = e.realtimeMs
+            }
             override fun onAudioUnderrun(e: AnalyticsListener.EventTime, tam: Int, ms: Long, desde: Long) =
-                anotar(ctx, "CORTE motor $quien (reserva $ms ms, $desde ms sin datos)")
+                anotar(ctx, "CORTE motor $quien (reserva $ms ms, $desde ms sin datos) a los ${if (desdeCuando > 0) (e.realtimeMs - desdeCuando) / 60_000 else 0} min · ${detalle()}")
             override fun onPlaybackSuppressionReasonChanged(e: AnalyticsListener.EventTime, r: Int) {
                 if (r != Player.PLAYBACK_SUPPRESSION_REASON_NONE) anotar(ctx, "otra app pidió el sonido ($quien)")
             }
