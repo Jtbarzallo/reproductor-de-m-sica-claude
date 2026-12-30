@@ -136,3 +136,6 @@
 - [ ] Modo DJ nativo: volver a unir los golpes de las dos canciones
 
 - [x] 2026-12-23 (noche): 8D más marcado (14 a 16 dB entre oídos) y prueba izquierda/derecha por la salida de Android (falta confirmar con audífonos)
+- [x] 2026-12-30: carro: la letra sin internet daba vueltas sin fin y reenviaba la lista entera a la radio (falta confirmar en el carro)
+- [ ] Idea: buscar en casa, con WiFi, la letra de todas las canciones de una vez, para que en el carro no haga falta internet
+- [ ] Idea: guardar el diario de cortes también en Descargas/ReproductorJAT (regla de respaldo)

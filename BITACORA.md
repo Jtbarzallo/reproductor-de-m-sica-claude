@@ -8,6 +8,23 @@ Antes de cada cambio se revisa esta bitácora y la lista [MEJORAS.md](MEJORAS.md
 
 ---
 
+## 30 dic 2026 — 🚗 En el carro empieza bien y después se corta
+**Reporte de Jorge:** en el carro se cortan las canciones; al principio funciona bien y después falla.
+
+**Encontrado (reproducido en prueba):** en el motor del carro, si una canción no tenía letra guardada y no había internet, la app reintentaba 4 veces por segundo sin parar: releía todos los datos guardados y le mandaba la lista ENTERA de canciones a la radio. Con canciones ya buscadas o con internet no pasaba; por eso "a veces sí y a veces no". Además, con letra, cada frase reenviaba la lista entera. Que esto sea lo que corta el sonido es lo más probable, falta confirmarlo en el carro.
+
+**Checklist**
+- [x] La letra ya no toca la lista de canciones: a la radio solo viaja el texto (`PlayerConLetra`).
+- [x] Sin internet: un aviso, y se reintenta al minuto, a los 2, a los 4… (`LetraEnCarro`).
+- [x] Los datos de la letra se leen en otro hilo, con menos prioridad que la música.
+- [x] Diario de cortes: ahora anota a los cuántos minutos pasó, si la letra estaba prendida y si había fundido.
+- [x] Pruebas duras (`LetraEnCarroTest.kt`), lista de 1000 canciones, 4 min sin internet: antes 1920 envíos de la lista y 960 lecturas; ahora 0 envíos y 3 lecturas. 100 canciones seguidas: 0 envíos. La radio recibe la letra.
+- [x] Las pruebas corren solas antes de publicar: si algo falla, no sale la actualización.
+- [x] Respaldo: sin cambios (letras y ajustes siguen en el archivo de siempre).
+- [ ] Falta: probarlo en el carro (Jorge). Si se corta, mandar el 🩺 diagnóstico.
+
+---
+
 ## 23 dic 2026 (noche, 2) — 🌀 El 8D no se nota y la prueba izquierda/derecha suena igual
 **Reporte de Jorge:** el 8D no funciona, tampoco con audífonos; la prueba de lados suena igual. En YouTube el 8D sí se oye (el celular NO está en mono).
 

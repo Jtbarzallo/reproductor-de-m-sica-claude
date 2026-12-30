@@ -12,7 +12,6 @@ import android.provider.MediaStore
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
-import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.DefaultRenderersFactory
@@ -74,10 +73,7 @@ class PlaybackService : MediaLibraryService() {
     private val vigilante = object : Runnable {
         override fun run() {
             try { pasoFundido() } catch (e: Exception) { cancelarFundido() }
-            try { pasoLetra() } catch (e: Exception) {
-                try { avisoLetra("🎤 Error en la letra: " + (e.message ?: e.javaClass.simpleName).take(60)) } catch (_: Exception) {}
-                letraDe = player.currentMediaItem?.mediaId     // no repetir el error a cada rato
-            }
+            if (fase == Fase.NADA) try { letra.paso() } catch (e: Exception) { Diario.anotar(this@PlaybackService, "letra: ${e.message}") }
             main.postDelayed(this, if (fase == Fase.NADA) 250L else PASO)
         }
     }
@@ -137,95 +133,9 @@ class PlaybackService : MediaLibraryService() {
         }
     }
 
-    // ------------------------------------------------------------------ letra en el carro
-    // La línea que se canta se pone como "artista" de la canción que suena: así la radio / Android Auto
-    // la muestra debajo del título. Se cambia solo el dato (misma canción, mismo archivo): el audio no se toca.
-    private var letraDe: String? = null            // canción cuyas líneas están cargadas
-    private var letraLineas: List<LetraCarro.Linea> = emptyList()
-    private var letraIdx = -2
-    private var letraItem: String? = null          // canción a la que se le cambió el dato
-    private var letraOriginal: MediaMetadata? = null
-    private var cambiandoLetra = false
-
-    private var avisoHasta = 0L                    // hasta cuándo se ve un aviso (buscando, sin letra…)
-
-    private fun pasoLetra() {
-        if (fase != Fase.NADA) return                  // durante el fundido no se toca la cola
-        val item = player.currentMediaItem ?: return
-        if (letraItem != null && letraItem != item.mediaId) restaurarLetra()
-        if (!Respaldo.letraCarro(this)) { if (letraItem != null) restaurarLetra(); letraDe = null; return }
-        if (letraDe != item.mediaId) {
-            letraDe = item.mediaId; letraIdx = -2; letraLineas = emptyList()
-            val c = Biblioteca.cancionDe(this, item.mediaId)
-            if (c == null) { avisoLetra("🎤 No encuentro esta canción en el celular"); return }
-            val lrc = LetraCarro.guardada(this, c)
-            when {
-                lrc == null -> {                         // nunca se buscó: se busca ahora en internet
-                    val id = item.mediaId
-                    avisoLetra("🎤 Buscando la letra…", 15000)
-                    LetraCarro.buscarEnFondo(this, c) { r ->
-                        if (letraDe != id) return@buscarEnFondo
-                        when (r) {
-                            LetraCarro.ENCONTRADA -> { letraDe = null; avisoHasta = 0 }      // se vuelve a cargar
-                            LetraCarro.NO_HAY -> avisoLetra("🎤 Esta canción no tiene letra con tiempos")
-                            else -> { avisoLetra("🎤 Sin internet: no pude buscar la letra"); letraDe = null }
-                        }
-                    }
-                }
-                lrc.isBlank() -> avisoLetra("🎤 Esta canción no tiene letra con tiempos")
-                else -> letraLineas = LetraCarro.parsear(lrc)
-            }
-        }
-        if (letraLineas.isEmpty()) {
-            // se acabó el tiempo del aviso: vuelve el artista de siempre
-            if (avisoHasta > 0 && SystemClock.elapsedRealtime() > avisoHasta) { avisoHasta = 0; restaurarLetra() }
-            return
-        }
-        if (!player.isPlaying) return
-        val i = LetraCarro.indice(letraLineas, player.currentPosition + 300)
-        if (i == letraIdx) return
-        if (i < 0 && avisoHasta > SystemClock.elapsedRealtime()) return   // deja ver el aviso antes de que empiece la letra
-        letraIdx = i; avisoHasta = 0
-        val orig = if (letraItem == item.mediaId) letraOriginal ?: item.mediaMetadata else item.mediaMetadata
-        // la línea va en el renglón del TÍTULO (letra grande en el carro); el nombre de la canción pasa abajo
-        val md = if (i < 0) orig else orig.buildUpon()
-            .setTitle(letraLineas[i].texto)
-            .setDisplayTitle(letraLineas[i].texto)
-            .setArtist(orig.title)
-            .setSubtitle(orig.title)
-            .build()
-        cambiarDato(player.currentMediaItemIndex, item, md)
-        letraItem = item.mediaId; letraOriginal = orig
-    }
-
-    /** Muestra un aviso corto debajo del título (en el carro y en la pantalla bloqueada). */
-    private fun avisoLetra(texto: String, ms: Long = 6000) {
-        val item = player.currentMediaItem ?: return
-        val orig = if (letraItem == item.mediaId) letraOriginal ?: item.mediaMetadata else item.mediaMetadata
-        cambiarDato(player.currentMediaItemIndex, item, orig.buildUpon().setArtist(texto).setSubtitle(texto).build())
-        letraItem = item.mediaId; letraOriginal = orig
-        avisoHasta = SystemClock.elapsedRealtime() + ms
-        letraIdx = -2
-    }
-
-    /** La canción anterior vuelve a mostrar su artista de siempre (en la cola del carro). */
-    private fun restaurarLetra() {
-        avisoHasta = 0
-        val id = letraItem; val orig = letraOriginal
-        letraItem = null; letraOriginal = null; letraIdx = -2
-        if (id == null || orig == null) return
-        for (k in 0 until player.mediaItemCount) {
-            val it = player.getMediaItemAt(k)
-            if (it.mediaId == id) { cambiarDato(k, it, orig); return }
-        }
-    }
-
-    private fun cambiarDato(indice: Int, item: MediaItem, md: MediaMetadata) {
-        if (indice < 0 || indice >= player.mediaItemCount) return
-        cambiandoLetra = true
-        try { player.replaceMediaItem(indice, item.buildUpon().setMediaMetadata(md).build()) }
-        finally { cambiandoLetra = false }
-    }
+    // ------------------------------------------------------------------ letra en el carro (LetraEnCarro.kt)
+    private lateinit var paraRadio: PlayerConLetra       // lo que ve la radio: el mismo motor, con la letra encima
+    private lateinit var letra: LetraEnCarro
 
     private fun traspasar() {
         fase = Fase.TRASPASO
@@ -317,12 +227,18 @@ class PlaybackService : MediaLibraryService() {
             .setWakeMode(C.WAKE_MODE_LOCAL)
             .build()
         ayudante.volume = 0f
-        Diario.vigilar(this, player, "carro")
+        paraRadio = PlayerConLetra(player)
+        letra = LetraEnCarro(
+            paraRadio, { Respaldo.letraCarro(this) }, { SystemClock.elapsedRealtime() },
+            { id, listo -> LetraCarro.cargar(this, id, listo) },
+            { id, listo -> LetraCarro.buscarEnFondo(this, id, listo) },
+        )
+        Diario.vigilar(this, player, "carro") {
+            "letra ${if (Respaldo.letraCarro(this)) "sí" else "no"}, fundido ${fase.name.lowercase()}, ${player.mediaItemCount} canciones"
+        }
         main.post(vigilante)
         player.addListener(object : Player.Listener {
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
-                // cambio del dato de la letra (misma canción): no es un cambio de canción
-                if (cambiandoLetra || (reason == Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED && mediaItem?.mediaId == letraItem)) return
                 mediaItem?.let { Respaldo.guardarUltima(this@PlaybackService, it.mediaId, 0) }
                 // si cambia de canción por otra razón (botón siguiente, elegir otra), se corta el fundido
                 if (fase == Fase.FUNDIENDO || fase == Fase.PREPARANDO) {
@@ -353,7 +269,7 @@ class PlaybackService : MediaLibraryService() {
             this, 0, Intent(this, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
-        sesion = MediaLibrarySession.Builder(this, player, Callback())
+        sesion = MediaLibrarySession.Builder(this, paraRadio, Callback())
             .setSessionActivity(abrir)
             .setCustomLayout(botones())
             .build()
@@ -459,8 +375,8 @@ class PlaybackService : MediaLibraryService() {
                 CMD_LETRA.customAction -> {
                     val on = !Respaldo.letraCarro(this@PlaybackService)
                     Respaldo.setLetraCarro(this@PlaybackService, on)
-                    letraDe = null; letraIdx = -2
-                    if (on) avisoLetra("🎤 Letra encendida", 3000) else restaurarLetra()
+                    letra.olvidar()
+                    if (on) letra.avisar("🎤 Letra encendida", 3000) else paraRadio.poner(null, null, null)
                 }
             }
             actualizarBotones()
