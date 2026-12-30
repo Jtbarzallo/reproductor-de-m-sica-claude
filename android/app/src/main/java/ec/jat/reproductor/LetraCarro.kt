@@ -28,7 +28,7 @@ object LetraCarro {
     const val SIN_BUSCAR = 4
 
     // Hilos de poca prioridad: la música siempre va primero. Uno lee del celular y otro busca en internet.
-    private fun hiloSuave() = Executors.newSingleThreadExecutor { r ->
+    fun hiloSuave() = Executors.newSingleThreadExecutor { r ->
         Thread { android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND); r.run() }
     }
     private val hilo = hiloSuave()
@@ -117,7 +117,7 @@ object LetraCarro {
 
     // ---------------------------------------------------------------- búsqueda en lrclib.net
     /** Devuelve la letra con tiempos, "" si de verdad no existe, o null si falló la conexión. */
-    private fun buscar(c: Cancion): String? {
+    fun buscar(c: Cancion): String? {
         val seg = (c.duracionMs / 1000).toInt()
         var titulo = limpiar(c.titulo)
         var artista = limpiar(c.artista)

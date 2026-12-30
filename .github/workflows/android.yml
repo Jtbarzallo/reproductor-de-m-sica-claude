@@ -2,7 +2,7 @@ name: Compilar app Android
 
 on:
   push:
-    branches: [ main ]
+    branches: [ prueba-ideas ]
     paths:
       - "android/**"
       - ".github/workflows/android.yml"
@@ -44,13 +44,6 @@ jobs:
           gradle assembleRelease --no-daemon --stacktrace 2>&1 | tee -a ../build.log
       - name: Renombrar APK
         run: cp app/build/outputs/apk/release/app-release.apk ../ReproductorJAT.apk
-      - name: Publicar descarga
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: android-v1.0.${{ github.run_number }}
-          name: Reproductor JAT Android v1.0.${{ github.run_number }}
-          files: ReproductorJAT.apk
-          make_latest: true
       - name: Guardar registro si falla
         if: failure()
         working-directory: .
@@ -59,8 +52,8 @@ jobs:
           tail -80 build.log >> errores.txt || true
           git config user.name "github-actions"
           git config user.email "actions@github.com"
-          git checkout --orphan registro-compilacion
+          git checkout --orphan registro-prueba
           git rm -rf --cached . >/dev/null
           git add -f errores.txt
           git commit -m "Registro de la compilación ${{ github.run_number }}"
-          git push -f origin registro-compilacion
+          git push -f origin registro-prueba

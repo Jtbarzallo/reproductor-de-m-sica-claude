@@ -124,6 +124,8 @@ class MainActivity : Activity() {
         web.loadUrl("https://appassets.androidplatform.net/assets/web/index.html")
         pedirPermisos()
         recibir(intent)
+        // en casa, con WiFi y sin música sonando: baja las letras que falten
+        main.postDelayed({ if (!cerrada && Respaldo.letrasCasa(this)) LetrasCasa.empezar(this) }, 30_000)
         Actualizador.buscar(this, silencioso = true)   // al abrir: avisa si hay versión nueva
     }
 
@@ -323,6 +325,15 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun anotar(t: String) = Diario.anotar(this@MainActivity, t)
 
+        /** Botón «Se cortó la música». */
+        @JavascriptInterface
+        fun seCorto() {
+            main.post {
+                Diario.seCorto(this@MainActivity); MotorNativo.corte(this@MainActivity)
+                Toast.makeText(this@MainActivity, "✔ Anotado. También queda en Descargas/ReproductorJAT/registro_cortes.txt", Toast.LENGTH_LONG).show()
+            }
+        }
+
         @JavascriptInterface
         fun copiarDiario() {
             main.post {
@@ -350,7 +361,7 @@ class MainActivity : Activity() {
         /** Cada cambio del reproductor: pasa géneros/ritmos a Android Auto y deja respaldo en Descargas. */
         /** ¿Mostrar la letra en la radio del carro? (Ajustes → Letra en el carro) */
         @JavascriptInterface
-        fun letraCarro(): Boolean = Respaldo.letraCarro(this@MainActivity)
+        fun letraCarro(): Boolean = Respaldo.letraCarro(this@MainActivity) && !Liviano.activo()
 
         @JavascriptInterface
         fun sincronizar(json: String) { Respaldo.sincronizarWeb(this@MainActivity, json) }

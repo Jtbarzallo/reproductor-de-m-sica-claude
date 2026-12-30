@@ -219,6 +219,46 @@ class AjustesActivity : Activity() {
         })
         a.addView(texto("Además se guarda solo una copia en Descargas/ReproductorJAT.", 13f, GRIS))
 
+        // --- que no se corte ---
+        val nc = tarjeta()
+        nc.addView(texto("🛟 Que no se corte", 18f, TEXTO, true))
+        nc.addView(texto("Si la canción se queda parada 3 segundos, la app la reanuda sola. Esto siempre está prendido.", 15f, TEXTO))
+        nc.addView(Switch(this).apply {
+            text = "🪶 Modo liviano automático: si hay 2 cortes en 5 minutos, apaga la letra, el fundido y los efectos por 30 minutos. Después todo vuelve solo"
+            setTextColor(TEXTO); textSize = 15f
+            isChecked = Respaldo.livianoAuto(this@AjustesActivity)
+            setPadding(0, dp(8), 0, dp(8))
+            setOnCheckedChangeListener { _, v -> Respaldo.setLivianoAuto(this@AjustesActivity, v); if (!v) Liviano.quitar() }
+        })
+        nc.addView(boton("✋ Se cortó la música (anotar)") {
+            Diario.seCorto(this)
+            Toast.makeText(this, "✔ Anotado en Descargas/ReproductorJAT/registro_cortes.txt", Toast.LENGTH_LONG).show()
+        })
+
+        // --- letras en casa ---
+        val lc = tarjeta()
+        lc.addView(texto("🎤 Letras en casa", 18f, TEXTO, true))
+        lc.addView(texto("Baja las letras con WiFi para que salgan en el carro sin internet. Nunca usa los datos de tu plan.", 15f, TEXTO))
+        lc.addView(Switch(this).apply {
+            text = "Bajarlas solas cuando abro la app con WiFi"
+            setTextColor(TEXTO); textSize = 15f
+            isChecked = Respaldo.letrasCasa(this@AjustesActivity)
+            setPadding(0, dp(8), 0, dp(8))
+            setOnCheckedChangeListener { _, v -> Respaldo.setLetrasCasa(this@AjustesActivity, v); if (!v) LetrasCasa.parar() }
+        })
+        val est = texto("", 15f, GRIS)
+        lateinit var bl: Button
+        bl = boton("") { if (LetrasCasa.trabajando) LetrasCasa.parar() else LetrasCasa.empezar(this) }
+        lc.addView(bl); lc.addView(est)
+        object : Runnable {
+            override fun run() {
+                if (isFinishing || est.parent !== lc || lc.parent == null) return
+                est.text = LetrasCasa.estado
+                bl.text = if (LetrasCasa.trabajando) "✕ Detener" else "⬇ Bajar todas las letras ahora"
+                main.postDelayed(this, 1000)
+            }
+        }.run()
+
         // --- Android Auto ---
         val au = tarjeta()
         au.addView(texto("🚗 Usar en Android Auto", 18f, TEXTO, true))
