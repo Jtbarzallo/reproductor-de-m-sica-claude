@@ -49,6 +49,12 @@ object Respaldo {
         guardarPublico(ctx)
     }
 
+    /** Modo liviano automático cuando hay cortes / bajar letras en casa con WiFi (los dos prendidos de fábrica). */
+    fun livianoAuto(ctx: Context) = prefs(ctx).getBoolean("livianoAuto", true)
+    fun setLivianoAuto(ctx: Context, v: Boolean) { prefs(ctx).edit().putBoolean("livianoAuto", v).apply(); guardarPublico(ctx) }
+    fun letrasCasa(ctx: Context) = prefs(ctx).getBoolean("letrasCasa", true)
+    fun setLetrasCasa(ctx: Context, v: Boolean) { prefs(ctx).edit().putBoolean("letrasCasa", v).apply(); guardarPublico(ctx) }
+
     /** Carpeta de música elegida ("" = todas). */
     fun carpetaMusica(ctx: Context): String = prefs(ctx).getString("carpetaMusica", "") ?: ""
     fun setCarpetaMusica(ctx: Context, v: String) {
@@ -70,6 +76,25 @@ object Respaldo {
         File(ctx.filesDir, ARCHIVO_LETRAS).writeText(o.toString())
         guardarPublico(ctx)
     }
+
+    /** Varias letras de una vez (un solo guardado). */
+    @Synchronized fun guardarLetrasCarro(ctx: Context, letras: Map<String, String>) {
+        val o = letrasCarro(ctx); val f = System.currentTimeMillis()
+        letras.forEach { (k, v) -> o.put(k, JSONObject().put("s", v).put("f", f)) }
+        File(ctx.filesDir, ARCHIVO_LETRAS).writeText(o.toString())
+        guardarPublico(ctx)
+    }
+
+    /** Archivos que ya tienen letra con tiempos, o que ya se buscaron. */
+    fun conLetra(ctx: Context): Set<String> {
+        val s = letrasCarro(ctx).keys().asSequence().toHashSet()
+        val w = etiquetasWeb(ctx)
+        w.keys().forEach { if (!w.optJSONObject(it)?.optString("letraSync").isNullOrBlank()) s.add(it) }
+        return s
+    }
+
+    /** Copia del registro de cortes que sobrevive si se desinstala la app. */
+    fun guardarRegistro(ctx: Context, texto: String) = escribirPublico(ctx, "uriRegistro", "registro_cortes.txt", texto.toByteArray(), "text/plain")
 
     fun guardarUltima(ctx: Context, mediaId: String, posMs: Long) {
         prefs(ctx).edit().putString("ultimaId", mediaId).putLong("ultimaPos", posMs).apply()
@@ -113,6 +138,8 @@ object Respaldo {
                 .putInt("fundido", it.optInt("fundido", fundido(ctx)))
                 .putBoolean("letraCarro", it.optBoolean("letraCarro", letraCarro(ctx)))
                 .putBoolean("estereoCarro", it.optBoolean("estereoCarro", estereoCarro(ctx)))
+                .putBoolean("livianoAuto", it.optBoolean("livianoAuto", livianoAuto(ctx)))
+                .putBoolean("letrasCasa", it.optBoolean("letrasCasa", letrasCasa(ctx)))
                 .putString("carpetaMusica", it.optString("carpetaMusica", carpetaMusica(ctx))).apply()
         }
         json.optJSONObject("letrasCarro")?.let { nuevas ->
@@ -165,7 +192,7 @@ object Respaldo {
         } catch (e: Exception) { false }
     }
 
-    private fun escribirPublico(ctx: Context, clave: String, nombre: String, datos: ByteArray) {
+    private fun escribirPublico(ctx: Context, clave: String, nombre: String, datos: ByteArray, tipo: String = "application/json") {
         if (Build.VERSION.SDK_INT < 29) return
         try {
             val guardada = prefs(ctx).getString(clave, null)?.let { Uri.parse(it) }
@@ -177,7 +204,7 @@ object Respaldo {
             }
             val v = ContentValues().apply {
                 put(MediaStore.Downloads.DISPLAY_NAME, nombre)
-                put(MediaStore.Downloads.MIME_TYPE, "application/json")
+                put(MediaStore.Downloads.MIME_TYPE, tipo)
                 put(MediaStore.Downloads.RELATIVE_PATH, "Download/ReproductorJAT")
             }
             val nueva = ctx.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v) ?: return
@@ -192,7 +219,7 @@ object Respaldo {
         .put("version", 1)
         .put("fecha", java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US).format(java.util.Date()))
         .put("etiquetas", etiquetasWeb(ctx))
-        .put("ajustesAndroid", JSONObject().put("saltarSilencios", saltarSilencios(ctx)).put("fundido", fundido(ctx)).put("letraCarro", letraCarro(ctx)).put("estereoCarro", estereoCarro(ctx)).put("carpetaMusica", carpetaMusica(ctx)))
+        .put("ajustesAndroid", JSONObject().put("saltarSilencios", saltarSilencios(ctx)).put("fundido", fundido(ctx)).put("letraCarro", letraCarro(ctx)).put("estereoCarro", estereoCarro(ctx)).put("carpetaMusica", carpetaMusica(ctx)).put("livianoAuto", livianoAuto(ctx)).put("letrasCasa", letrasCasa(ctx)))
         .put("letrasCarro", letrasCarro(ctx))
         .toString(2)
 

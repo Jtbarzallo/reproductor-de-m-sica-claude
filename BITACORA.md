@@ -8,6 +8,22 @@ Antes de cada cambio se revisa esta bitácora y la lista [MEJORAS.md](MEJORAS.md
 
 ---
 
+## 30 dic 2026 (2) — 🛟 Las 6 ideas para que no se vuelva a colgar
+**Pedido de Jorge:** aplicar todas las ideas de la lluvia de ideas.
+
+**Checklist**
+- [x] Vigilante (`Vigilante.kt`): 3 s parada → retoma en el mismo punto → la abre otra vez → pasa a la siguiente. Tras 5 canciones muertas para. En el carro y en el celular.
+- [x] Modo liviano automático (`Liviano`): 2 cortes en 5 min apagan letra, fundido y efectos por 30 min desde el último corte. NO toca los ajustes guardados. Se apaga en Ajustes.
+- [x] Siguiente canción lista: en el celular se abre 20 s antes. En el carro el motor ya lo hace solo con su lista.
+- [x] Letras en casa (`LetrasCasa.kt`): solo WiFi sin límite de datos, se detiene mientras suena música, se guarda cada 20. Solas al abrir la app, o con botón que se puede detener.
+- [x] Registro de cortes en Descargas/ReproductorJAT/registro_cortes.txt.
+- [x] Botón «Se cortó»: en el carro, en Ajustes y en el menú del celular. Anota motor, segundo, reserva, memoria y ahorro de batería.
+- [x] Respaldo: los dos ajustes nuevos y las letras van en el archivo de siempre.
+- [x] Pruebas: `IdeasTest.kt` y `motor_nativo.py` (página real con Android simulado).
+- [ ] Falta: probarlo en el carro (Jorge).
+
+---
+
 ## 30 dic 2026 — 🚗 En el carro empieza bien y después se corta
 **Reporte de Jorge:** en el carro se cortan las canciones; al principio funciona bien y después falla.
 

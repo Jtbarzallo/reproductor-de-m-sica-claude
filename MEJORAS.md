@@ -137,8 +137,9 @@
 
 - [x] 2026-12-23 (noche): 8D más marcado (14 a 16 dB entre oídos) y prueba izquierda/derecha por la salida de Android (falta confirmar con audífonos)
 - [x] 2026-12-30: carro: la letra sin internet daba vueltas sin fin y reenviaba la lista entera a la radio (falta confirmar en el carro)
-- [ ] Idea: buscar en casa, con WiFi, la letra de todas las canciones de una vez, para que en el carro no haga falta internet
-- [ ] Idea: guardar el diario de cortes también en Descargas/ReproductorJAT (regla de respaldo)
-- [ ] Idea (30 dic): modo carro liviano automático: si hay 2 cortes en 5 minutos, apagar solo letra, fundido y estéreo ampliado, y avisar
-- [ ] Idea (30 dic): vigilante: si la canción deja de avanzar 3 segundos, volver a arrancarla sola en el mismo punto
-- [ ] Idea (30 dic): tener lista la siguiente canción antes de que acabe la actual, también con el fundido apagado
+- [x] (hecho 30 dic) Idea: buscar en casa, con WiFi, la letra de todas las canciones de una vez, para que en el carro no haga falta internet
+- [x] (hecho 30 dic) Idea: guardar el diario de cortes también en Descargas/ReproductorJAT (regla de respaldo)
+- [x] (hecho 30 dic) Idea (30 dic): modo carro liviano automático: si hay 2 cortes en 5 minutos, apagar solo letra, fundido y estéreo ampliado, y avisar
+- [x] (hecho 30 dic) Idea (30 dic): vigilante: si la canción deja de avanzar 3 segundos, volver a arrancarla sola en el mismo punto
+- [x] (hecho 30 dic) Idea (30 dic): tener lista la siguiente canción antes de que acabe la actual, también con el fundido apagado
+- [x] (hecho 30 dic) Botón «Se cortó» en el carro y en el celular

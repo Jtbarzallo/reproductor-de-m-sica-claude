@@ -441,6 +441,7 @@
     <div class="nota">En el carro tu música aparece por géneros, ritmo, carpetas, artistas y álbumes. Los géneros y ritmos que clasifiques aquí pasan solos al carro.</div>
     <button id="bAjustesApp" style="width:100%;margin-top:10px">⚙ Activar en Android Auto y ajustes</button>
     <button id="bActualizar" style="width:100%;margin-top:10px">⬆ Buscar actualizaciones</button>
+    <button id="bCorte" style="width:100%;margin-top:10px">✋ Se cortó la música (anotar)</button>
     <button id="bDiario" style="width:100%;margin-top:10px">🩺 Copiar diagnóstico de sonido</button>
   </div>
 
@@ -708,7 +709,7 @@ function natEfectos(){
 }
 function natCruzar(i, seg){              // modo DJ: Android sube la nueva mientras baja la que termina
   const c = lista[i], pos = c.ini || 0;
-  actual = i; proxima = null; enPlato[decks.indexOf(nat.d)] = c;
+  actual = i; proxima = null; natProx = null; enPlato[decks.indexOf(nat.d)] = c;
   Object.assign(nat, {c, n: nat.n + 1, dur: NaN, pausa: false, avanza: false, vel: 1, listo: false, fin: false});
   natFijar(pos); nuevaCancionEstereo();
   natOrden('cruzar', {n: nat.n, mid: +c.mid, pos, seg});
@@ -736,8 +737,16 @@ window.natEv = (ev, n, pos, dur, avanza) => {
   else if(ev === 'pausa'){ nat.avanza = false; if(!nat.pausa){ nat.pausa = true; manda('pause'); } }
   else if(ev === 'fin'){ if(nat.fin) return; nat.fin = true; nat.avanza = false; manda('ended'); }   // sin decir "pausa": sigue la próxima
   else if(ev === 'error'){ anotarApp('Android no abrió la canción: pasa a la página'); pasarAWeb(); }   // Android no pudo abrirla: se intenta con la página
-  else manda('timeupdate');
+  else { manda('timeupdate'); natAlistar(); }
 };
+// La siguiente canción queda abierta en Android 20 s antes de que acabe esta: así no hay hueco entre las dos
+let natProx = null;
+function natAlistar(){
+  if(natProx || djSeg || !nat.d || !nat.avanza || !nat.dur || nat.dur - natPos() > 20) return;
+  const i = siguienteIndice(true), c = lista[i];
+  natProx = {i, c};
+  if(c && c.mid && c !== nat.c) natOrden('alista', {mid: +c.mid, pos: 0});
+}
 function anotarApp(t){ try{ AndroidJAT.anotar(t); }catch(e){} }
 let pasando = null;
 function pasarAWeb(){                     // la canción sigue en la página, en el mismo segundo
@@ -1557,7 +1566,7 @@ enAudios('timeupdate', () => {
 });
 // Si el usuario cambia algo que afecta la siguiente canción, se vuelve a elegir
 ponerDJ(0, false);
-['bAleat','bRep'].forEach(id => $(id).addEventListener('click', () => { if(!mezclando) proxima = null; }));
+['bAleat','bRep'].forEach(id => $(id).addEventListener('click', () => { natProx = null; if(!mezclando) proxima = null; }));
 
 /* ---------- Mesa DJ: mezclar a mano con dos platos y crossfader ----------
    Plato A = primer reproductor, Plato B = segundo. El crossfader reparte el sonido entre los dos
@@ -1832,7 +1841,7 @@ function mostrarActual(){
 
 async function cargar(i, reproducir=true, desde=0){
   if(i < 0 || i >= lista.length) return;
-  actual = i;
+  actual = i; natProx = null;
   const c = lista[i];
   const nativo = NATIVO && c.mid && !quiereWeb();   // Android la abre directo
   let b;
@@ -1887,7 +1896,8 @@ function irA(i){
   else cargar(i);
 }
 function siguiente(auto=false){
-  const n = proxima && proxima.i >= 0 && lista[proxima.i] === proxima.c ? proxima.i : siguienteIndice(auto);
+  const np = auto && natProx && natProx.i >= 0 && lista[natProx.i] === natProx.c && visibles().includes(natProx.i);
+  const n = np ? natProx.i : proxima && proxima.i >= 0 && lista[proxima.i] === proxima.c ? proxima.i : siguienteIndice(auto);
   if(n < 0){ audio.pause(); return; }
   if(auto) cargar(n); else irA(n);
 }
@@ -2976,6 +2986,7 @@ function iniciarApp(){
   $('bCarpeta').onclick = () => { try{ AndroidJAT.pedirPermiso(); }catch(e){} sincronizarApp(); };
   $('cardApp').style.display = '';
   $('bAjustesApp').onclick = () => { try{ AndroidJAT.abrirAjustes(); }catch(e){} };
+  $('bCorte').onclick = () => { try{ AndroidJAT.seCorto(); }catch(e){} };
   $('bDiario').onclick = () => { try{ AndroidJAT.copiarDiario(); }catch(e){} };
   $('bActualizar').onclick = () => { try{ AndroidJAT.actualizar(); }catch(e){ alert('Abre la app del Reproductor JAT para actualizar'); } };
   sincronizarApp();

@@ -36,6 +36,12 @@ class PlaybackService : MediaLibraryService() {
 
     companion object {
         private var instancia: PlaybackService? = null
+        @Volatile var suena = false; private set
+        fun detalle(): String = instancia?.let { s ->
+            if (!s::player.isInitialized) return@let null
+            "${if (s.player.isPlaying) "sonando" else "sin sonar"}, seg ${s.player.currentPosition / 1000}, reserva ${s.player.totalBufferedDuration} ms, fundido ${s.fase.name.lowercase()}, letra ${if (s.conLetra()) "sí" else "no"}"
+        } ?: "apagado"
+
         /** Si el motor de Android Auto está sonando, se pausa (para que no suenen los dos). */
         fun pausarSiSuena() {
             val s = instancia ?: return
@@ -51,6 +57,42 @@ class PlaybackService : MediaLibraryService() {
     private val CMD_ALEATORIO = SessionCommand("jat.ALEATORIO", Bundle.EMPTY)
     private val CMD_REPETIR = SessionCommand("jat.REPETIR", Bundle.EMPTY)
     private val CMD_LETRA = SessionCommand("jat.LETRA", Bundle.EMPTY)
+
+    private val CMD_CORTE = SessionCommand("jat.CORTE", Bundle.EMPTY)
+
+    private fun conLetra() = Respaldo.letraCarro(this) && !Liviano.activo()
+
+    // ------------------------------------------------------------------ que no se quede colgada
+    private val guardia = Vigilante()
+    private fun vigilarAvance() {
+        val p = player
+        val debe = p.playWhenReady && p.mediaItemCount > 0 && p.playbackSuppressionReason == Player.PLAYBACK_SUPPRESSION_REASON_NONE &&
+            (p.playbackState == Player.STATE_READY || p.playbackState == Player.STATE_BUFFERING)
+        val a = guardia.paso(SystemClock.elapsedRealtime(), debe, p.currentMediaItem?.mediaId, p.currentPosition)
+        if (a == Vigilante.Accion.NADA) return
+        Diario.anotar(this, "🛟 COLGADA 3 s en el carro: ${a.name.lowercase()} · ${detalle()}")
+        cancelarFundido()
+        val pos = p.currentPosition
+        when (a) {
+            Vigilante.Accion.RETOMAR -> p.seekTo(pos)
+            Vigilante.Accion.REABRIR -> { p.stop(); p.seekTo(pos); p.prepare(); p.play() }
+            else -> { if (p.hasNextMediaItem()) p.seekToNextMediaItem() else p.seekTo(0, 0); p.prepare(); p.play() }
+        }
+        alCorte()
+    }
+
+    /** Un corte: si van 2 en 5 minutos, modo liviano (y se avisa debajo del título). */
+    private fun alCorte() {
+        if (!Liviano.corte(this)) return
+        cancelarFundido()
+        letra.olvidar()
+        aviso("🪶 Modo liviano: hubo cortes")
+        actualizarBotones()
+    }
+    private fun aviso(t: String) {
+        paraRadio.poner(player.currentMediaItem?.mediaId, null, t)
+        main.postDelayed({ if (!conLetra()) paraRadio.poner(null, null, null) }, 8000)
+    }
 
     private val prefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, k ->
         if (k == "saltarSilencios") player.skipSilenceEnabled = Respaldo.saltarSilencios(this)
@@ -73,13 +115,14 @@ class PlaybackService : MediaLibraryService() {
     private val vigilante = object : Runnable {
         override fun run() {
             try { pasoFundido() } catch (e: Exception) { cancelarFundido() }
+            try { vigilarAvance() } catch (e: Exception) { Diario.anotar(this@PlaybackService, "guardia: ${e.message}") }
             if (fase == Fase.NADA) try { letra.paso() } catch (e: Exception) { Diario.anotar(this@PlaybackService, "letra: ${e.message}") }
             main.postDelayed(this, if (fase == Fase.NADA) 250L else PASO)
         }
     }
 
     private fun pasoFundido() {
-        val seg = Respaldo.fundido(this)
+        val seg = if (Liviano.activo()) 0 else Respaldo.fundido(this)
         when (fase) {
             Fase.NADA -> {
                 if (seg <= 0 || !player.isPlaying || player.repeatMode == Player.REPEAT_MODE_ONE) return
@@ -229,13 +272,13 @@ class PlaybackService : MediaLibraryService() {
         ayudante.volume = 0f
         paraRadio = PlayerConLetra(player)
         letra = LetraEnCarro(
-            paraRadio, { Respaldo.letraCarro(this) }, { SystemClock.elapsedRealtime() },
+            paraRadio, { conLetra() }, { SystemClock.elapsedRealtime() },
             { id, listo -> LetraCarro.cargar(this, id, listo) },
             { id, listo -> LetraCarro.buscarEnFondo(this, id, listo) },
         )
-        Diario.vigilar(this, player, "carro") {
+        Diario.vigilar(this, player, "carro", {
             "letra ${if (Respaldo.letraCarro(this)) "sí" else "no"}, fundido ${fase.name.lowercase()}, ${player.mediaItemCount} canciones"
-        }
+        }, { alCorte() })
         main.post(vigilante)
         player.addListener(object : Player.Listener {
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
@@ -247,6 +290,7 @@ class PlaybackService : MediaLibraryService() {
                 }
             }
             override fun onIsPlayingChanged(isPlaying: Boolean) {
+                suena = isPlaying
                 if (!isPlaying) guardarPosicion()
                 else {
                     MainActivity.orden("pausa")   // si suena en el carro, se calla la pantalla principal
@@ -286,8 +330,8 @@ class PlaybackService : MediaLibraryService() {
 
     private fun botones(): ImmutableList<CommandButton> = ImmutableList.of(
         CommandButton.Builder()     // 🎤 encender / apagar la letra en la pantalla del carro
-            .setDisplayName(if (Respaldo.letraCarro(this)) "Letra: sí" else "Letra: no")
-            .setIconResId(if (Respaldo.letraCarro(this)) R.drawable.ic_letra else R.drawable.ic_letra_off)
+            .setDisplayName(if (conLetra()) "Letra: sí" else "Letra: no")
+            .setIconResId(if (conLetra()) R.drawable.ic_letra else R.drawable.ic_letra_off)
             .setSessionCommand(CMD_LETRA)
             .build(),
         CommandButton.Builder()
@@ -306,6 +350,11 @@ class PlaybackService : MediaLibraryService() {
             .setIconResId(R.drawable.ic_repetir)
             .setSessionCommand(CMD_REPETIR)
             .build(),
+        CommandButton.Builder()     // deja anotado qué pasaba cuando se cortó
+            .setDisplayName("Se cortó")
+            .setIconResId(R.drawable.ic_corte)
+            .setSessionCommand(CMD_CORTE)
+            .build(),
     )
 
     private fun actualizarBotones() { sesion?.setCustomLayout(botones()) }
@@ -319,6 +368,7 @@ class PlaybackService : MediaLibraryService() {
 
     override fun onDestroy() {
         if (instancia === this) instancia = null
+        suena = false
         guardarPosicion()
         try { contentResolver.unregisterContentObserver(observador) } catch (e: Exception) {}
         getSharedPreferences("reproductor", MODE_PRIVATE).unregisterOnSharedPreferenceChangeListener(prefsListener)
@@ -350,7 +400,7 @@ class PlaybackService : MediaLibraryService() {
                 }
             }
             val comandos = MediaSession.ConnectionResult.DEFAULT_SESSION_AND_LIBRARY_COMMANDS.buildUpon()
-                .add(CMD_ALEATORIO).add(CMD_REPETIR).add(CMD_LETRA).build()
+                .add(CMD_ALEATORIO).add(CMD_REPETIR).add(CMD_LETRA).add(CMD_CORTE).build()
             return MediaSession.ConnectionResult.AcceptedResultBuilder(session)
                 .setAvailableSessionCommands(comandos)
                 .setCustomLayout(botones())
@@ -372,8 +422,10 @@ class PlaybackService : MediaLibraryService() {
                     Player.REPEAT_MODE_ALL -> Player.REPEAT_MODE_ONE
                     else -> Player.REPEAT_MODE_OFF
                 }
+                CMD_CORTE.customAction -> { Diario.seCorto(this@PlaybackService); aviso("✋ Anotado: se cortó"); alCorte() }
                 CMD_LETRA.customAction -> {
-                    val on = !Respaldo.letraCarro(this@PlaybackService)
+                    val on = !conLetra()
+                    if (on) Liviano.quitar()
                     Respaldo.setLetraCarro(this@PlaybackService, on)
                     letra.olvidar()
                     if (on) letra.avisar("🎤 Letra encendida", 3000) else paraRadio.poner(null, null, null)

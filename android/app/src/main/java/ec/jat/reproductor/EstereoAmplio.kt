@@ -22,7 +22,7 @@ class EstereoAmplio : BaseAudioProcessor() {
         val n = entrada.remaining()
         if (n == 0) return
         val salida = replaceOutputBuffer(n)
-        if (!activo) { salida.put(entrada); salida.flip(); return }
+        if (!activo || Liviano.activo()) { salida.put(entrada); salida.flip(); return }
         val gC = 1f / (1f + (ANCHO - 1f) * 0.35f)   // baja un poco todo para que no se sature
         while (entrada.remaining() >= 4) {
             val l = entrada.short.toFloat(); val r = entrada.short.toFloat()

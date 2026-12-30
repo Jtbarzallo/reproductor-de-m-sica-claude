@@ -54,7 +54,7 @@ object MotorNativo {
             val n = entrada.remaining() / (2 * canales)
             if (n == 0) return
             val salida = replaceOutputBuffer(n * 4)
-            if (!efectos.activo()) {
+            if (!efectos.activo() || Liviano.activo()) {
                 if (canales == 2) salida.put(entrada)
                 else repeat(n) { val v = entrada.short; salida.putShort(v); salida.putShort(v) }
             } else {
@@ -110,6 +110,7 @@ object MotorNativo {
             }
             override fun onIsPlayingChanged(si: Boolean) {
                 if (p !== player) return
+                suena = si
                 avisar("pos")
                 main.removeCallbacks(reloj)
                 if (si) main.postDelayed(reloj, 250)
@@ -121,8 +122,69 @@ object MotorNativo {
             }
         })
         efectosDe[p] = efectos
-        Diario.vigilar(app, p, "nativo")
+        Diario.vigilar(app, p, "nativo", { "fundido ${if (sale != null) "sí" else "no"}" }, { if (p === player) corte(app) })
         return p
+    }
+
+    @Volatile var suena = false; private set
+    fun detalle(): String = player?.let {
+        "${if (it.isPlaying) "sonando" else "sin sonar"}, seg ${it.currentPosition / 1000}, reserva ${it.totalBufferedDuration} ms, mezcla ${if (sale != null) "sí" else "no"}"
+    } ?: "apagado"
+
+    fun corte(ctx: Context) {
+        if (Liviano.corte(ctx)) { finFundido(); MainActivity.js("window.toast&&toast('🪶 Modo liviano: hubo cortes, se apagan los efectos 30 minutos',5000)") }
+    }
+
+    // ---- Vigilante: si la canción se queda quieta 3 s, se reanuda sola en el mismo punto
+    private val guardia = Vigilante()
+    private var app: Context? = null
+    private val ronda = object : Runnable {
+        override fun run() {
+            val p = player ?: return
+            val ctx = app ?: return
+            val debe = p.playWhenReady && p.playbackSuppressionReason == Player.PLAYBACK_SUPPRESSION_REASON_NONE &&
+                (p.playbackState == Player.STATE_READY || p.playbackState == Player.STATE_BUFFERING)
+            val a = guardia.paso(SystemClock.elapsedRealtime(), debe, "$num", p.currentPosition)
+            if (a != Vigilante.Accion.NADA) {
+                Diario.anotar(ctx, "🛟 COLGADA 3 s en el celular: ${a.name.lowercase()} · ${detalle()}")
+                finFundido()
+                val pos = p.currentPosition
+                when (a) {
+                    Vigilante.Accion.RETOMAR -> p.seekTo(pos)
+                    Vigilante.Accion.REABRIR -> { p.stop(); p.seekTo(pos); p.prepare(); p.play() }
+                    else -> avisar("fin")                 // la página pasa a la siguiente
+                }
+                corte(ctx)
+            }
+            if (p.playWhenReady) main.postDelayed(this, 500)
+        }
+    }
+    private fun vigilar() { main.removeCallbacks(ronda); main.post(ronda) }
+
+    // ---- La siguiente canción queda abierta antes de que acabe la actual: al terminar, suena de inmediato
+    private var lista: ExoPlayer? = null
+    private var listaMid = 0L
+    private var listaPos = 0L
+    private fun soltarLista() { lista?.let { efectosDe.remove(it); it.release() }; lista = null; listaMid = 0L }
+    private fun alistar(ctx: Context, o: JSONObject) {
+        soltarLista()
+        val n = nuevo(ctx, false)
+        listaMid = o.getLong("mid"); listaPos = (o.optDouble("pos", 0.0) * 1000).toLong()
+        n.setMediaItem(cancion(o), listaPos); n.prepare()
+        lista = n
+    }
+    /** Si la canción pedida es la que ya estaba lista, se usa esa. */
+    private fun usarLista(o: JSONObject): Boolean {
+        val n = lista ?: return false
+        if (n.playerError != null || o.getLong("mid") != listaMid || (o.optDouble("pos", 0.0) * 1000).toLong() != listaPos) { soltarLista(); return false }
+        val v = player
+        lista = null; listaMid = 0L; player = n
+        num = o.getInt("n"); avisada = false
+        vol = o.optDouble("vol", 1.0).toFloat(); n.volume = vol
+        v?.let { efectosDe.remove(it); it.release() }
+        n.setAudioAttributes(MUSICA, true)
+        if (n.playbackState == Player.STATE_READY) main.post { if (n === player && !avisada) { avisada = true; avisar("lista") } }
+        return true
     }
 
     // ---- Modo DJ: la nueva SUBE mientras la que termina BAJA, cada una con su propio motor
@@ -148,7 +210,7 @@ object MotorNativo {
     }
 
     private fun cruzar(ctx: Context, o: JSONObject) {
-        finFundido()
+        finFundido(); soltarLista()
         val v = crear(ctx)
         v.setAudioAttributes(MUSICA, false)        // el permiso de sonar pasa a la nueva sin callar a la que se va
         val n = nuevo(ctx, true)
@@ -158,7 +220,7 @@ object MotorNativo {
         n.volume = 0f
         n.setMediaItem(cancion(o), (o.optDouble("pos", 0.0) * 1000).toLong())
         n.prepare(); n.play()
-        main.post(fundido)
+        main.post(fundido); vigilar()
     }
 
     private fun cancion(o: JSONObject) =
@@ -181,10 +243,13 @@ object MotorNativo {
 
     fun orden(ctx: Context, j: String) {
         val o = JSONObject(j)
+        app = ctx.applicationContext
         when (o.getString("o")) {
             "cruzar" -> cruzar(ctx, o)
+            "alista" -> alistar(ctx, o)
             "cargar" -> {
                 finFundido()
+                if (usarLista(o)) return
                 val p = crear(ctx)
                 p.playWhenReady = false; p.stop()
                 num = o.getInt("n"); avisada = false
@@ -196,13 +261,13 @@ object MotorNativo {
             "tocar" -> player?.let {
                 PlaybackService.pausarSiSuena()                 // que no suenen los dos motores a la vez
                 if (it.playbackState == Player.STATE_ENDED) it.seekTo(0)
-                it.play()
+                it.play(); vigilar()
             }
             "pausa" -> { finFundido(); player?.pause() }
             "ir" -> { finFundido(); player?.seekTo((o.getDouble("pos") * 1000).toLong()) }
             "vol" -> { vol = o.getDouble("vol").toFloat(); if (sale == null) player?.volume = vol }
             "vel" -> player?.playbackParameters = PlaybackParameters(o.getDouble("vel").toFloat().coerceIn(0.25f, 4f))
-            "quitar" -> player?.let { finFundido(); num = -1; it.playWhenReady = false; it.stop(); it.clearMediaItems() }
+            "quitar" -> player?.let { finFundido(); soltarLista(); suena = false; num = -1; it.playWhenReady = false; it.stop(); it.clearMediaItems() }
             "efectos" -> {
                 fun lista(k: String) = o.getJSONArray(k).let { a -> FloatArray(5) { a.getDouble(it).toFloat() } }
                 orEst = lista("est"); orEq = lista("eq"); or8 = o.optDouble("ocho", 0.0).toFloat()
@@ -211,5 +276,5 @@ object MotorNativo {
         }
     }
 
-    fun soltar() { main.removeCallbacks(reloj); finFundido(); player?.release(); player = null; efectosDe.clear() }
+    fun soltar() { main.removeCallbacks(reloj); main.removeCallbacks(ronda); finFundido(); soltarLista(); suena = false; player?.release(); player = null; efectosDe.clear() }
 }
