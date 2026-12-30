@@ -139,3 +139,6 @@
 - [x] 2026-12-30: carro: la letra sin internet daba vueltas sin fin y reenviaba la lista entera a la radio (falta confirmar en el carro)
 - [ ] Idea: buscar en casa, con WiFi, la letra de todas las canciones de una vez, para que en el carro no haga falta internet
 - [ ] Idea: guardar el diario de cortes también en Descargas/ReproductorJAT (regla de respaldo)
+- [ ] Idea (30 dic): modo carro liviano automático: si hay 2 cortes en 5 minutos, apagar solo letra, fundido y estéreo ampliado, y avisar
+- [ ] Idea (30 dic): vigilante: si la canción deja de avanzar 3 segundos, volver a arrancarla sola en el mismo punto
+- [ ] Idea (30 dic): tener lista la siguiente canción antes de que acabe la actual, también con el fundido apagado
